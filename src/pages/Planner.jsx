@@ -39,7 +39,22 @@ import {
   uid,
 } from "../lib/format";
 
-function DayBlock({\n  day,\n  index,\n  startDate,\n  selectedStopId,\n  onSelectStop,\n  onAddStop,\n  onRemoveDay,\n  canRemove,\n  updateStop,\n  removeStop,\n  moveStop,\n  onDrop,\n  onDragStart,\n  dayActions,\n}) {
+function DayBlock({
+  day,
+  index,
+  startDate,
+  selectedStopId,
+  onSelectStop,
+  onAddStop,
+  onRemoveDay,
+  canRemove,
+  updateStop,
+  removeStop,
+  moveStop,
+  onDrop,
+  onDragStart,
+  dayActions,
+}) {
   const totalMins = day.stops.reduce((sum, stop) => sum + (stop.duration || 0), 0);
   const entryFees = day.stops.reduce((sum, stop) => sum + (stop.fee || 0), 0);
   const date = addDays(startDate, index);
@@ -111,7 +126,7 @@ function DayBlock({\n  day,\n  index,\n  startDate,\n  selectedStopId,\n  onSele
           >
             Add two or three things, leave room for lunch, and do not over-schedule the first morning.
           </EmptyState>
-        )
+        )}
 
         <Button
           type="button"
@@ -328,7 +343,7 @@ export default function Planner() {
                 {dateLabel(trip.startDate, { day: "numeric", month: "short" })} –{" "}
                 {dateLabel(tripEnd, { day: "numeric", month: "short", year: "numeric" })} ·{" "}
                 {trip.days.length} {plural(trip.days.length, "day")} · {trip.travellers}{" "}
-                {plural(trip.travellers, "traveller")} · {inr(budget.total) estimated}
+                {plural(trip.travellers, "traveller")} · {inr(budget.total)} estimated
               </p>
             </div>
                       <div className="flex items-center gap-2">
@@ -517,6 +532,7 @@ export default function Planner() {
               <option value="12">12</option>
             </select>
           </div>
+        </div>
         </div>
       </section>
 
@@ -836,7 +852,7 @@ export default function Planner() {
             Anything you have saved to My Trips stays there. This only resets the draft you are working on.
           </p>
         </Modal>
+        </div>
       </ >
-    </ >
   );
 }
