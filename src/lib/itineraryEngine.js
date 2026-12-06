@@ -332,7 +332,7 @@ export function generateItinerary({
   departureStation = null,
   checkIn = null,
   checkOut = null,
-  maxPlaces = 6 // max stops per day
+  maxPlaces = 8 // max stops per day
 }) {
   const maxDays = Math.max(1, nightsBetween(startDate, endDate) + 1);
   const maxHoursPerDay = { relaxed: 8, balanced: 10, packed: 12 }[pace] || 10;

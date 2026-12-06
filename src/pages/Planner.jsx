@@ -175,7 +175,7 @@ export default function Planner() {
   const [interests, setInterests] = useState([]);
   const [selectedPlace, setSelectedPlace] = useState("");
   const [pace, setPace] = useState("balanced");
-  const [maxPlaces, setMaxPlaces] = useState(6);
+  const [maxPlaces, setMaxPlaces] = useState(8);
   const [generateOpen, setGenerateOpen] = useState(false);
 
   const prefill = useMemo(() => {
