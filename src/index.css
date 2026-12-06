@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+
+  --color-cream: #faf9f5;
+  --color-shell: #f4f2ea;
+  --color-surface: #ffffff;
+  --color-forest: #214c3b;
+  --color-forest-deep: #17362a;
+  --color-sage: #78977d;
+  --color-sage-strong: #516b57;
+  --color-sage-soft: #eaf0e6;
+  --color-terra: #d88b62;
+  --color-terra-soft: #fbeee5;
+  --color-ink: #252b27;
+  --color-muted: #68706a;
+  --color-line: #e4e1d6;
+  --color-line-strong: #d1cec1;
+  --color-gold: #b8862f;
+
+  --radius-card: 12px;
+  --radius-field: 8px;
+
+  --shadow-soft: 0 1px 2px rgba(37, 43, 39, 0.04), 0 12px 28px -18px rgba(37, 43, 39, 0.35);
+  --shadow-lift: 0 2px 4px rgba(37, 43, 39, 0.05), 0 24px 44px -28px rgba(23, 54, 42, 0.4);
+
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: #e7c3ac;
+    color: #17362a;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.45;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Leaflet, tuned to the Yatrao palette -------------------------------- */
+.leaflet-container {
+  font-family: inherit;
+  background: #eef1e8;
+  font-size: 12px;
+}
+
+.leaflet-control-zoom a {
+  color: var(--color-forest);
+  border-color: var(--color-line);
+  background: var(--color-surface);
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--color-sage-soft);
+}
+
+.leaflet-control-attribution {
+  background: rgba(250, 249, 245, 0.86) !important;
+  color: var(--color-muted);
+  font-size: 9px !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-forest);
+}
+
+.yatrao-marker {
+  background: transparent;
+  border: 0;
+}
+
+.yatrao-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--pin);
+  border: 2px solid var(--color-cream);
+  box-shadow: 0 1px 4px rgba(37, 43, 39, 0.35);
+  transition: transform 120ms ease;
+}
+
+.yatrao-pin.is-numbered {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--color-cream);
+  letter-spacing: -0.02em;
+}
+
+.yatrao-pin.is-selected {
+  transform: scale(1.14);
+  outline: 3px solid rgba(216, 139, 98, 0.55);
+}
+
+.yatrao-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+.yatrao-popup strong {
+  font-weight: 700;
+}
+
+.yatrao-popup span {
+  color: var(--color-muted);
+  font-size: 10.5px;
+  text-transform: capitalize;
+}
+
+.yatrao-popup em {
+  color: var(--color-muted);
+  font-size: 10.5px;
+  font-style: normal;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 6px 20px rgba(37, 43, 39, 0.12);
+}
+
+.leaflet-popup-tip {
+  background: var(--color-surface);
+}
+
+@layer components {
+  .label {
+    @apply mb-1.5 block text-[10.5px] font-bold tracking-[0.14em] text-muted uppercase;
+  }
+
+  .input {
+    @apply w-full rounded-[8px] border border-line bg-surface px-3 py-2.5 text-[13.5px] font-medium text-ink transition-colors placeholder:font-normal placeholder:text-muted/70 hover:border-line-strong focus:border-forest focus:ring-2 focus:ring-forest/10 focus:outline-none;
+  }
+
+  .input-sm {
+    @apply px-2.5 py-2 text-[13px];
+  }
+
+  .card {
+    @apply rounded-[12px] border border-line bg-surface;
+  }
+
+  .eyebrow {
+    @apply text-[10.5px] font-bold tracking-[0.18em] text-sage-strong uppercase;
+  }
+
+  .link-quiet {
+    @apply text-[13.5px] font-semibold text-forest underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:decoration-forest;
+  }
+
+  .hairline {
+    @apply border-t border-line;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-semibold text-ink transition-colors hover:border-sage hover:bg-sage-soft;
+  }
+
+  .chip-active {
+    @apply border-forest bg-forest text-cream hover:border-forest hover:bg-forest;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Faint blueprint grid used behind the hero. */
+  .paper-grid {
+    background-image:
+      linear-gradient(to right, rgba(33, 76, 59, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(33, 76, 59, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, #000 30%, transparent 78%);
+  }
+
+  .arch-top {
+    border-radius: 140px 140px 14px 14px;
+  }
+  .animate-rise {
+    animation: rise 0.5s var(--ease-out-soft) both;
+  }
+  .animate-fade {
+    animation: fade 0.35s ease-out both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

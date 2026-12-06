@@ -1,0 +1,118 @@
+/**
+ * Curated sample stays used when no live provider is configured.
+ *
+ * These are clearly labelled estimates (`is_curated`, `price_status: "estimated"`)
+ * and are never merged into a live offer list. Live prices come from SerpApi and
+ * are only ever produced by the server.
+ */
+
+export const stays = [
+  {
+    id: "fort-kochi-heritage-house",
+    name: "Heritage House on Parsons Lane",
+    destinationSlug: "fort-kochi",
+    type: "Guest house",
+    city: "Fort Kochi",
+    location: "Parsons Lane, Fort Kochi",
+    lat: 9.9658,
+    lng: 76.2422,
+    rating: 4.6,
+    reviews: 87,
+    amenities: ["Wi-Fi", "Breakfast", "AC", "Attached bathroom"],
+    image: "/images/stay-heritage.jpg",
+    imageAlt: "Whitewashed colonial guest house with a veranda in Fort Kochi",
+    pricePerNight: 3200,
+    blurb:
+      "A restored colonial merchant house with a courtyard, sea-facing at one end and a walk to the Chinese fishing nets.",
+  },
+  {
+    id: "fort-kochi-canal-bungalow",
+    name: "Canal View Bungalow",
+    destinationSlug: "fort-kochi",
+    type: "Bungalow",
+    city: "Fort Kochi",
+    location: "Willingdon Island, Fort Kochi",
+    lat: 9.9521,
+    lng: 76.2573,
+    rating: 4.8,
+    reviews: 41,
+    amenities: ["Wi-Fi", "Breakfast", "Parking"],
+    image: "/images/stay-room.jpg",
+    imageAlt: "Bungalow with a canal view and palm trees near Fort Kochi",
+    pricePerNight: 4600,
+    blurb:
+      "A one-bedroom bungalow above a narrow canal, best for couples who want a slow breakfast and a boat ride.",
+  },
+  {
+    id: "munnar-mist-view",
+    name: "Mist View Cottage",
+    destinationSlug: "munnar",
+    type: "Cottage",
+    city: "Munnar",
+    location: "Top Station road, Munnar",
+    lat: 10.0887,
+    lng: 77.0559,
+    rating: 4.5,
+    reviews: 112,
+    amenities: ["Wi-Fi", "Breakfast", "Attached bathroom"],
+    image: "/images/stay-garden.jpg",
+    imageAlt: "Stone cottage among tea bushes in Munnar",
+    pricePerNight: 2800,
+    blurb:
+      "A cottage on the edge of a tea estate, with a veranda facing the hills and no one asking you to leave it.",
+  },
+  {
+    id: "alleppy-backwater-cabin",
+    name: "Backwater Cabin",
+    destinationSlug: "alleppy",
+    type: "Cabin",
+    city: "Alleppey",
+    location: "Chennamkulathur, Alleppey",
+    lat: 9.4981,
+    lng: 76.3389,
+    rating: 4.7,
+    reviews: 63,
+    amenities: ["Wi-Fi", "Breakfast", "AC", "Attached bathroom"],
+    image: "/images/stay-backwater.jpg",
+    imageAlt: "Cabin over calm backwater channels near Alleppey",
+    pricePerNight: 3900,
+    blurb:
+      "A cabin on the edge of a backwater channel, reached by boat or short drive, with a bed facing the water.",
+  },
+  {
+    id: "goa-panaji-farmhouse",
+    name: "Panaji Farmhouse",
+    destinationSlug: "goa",
+    type: "Farmhouse",
+    city: "Panaji",
+    location: "Fontainhas, Panaji",
+    lat: 15.4944,
+    lng: 73.8221,
+    rating: 4.4,
+    reviews: 29,
+    amenities: ["Wi-Fi", "Breakfast", "Parking"],
+    image: "/images/stay-room.jpg",
+    imageAlt: "Mangroved farmhouse near Panaji in Goa",
+    pricePerNight: 3400,
+    blurb:
+      "A restored farmhouse on the edge of Panaji's old quarter, close to the river and a short ride from the beaches.",
+  },
+  {
+    id: "jaipur-haveli",
+    name: "Haveli on Badi Chaupar",
+    destinationSlug: "jaipur",
+    type: "Haveli",
+    city: "Jaipur",
+    location: "Badi Chaupar, Jaipur",
+    lat: 26.9183,
+    lng: 75.8111,
+    rating: 4.7,
+    reviews: 94,
+    amenities: ["Wi-Fi", "Breakfast", "AC", "Attached bathroom"],
+    image: "/images/stay-heritage.jpg",
+    imageAlt: "Pink sandstone haveli courtyard in Jaipur",
+    pricePerNight: 5200,
+    blurb:
+      "A four-room haveli inside the old city, with a courtyard and a rooftop view of the Amber gate at dusk.",
+  },
+];

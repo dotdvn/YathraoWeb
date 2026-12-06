@@ -1,0 +1,591 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { attractions } from "../data/attractions";
+import { calculateBudget } from "../data/budget";
+import { addDays, nightsBetween, todayISO, uid } from "../lib/format";
+import { readStore, removeStore, writeStore } from "../lib/storage";
+import {
+  createTripDoc,
+  deleteTripDoc,
+  listTrips,
+  loadTripDoc,
+  saveTripDoc,
+} from "../lib/firestore";
+import { useAuth } from "./AuthContext";
+
+const TripContext = createContext(null);
+
+/**
+ * Budget inputs. Transport is split by mode so the summary can show train, bus
+ * and flight spend separately, as the brief requires.
+ */
+const defaultExpenses = {
+  accommodationPerNight: 3200,
+  trainTotal: 0,
+  busTotal: 0,
+  flightTotal: 0,
+  otherTransportTotal: 4200,
+  foodPerPersonPerDay: 750,
+  attractionsPerPerson: 900,
+  localPerDay: 350,
+  otherTotal: 2500,
+};
+
+/** Older drafts stored a single `transportTotal`; keep the money, relabel it. */
+function migrateExpenses(expenses) {
+  if (!expenses) return { ...defaultExpenses };
+  const next = { ...defaultExpenses, ...expenses };
+  if (expenses.transportTotal !== undefined && expenses.trainTotal === undefined) {
+    next.otherTransportTotal = Number(expenses.transportTotal) || 0;
+  }
+  delete next.transportTotal;
+  return next;
+}
+
+function makeStop(place, time, notes = "") {
+  const source =
+    typeof place === "string" ? attractions.find((item) => item.id === place) : place;
+  if (!source?.name) return null;
+  return {
+    id: uid("stop"),
+    attractionId: source.attractionId || source.id || null,
+    name: source.name,
+    category: source.category || "attraction",
+    duration: source.duration ?? 60,
+    fee: source.fee ?? 0,
+    lat: source.lat,
+    lng: source.lng,
+    destination: source.destination || null,
+    state: source.state || null,
+    address: source.address || null,
+    source: source.source || null,
+    sourceId: source.sourceId || null,
+    time,
+    notes,
+  };
+}
+
+function sampleTrip() {
+  const day1 = ["kochi-st-francis", "kochi-princess", "kochi-jew-town", "kochi-nets"]
+    .map((id, i) => makeStop(id, ["09:30", "10:45", "12:15", "16:45"][i]))
+    .filter(Boolean);
+  const day2 = ["kochi-mattancherry", "kochi-beach", "kochi-kathakali"]
+    .map((id, i) => makeStop(id, ["09:45", "11:15", "17:15"][i], i === 2 ? "Book seats in the morning; the make-up demo starts at 5pm." : ""))
+    .filter(Boolean);
+  const day3 = ["kochi-fort"].map((id) => makeStop(id, "08:30")).filter(Boolean);
+
+  return {
+    id: "draft",
+    name: "Fort Kochi, slowly",
+    destination: "Fort Kochi",
+    startDate: todayISO(21),
+    endDate: addDays(todayISO(21), 2),
+    travellers: 2,
+    budget: 45000,
+    days: [
+      { id: uid("day"), stops: day1 },
+      { id: uid("day"), stops: day2 },
+      { id: uid("day"), stops: day3 },
+    ],
+    stay: null,
+    transport: null,
+    expenses: { ...defaultExpenses },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function emptyTrip() {
+  return {
+    id: "draft",
+    name: "My trip",
+    destination: "",
+    startDate: todayISO(14),
+    endDate: todayISO(14),
+    travellers: 2,
+    budget: 40000,
+    days: [{ id: uid("day"), stops: [] }],
+    stay: null,
+    transport: null,
+    expenses: { ...defaultExpenses },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/** Server trip -> the shape the planner UI already uses. */
+function fromServer(serverTrip) {
+  return {
+    id: serverTrip.id,
+    name: serverTrip.name,
+    destination: serverTrip.destination || "",
+    startDate: serverTrip.startDate || todayISO(14),
+    endDate: serverTrip.endDate || addDays(serverTrip.startDate || todayISO(14), Math.max(0, (serverTrip.days?.length || 1) - 1)),
+    travellers: serverTrip.travellers || 1,
+    budget: serverTrip.budget ?? 40000,
+    days: (serverTrip.days?.length ? serverTrip.days : [{ stops: [] }]).map((day, index) => ({
+      id: day.id || uid("day"),
+      date: day.date || null,
+      stops: (day.stops || []).map((stop) => ({
+        id: stop.id,
+        attractionId: stop.placeId || null,
+        name: stop.name,
+        category: stop.category || "attraction",
+        duration: stop.duration ?? 60,
+        fee: stop.fee ?? 0,
+        lat: stop.lat,
+        lng: stop.lng,
+        address: stop.address || null,
+        source: stop.source || null,
+        sourceId: stop.sourceId || null,
+        time: stop.time || "",
+        notes: stop.notes || "",
+      })),
+      index,
+    })),
+    stay: serverTrip.stay || null,
+    transport: serverTrip.transport || null,
+    expenses: migrateExpenses(serverTrip.expenses),
+    updatedAt: serverTrip.updatedAt,
+  };
+}
+
+const toSavedRecord = (summary) => ({
+  id: summary.id,
+  name: summary.name,
+  destination: summary.destination,
+  startDate: summary.startDate,
+  endDate: summary.endDate,
+  travellers: summary.travellers,
+  nightCount: summary.nightCount,
+  stopCount: summary.stopCount,
+  total: summary.total ?? summary.budgetSummary?.total ?? 0,
+  perPerson: summary.perPerson ?? Math.round(summary.budgetSummary?.perPerson || 0),
+  days: Array.from({ length: Math.max(1, (summary.nightCount || 0) + 1) }, () => ({ stops: [] })),
+  stay: summary.stay || null,
+  savedAt: summary.updatedAt,
+});
+
+/** Identity of the itinerary documents; header-only edits skip those writes. */
+const itinerarySignature = (trip) => JSON.stringify({ days: trip.days, expenses: trip.expenses });
+
+export function TripProvider({ children }) {
+  const { user, ready: authReady, mode } = useAuth();
+  const cloud = mode === "firebase";
+  const [trip, setTrip] = useState(() => {
+    const stored = readStore("draft", null);
+    if (!stored) return sampleTrip();
+    const startDate = stored.startDate || todayISO(14);
+    const endDate =
+      stored.endDate || addDays(startDate, Math.max(0, (stored.days?.length || 1) - 1));
+    return { ...stored, startDate, endDate, expenses: migrateExpenses(stored.expenses) };
+  });
+  const [savedTrips, setSavedTrips] = useState(() => readStore("savedTrips", []));
+  const [serverId, setServerId] = useState(null);
+  const [syncState, setSyncState] = useState("local"); // local | loading | saving | saved | error
+  const [syncError, setSyncError] = useState("");
+  const hydratedFor = useRef(null);
+  const lastItinerary = useRef(null);
+  const tripRef = useRef(trip);
+  tripRef.current = trip;
+
+  useEffect(() => {
+    const timer = setTimeout(() => writeStore("draft", { ...trip, updatedAt: new Date().toISOString() }), 250);
+    return () => clearTimeout(timer);
+  }, [trip]);
+
+  // Load (or create) the signed-in traveller's trip.
+  useEffect(() => {
+    if (!authReady) return undefined;
+    if (!user || !cloud) {
+      hydratedFor.current = null;
+      setServerId(null);
+      setSyncState("local");
+      setSavedTrips(readStore("savedTrips", []));
+      return undefined;
+    }
+    if (hydratedFor.current === user.id) return undefined;
+    let alive = true;
+    setSyncState("loading");
+    (async () => {
+      const trips = await listTrips(user.id);
+      if (!alive) return;
+      let current;
+      if (trips.length) {
+        setSavedTrips(trips.map(toSavedRecord));
+        const full = await loadTripDoc(user.id, trips[0].id);
+        if (!alive) return;
+        current = fromServer(full);
+        setServerId(full.id);
+      } else {
+        // Carry the draft the traveller was building into the new account instead
+        // of handing them an empty trip.
+        const created = await createTripDoc(user.id, tripRef.current);
+        if (!alive) return;
+        current = fromServer(created);
+        setServerId(created.id);
+        setSavedTrips([toSavedRecord(created)]);
+      }
+      setTrip(current);
+      lastItinerary.current = itinerarySignature(current);
+      hydratedFor.current = user.id;
+      setSyncState("saved");
+    })().catch((err) => {
+      if (!alive) return;
+      setSyncState("error");
+      setSyncError(err.message || "Could not reach your saved trips.");
+    });
+    return () => {
+      alive = false;
+    };
+  }, [authReady, user, cloud]);
+
+  // Debounced autosave to the server while signed in.
+  useEffect(() => {
+    if (!user || !cloud || !serverId || hydratedFor.current !== user.id) return undefined;
+    const snapshot = trip;
+    if (snapshot.id !== serverId) return undefined;
+    const signature = itinerarySignature(snapshot);
+    const timer = setTimeout(() => {
+      setSyncState("saving");
+      saveTripDoc(user.id, serverId, snapshot, {
+        replaceItineraryDocs: signature !== lastItinerary.current,
+      })
+        .then(() => {
+          lastItinerary.current = signature;
+          setSyncState("saved");
+          setSyncError("");
+        })
+        .catch((err) => {
+          setSyncState("error");
+          setSyncError(err.message || "Autosave failed. Your changes are still on this device.");
+        });
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [trip, serverId, user, cloud]);
+
+  const patch = useCallback((changes) => setTrip((prev) => ({ ...prev, ...changes })), []);
+
+  const setField = useCallback((key, value) => setTrip((prev) => ({ ...prev, [key]: value })), []);
+
+  const addStop = useCallback((dayId, place) => {
+    setTrip((prev) => {
+      const day = prev.days.find((d) => d.id === dayId);
+      if (!day) return prev;
+      const last = day.stops[day.stops.length - 1];
+      const time = last
+        ? (() => {
+            const [h, m] = (last.time || "10:00").split(":").map(Number);
+            const total = h * 60 + m + (last.duration || 60) + 30;
+            if (total >= 24 * 60) return "10:00";
+            return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+          })()
+        : "10:00";
+      const stop = makeStop(place, time);
+      if (!stop) return prev;
+      return {
+        ...prev,
+        days: prev.days.map((d) => (d.id === dayId ? { ...d, stops: [...d.stops, stop] } : d)),
+      };
+    });
+  }, []);
+
+  const removeStop = useCallback((dayId, stopId) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((d) =>
+        d.id === dayId ? { ...d, stops: d.stops.filter((s) => s.id !== stopId) } : d,
+      ),
+    }));
+  }, []);
+
+  const updateStop = useCallback((dayId, stopId, changes) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((d) =>
+        d.id === dayId
+          ? { ...d, stops: d.stops.map((s) => (s.id === stopId ? { ...s, ...changes } : s)) }
+          : d,
+      ),
+    }));
+  }, []);
+
+  const moveStop = useCallback((dayId, from, to) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((d) => {
+        if (d.id !== dayId) return d;
+        if (to < 0 || to >= d.stops.length || from === to) return d;
+        const next = [...d.stops];
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return { ...d, stops: next };
+      }),
+    }));
+  }, []);
+
+  const setDateRange = useCallback((startDate, endDate) => {
+    setTrip((prev) => {
+      const s = startDate ?? prev.startDate;
+      let e = endDate ?? prev.endDate ?? addDays(s, Math.max(0, (prev.days?.length || 1) - 1));
+      if (e < s) e = s;
+      const count = Math.max(1, nightsBetween(s, e) + 1);
+      const days = [...(prev.days || [])];
+      while (days.length < count) days.push({ id: uid("day"), stops: [] });
+      if (days.length > count) days.length = count;
+      return { ...prev, startDate: s, endDate: e, days };
+    });
+  }, []);
+
+  const addDay = useCallback(() => {
+    setTrip((prev) => {
+      const end = prev.endDate || addDays(prev.startDate, Math.max(0, prev.days.length - 1));
+      return {
+        ...prev,
+        endDate: addDays(end, 1),
+        days: [...prev.days, { id: uid("day"), stops: [] }],
+      };
+    });
+  }, []);
+
+  const removeDay = useCallback((dayId) => {
+    setTrip((prev) => {
+      if (prev.days.length <= 1) return prev;
+      const days = prev.days.filter((d) => d.id !== dayId);
+      return {
+        ...prev,
+        days,
+        endDate: addDays(prev.startDate, Math.max(0, days.length - 1)),
+      };
+    });
+  }, []);
+
+  const setStay = useCallback((stay) => {
+    setTrip((prev) => ({
+      ...prev,
+      stay: stay
+        ? {
+            id: stay.id,
+            name: stay.name,
+            city: stay.city,
+            location: stay.location,
+            pricePerNight: stay.pricePerNight,
+            image: stay.image,
+            rating: stay.rating,
+            priceStatus: stay.priceStatus || null,
+          }
+        : null,
+      expenses: stay?.pricePerNight
+        ? { ...prev.expenses, accommodationPerNight: stay.pricePerNight }
+        : prev.expenses,
+    }));
+  }, []);
+
+  const setTransport = useCallback((option, mode) => {
+    setTrip((prev) => {
+      const expenses = { ...prev.expenses };
+      if (option?.price) {
+        const total = option.price * (mode === "local" ? 1 : prev.travellers);
+        if (mode === "train") expenses.trainTotal = total;
+        if (mode === "bus") expenses.busTotal = total;
+        if (mode === "flight") expenses.flightTotal = total;
+      }
+      return {
+        ...prev,
+        transport: option
+          ? {
+              id: option.id,
+              operator: option.operator,
+              service: option.service,
+              price: option.price,
+              mode,
+              depart: option.depart,
+              arrive: option.arrive,
+            }
+          : null,
+        expenses,
+      };
+    });
+  }, []);
+
+  const updateExpenses = useCallback((changes) => {
+    setTrip((prev) => ({ ...prev, expenses: { ...prev.expenses, ...changes } }));
+  }, []);
+
+  const newTrip = useCallback((overrides = {}) => {
+    setTrip((prev) => {
+      const base = emptyTrip();
+      const merged = { ...base, ...overrides };
+      const startDate = merged.startDate || base.startDate;
+      const endDate =
+        merged.endDate || addDays(startDate, Math.max(0, (merged.days?.length || 1) - 1));
+      const count = Math.max(1, nightsBetween(startDate, endDate) + 1);
+      const days =
+        merged.days && merged.days.length === count
+          ? merged.days
+          : Array.from({ length: count }, (_, i) => merged.days?.[i] || { id: uid("day"), stops: [] });
+      return { ...merged, startDate, endDate, days };
+    });
+  }, []);
+
+  const resetTrip = useCallback(() => {
+    removeStore("draft");
+    setTrip(emptyTrip());
+  }, []);
+
+  const loadSample = useCallback(() => setTrip(sampleTrip()), []);
+
+  const budget = useMemo(() => {
+    const nights = Math.max(0, nightsBetween(trip.startDate, trip.endDate || trip.startDate));
+    return calculateBudget(trip.expenses, {
+      nights,
+      travellers: trip.travellers,
+    });
+  }, [trip]);
+
+  const refreshSaved = useCallback(async () => {
+    if (!user || !cloud) return;
+    const list = await listTrips(user.id);
+    setSavedTrips(list.map(toSavedRecord));
+  }, [user, cloud]);
+
+  const saveCurrentTrip = useCallback(async () => {
+    const endDate = addDays(trip.startDate, Math.max(0, trip.days.length - 1));
+    if (user && cloud) {
+      let id = serverId;
+      if (!id) {
+        const created = await createTripDoc(user.id, trip);
+        id = created.id;
+        setServerId(id);
+      } else {
+        await saveTripDoc(user.id, id, trip, { replaceItineraryDocs: true });
+      }
+      lastItinerary.current = itinerarySignature(trip);
+      const updated = await loadTripDoc(user.id, id);
+      setSyncState("saved");
+      await refreshSaved().catch(() => {});
+      setTrip(fromServer(updated));
+      return updated;
+    }
+    const id = trip.id && trip.id !== "draft" ? trip.id : uid("trip");
+    const record = {
+      ...trip,
+      id,
+      savedAt: new Date().toISOString(),
+      endDate,
+      total: budget.total,
+      perPerson: Math.round(budget.perPerson),
+    };
+    setTrip(record);
+    setSavedTrips((prevSaved) => {
+      const next = [record, ...prevSaved.filter((item) => item.id !== id)];
+      writeStore("savedTrips", next);
+      return next;
+    });
+    return record;
+  }, [trip, budget, user, cloud, serverId, refreshSaved]);
+
+  const loadTrip = useCallback(
+    async (saved) => {
+      if (user && cloud) {
+        const full = await loadTripDoc(user.id, saved.id);
+        const next = fromServer(full);
+        setTrip(next);
+        setServerId(full.id);
+        lastItinerary.current = itinerarySignature(next);
+        return;
+      }
+      setTrip({ ...saved, id: saved.id });
+    },
+    [user, cloud],
+  );
+
+  const deleteSavedTrip = useCallback(
+    async (id) => {
+      if (user && cloud) {
+        await deleteTripDoc(user.id, id).catch(() => {});
+        await refreshSaved().catch(() => {});
+        if (id === serverId) {
+          newTrip({ name: "My trip" });
+          setServerId(null);
+        }
+        return;
+      }
+      setSavedTrips((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        writeStore("savedTrips", next);
+        return next;
+      });
+    },
+    [user, cloud, serverId, refreshSaved, newTrip],
+  );
+
+  const stopCount = useMemo(
+    () => trip.days.reduce((sum, day) => sum + day.stops.length, 0),
+    [trip.days],
+  );
+
+  const value = useMemo(
+    () => ({
+      trip,
+      setTrip,
+      setField,
+      patch,
+      addStop,
+      removeStop,
+      updateStop,
+      moveStop,
+      addDay,
+      removeDay,
+      setDateRange,
+      setStay,
+      setTransport,
+      updateExpenses,
+      newTrip,
+      resetTrip,
+      loadSample,
+      saveCurrentTrip,
+      savedTrips,
+      loadTrip,
+      deleteSavedTrip,
+      budget,
+      stopCount,
+      tripEnd: trip.endDate || addDays(trip.startDate, Math.max(0, trip.days.length - 1)),
+      sync: { state: syncState, error: syncError, signedIn: Boolean(user), cloud, serverId },
+    }),
+    [
+      trip,
+      setTrip,
+      setField,
+      patch,
+      addStop,
+      removeStop,
+      updateStop,
+      moveStop,
+      addDay,
+      removeDay,
+      setDateRange,
+      setStay,
+      setTransport,
+      updateExpenses,
+      newTrip,
+      resetTrip,
+      loadSample,
+      saveCurrentTrip,
+      savedTrips,
+      loadTrip,
+      deleteSavedTrip,
+      budget,
+      stopCount,
+      syncState,
+      syncError,
+      user,
+      serverId,
+    ],
+  );
+
+  return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
+}
+
+export function useTrip() {
+  const ctx = useContext(TripContext);
+  if (!ctx) throw new Error("useTrip must be used inside TripProvider");
+  return ctx;
+}

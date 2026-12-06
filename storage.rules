@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// Yatrao — Cloud Storage rules (optional feature).
+//
+// NOTE: on projects created after 30 Oct 2024 Cloud Storage for Firebase
+// requires the Blaze plan. Image uploads are optional; the app works without
+// them and never upgrades the project on its own. See SETUP.md.
+//
+// Paths:
+//   users/{uid}/profile/{file}                 profile picture
+//   trips/{uid}/{tripId}/{file}                trip photos
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validImage() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /users/{userId}/profile/{fileName} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && validImage();
+      allow delete: if isOwner(userId);
+    }
+
+    match /trips/{userId}/{allPaths=**} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && validImage();
+      allow delete: if isOwner(userId);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

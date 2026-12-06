@@ -1,0 +1,183 @@
+rules_version = '2';
+
+// Yatrao — Firestore security rules.
+//
+// The browser writes profiles, trips, itinerary days/items, expenses and saved
+// places directly, so these rules are the real authorisation layer:
+//   * a traveller can only read/write their own profile and their own trips;
+//   * trip children (days, items, expenses) inherit ownership from the trip;
+//   * the public catalog (destinations, places, hotels, offers) is read-only —
+//     only the Admin SDK (which bypasses rules) writes provider data, so a
+//     client can never invent a hotel price;
+//   * the provider search cache is invisible to clients.
+//
+// Deploy: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function ownsTrip(tripId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/trips/$(tripId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------------- users
+    match /users/{userId} {
+      function validProfile() {
+        let d = request.resource.data;
+        return d.displayName is string
+          && d.displayName.size() > 0
+          && d.displayName.size() <= 80
+          && d.email is string
+          && d.email.size() <= 200
+          && d.keys().hasOnly([
+            'displayName', 'email', 'photoURL', 'currency', 'preferences',
+            'createdAt', 'updatedAt'
+          ]);
+      }
+
+      allow read: if isSelf(userId);
+      allow create: if isSelf(userId) && validProfile();
+      allow update: if isSelf(userId)
+        && validProfile()
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isSelf(userId);
+
+      match /savedPlaces/{placeId} {
+        allow read, delete: if isSelf(userId);
+        allow create, update: if isSelf(userId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 160
+          && request.resource.data.keys().hasOnly([
+            'name', 'category', 'lat', 'lng', 'address', 'source',
+            'sourceId', 'tripId', 'createdAt'
+          ]);
+      }
+    }
+
+    // ---------------------------------------------------------------- trips
+    match /trips/{tripId} {
+      function canRead() {
+        return signedIn()
+          && (resource.data.ownerId == request.auth.uid
+            || (resource.data.members is list && request.auth.uid in resource.data.members));
+      }
+
+      function validTrip() {
+        let d = request.resource.data;
+        return d.ownerId == request.auth.uid
+          && d.name is string
+          && d.name.size() > 0
+          && d.name.size() <= 120
+          && d.destination is string
+          && d.destination.size() <= 160
+          && d.travellers is int
+          && d.travellers >= 1
+          && d.travellers <= 20
+          && d.currency is string
+          && d.currency.size() == 3
+          && (d.budget == null || (d.budget is number && d.budget >= 0))
+          && (d.stay == null || (d.stay is map
+              && d.stay.name is string
+              && d.stay.name.size() <= 160
+              && (d.stay.pricePerNight == null
+                  || (d.stay.pricePerNight is number && d.stay.pricePerNight >= 0))
+              && d.stay.priceSource is string))
+          && (d.transport == null || (d.transport is map && d.transport.operator is string));
+      }
+
+      allow read: if canRead();
+      allow create: if signedIn() && validTrip();
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && validTrip()
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      // Children carry ownerId. Reads are then a plain constrained query
+      // (`where ownerId == uid`), not a per-document get() — Firestore caps
+      // get() calls per request and a long itinerary would hit that cap.
+      // Writes still verify the parent trip, so nobody can graft rows onto
+      // another traveller's trip.
+
+      // Itinerary days — one document per day.
+      match /itineraryDays/{dayId} {
+        allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
+        allow delete: if ownsTrip(tripId) && resource.data.ownerId == request.auth.uid;
+        allow create, update: if ownsTrip(tripId)
+          && request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.index is int
+          && request.resource.data.index >= 0
+          && request.resource.data.index < 60
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 80;
+      }
+
+      // Itinerary items — stops, linked to a day by dayId.
+      match /itineraryItems/{itemId} {
+        allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
+        allow delete: if ownsTrip(tripId) && resource.data.ownerId == request.auth.uid;
+        allow create, update: if ownsTrip(tripId)
+          && request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 160
+          && request.resource.data.dayId is string
+          && request.resource.data.position is int
+          && request.resource.data.position >= 0
+          && request.resource.data.position < 100;
+      }
+
+      // Trip expenses — one document per budget category, in paise.
+      match /expenses/{category} {
+        allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
+        allow delete: if ownsTrip(tripId) && resource.data.ownerId == request.auth.uid;
+        allow create, update: if ownsTrip(tripId)
+          && request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.amountMinor is int
+          && request.resource.data.amountMinor >= 0
+          && request.resource.data.amountMinor <= 1000000000;
+      }
+    }
+
+    // ------------------------------------------------------- public catalog
+    // Written only by the Admin SDK (SerpApi / OpenStreetMap ingest).
+    match /destinations/{destinationId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /places/{placeId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /hotels/{hotelId} {
+      allow read: if true;
+      allow write: if false;
+
+      match /offers/{offerId} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
+    // Provider cache: server-only, never readable from a browser.
+    match /searchCache/{cacheId} {
+      allow read, write: if false;
+    }
+
+    // Everything else is closed by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
