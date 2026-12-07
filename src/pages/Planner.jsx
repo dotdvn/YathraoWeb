@@ -110,9 +110,9 @@ function DayBlock({
   const selectedFood = day.stops.filter((entry) => entry.selectedByUser && entry.placeType === "food");
 
   return (
-    <section
+          <section
       id={`day-${day.id}`}
-      className="scroll-mt-[92px] overflow-hidden rounded-[12px] border border-line bg-surface"
+      className="scroll-mt-[92px] overflow-hidden rounded-[12px] border border-line bg-surface sm:rounded-lg"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream/40 px-4 py-3">
         <div>
@@ -233,7 +233,7 @@ function DayBlock({
             title="A blank day"
             className="bg-cream/40"
           >
-            Add two or three things, leave room for lunch, and do not over-schedule the first morning.
+Tap \"Add a stop\" to pick attractions, or use Auto-plan to fill this day automatically. Leave room for lunch.
           </EmptyState>
         )}
 
@@ -1100,7 +1100,7 @@ export default function Planner() {
                 {plural(trip.travellers, "traveller")} · {inr(budget.total)} estimated
               </p>
             </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => setConfirmReset(true)}>
               <RotateCcw size={13} /> Start over
             </Button>
@@ -1114,7 +1114,7 @@ export default function Planner() {
             >
               <SlidersHorizontal size={13} /> Adjust my day
             </Button>
-            <Button size="sm" onClick={handleGenerateItinerary}>
+            <Button size="sm" onClick={handleGenerateItinerary} className="bg-forest text-cream">
               <Sparkles size={13} /> Auto-plan
             </Button>
             <Button size="sm" onClick={handleSave}>
@@ -1123,7 +1123,7 @@ export default function Planner() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-2 flex items-center gap-4 rounded-[10px] border border-line bg-surface p-3">\n          <div className="flex items-center gap-2">\n            <p className="text-[10px] font-semibold text-ink">Trip summary</p>\n            <span className="text-[11px] text-muted">{trip.days.length} days · {trip.travellers} traveller{plural(trip.travellers, "s")}</span>\n          </div>\n          <span className="text-[11px] text-muted">·</span>\n          <span className="text-[11px] text-muted">{stopCount} stops</span>\n          <span className="text-[11px] text-muted">·</span>\n          <span className="text-[11px] text-muted">{inr(budget.total)} budget</span>\n        </div>\n\n        <div className="mt-5 grid gap-3 rounded-[10px] border border-line bg-surface p-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label" htmlFor="trip-start">
               Start date

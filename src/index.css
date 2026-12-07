@@ -407,3 +407,47 @@
   position: relative;
   overflow: hidden;
 }
+
+/* ------------------------------------------------------------------- enhancements */
+/* Subtle globe texture background for the whole app */
+html {
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(33, 76, 59, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(43, 117, 100, 0.02) 0%, transparent 50%);
+}
+
+/* Enhanced focus-visible for better accessibility & polish */
+*:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 3px;
+  border-radius: var(--radius-field);
+}
+
+/* Subtle hover lift on interactive cards */
+.interactive-card {
+  transition: transform 150ms var(--ease-out-soft), box-shadow 150ms var(--ease-out-soft);
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Scrollbar improvements */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-sage);
+}

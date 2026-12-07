@@ -20,8 +20,7 @@ export default function Hero() {
         <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
           <div className="animate-rise">
             <p className="inline-flex items-center gap-2 rounded-full border border-sage/35 bg-cream/80 py-1.5 pr-4 pl-3 text-[10px] font-bold tracking-[0.18em] text-sage-strong uppercase backdrop-blur">
-              <MapPin size={11} /> Kerala · Karnataka · Goa
-            </p>
+              <MapPin size={11} /> Browse India</p>
 
             <p className="mt-6 font-serif text-[17px] text-sage-strong italic">Yatrao</p>
             <h1 className="display mt-1 max-w-[15ch] text-[48px] text-ink sm:text-[62px] lg:text-[72px]">
