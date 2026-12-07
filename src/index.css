@@ -433,6 +433,53 @@ html {
   box-shadow: var(--shadow-lift);
 }
 
+/* Press animation for buttons and links */
+.pressed {
+  transition: transform 80ms var(--ease-out-soft);
+}
+
+.pressed:active {
+  transform: scale(0.96);
+}
+
+/* Interactive states for links and buttons */
+.interactive-link {
+  transition: color 150ms var(--ease-out-soft), background-color 150ms var(--ease-out-soft),
+    border-color 150ms var(--ease-out-soft), transform 100ms var(--ease-out-soft);
+}
+
+.interactive-link:hover {
+  transform: translateY(-1px);
+}
+
+.interactive-link:active {
+  transform: scale(0.96);
+}
+
+/* Staggered reveal animation for grid items */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 600ms var(--ease-out-soft),
+    transform 600ms var(--ease-out-soft);
+}
+
+.reveal-on-scroll.visible {
+  opacity: 1;
+  transform: none;
+}
+
 /* Scrollbar improvements */
 ::-webkit-scrollbar {
   width: 8px;

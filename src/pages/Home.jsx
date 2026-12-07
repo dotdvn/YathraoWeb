@@ -177,7 +177,7 @@ export default function Home() {
         />
         <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {destinations.map((destination, index) => (
-            <Reveal key={destination.slug} delay={index * 40} className="w-[280px] shrink-0 sm:w-auto">
+            <Reveal key={destination.slug} delay={index * 40} className="reveal-on-scroll w-[280px] shrink-0 sm:w-auto">
               <DestinationCard destination={destination} />
             </Reveal>
           ))}
@@ -305,7 +305,7 @@ export default function Home() {
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {experiences.slice(0, 4).map((experience, index) => (
-            <Reveal key={experience.id} delay={index * 50}>
+            <Reveal key={experience.id} delay={index * 50} className="reveal-on-scroll">
               <Link
                 to={
                   destinationBySlug(experience.destination.toLowerCase().replace(/\s+/g, "-"))
@@ -363,7 +363,7 @@ export default function Home() {
           {collections.map((collection, index) => {
             const linked = collection.slugs.map(destinationBySlug).filter(Boolean);
             return (
-              <Reveal key={collection.id} delay={index * 60}>
+              <Reveal key={collection.id} delay={index * 60} className="reveal-on-scroll">
                 <article className="group grid overflow-hidden rounded-[12px] border border-line bg-surface lg:grid-cols-[0.95fr_1.05fr]">
                   <div className="relative min-h-[190px] overflow-hidden bg-shell">
                     <SmartImage
@@ -568,7 +568,7 @@ export default function Home() {
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-3">
           {honest.map((item, index) => (
-            <Reveal key={item.title} delay={index * 60}>
+            <Reveal key={item.title} delay={index * 60} className="reveal-on-scroll">
               <div className="flex h-full flex-col rounded-[12px] border border-line bg-surface p-5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-soft text-forest">
                   <item.icon size={15} strokeWidth={1.8} />

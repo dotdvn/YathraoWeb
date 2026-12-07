@@ -30,7 +30,7 @@ export default function Button({
   ...props
 }) {
   const classes = cx(
-    "inline-flex shrink-0 items-center justify-center rounded-[9px] font-semibold transition-[background-color,border-color,color,transform] duration-200 disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex shrink-0 items-center justify-center rounded-[9px] font-semibold transition-[background-color,border-color,color,transform] duration-200 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
     variants[variant],
     sizes[size],
     variant === "link" && "h-auto p-0",
