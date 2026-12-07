@@ -3,6 +3,7 @@ import { attractions } from "../data/attractions";
 import { calculateBudget } from "../data/budget";
 import { addDays, nightsBetween, todayISO, uid } from "../lib/format";
 import { readStore, removeStore, writeStore } from "../lib/storage";
+import { saveOfflineSnapshot } from "../lib/offline";
 import {
   createTripDoc,
   deleteTripDoc,
@@ -40,6 +41,11 @@ function migrateExpenses(expenses) {
   delete next.transportTotal;
   return next;
 }
+
+/** New trip fields introduced in 4.0. Kept optional so older drafts still load. */
+export const DEFAULT_SHARE = { mode: "private", token: null, updatedAt: null };
+
+export const DEFAULT_CHECKLIST = [];
 
 function makeStop(place, time, notes = "") {
   const source =
@@ -88,7 +94,14 @@ function sampleTrip() {
     ],
     stay: null,
     transport: null,
+    documents: [],
+    actualExpenses: {},
     expenses: { ...defaultExpenses },
+    checklist: [],
+    cover: null,
+    expenseEntries: [],
+    personalEvents: [],
+    share: { ...DEFAULT_SHARE },
     updatedAt: new Date().toISOString(),
   };
 }
@@ -105,7 +118,14 @@ function emptyTrip() {
     days: [{ id: uid("day"), stops: [] }],
     stay: null,
     transport: null,
+    documents: [],
+    actualExpenses: {},
     expenses: { ...defaultExpenses },
+    checklist: [],
+    cover: null,
+    expenseEntries: [],
+    personalEvents: [],
+    share: { ...DEFAULT_SHARE },
     updatedAt: new Date().toISOString(),
   };
 }
@@ -137,12 +157,34 @@ function fromServer(serverTrip) {
         sourceId: stop.sourceId || null,
         time: stop.time || "",
         notes: stop.notes || "",
+        placeType: stop.placeType || null,
+        mealType: stop.mealType || null,
+        isMeal: Boolean(stop.mealSlot || stop.mealType),
+        selectedByUser: Boolean(stop.selectedByUser),
+        selectionStatus: stop.selectionStatus || null,
+        zoneId: stop.zoneId || null,
+        pinned: Boolean(stop.pinned),
+        visited: Boolean(stop.visited),
+        skipped: Boolean(stop.skipped),
       })),
       index,
     })),
     stay: serverTrip.stay || null,
     transport: serverTrip.transport || null,
+    documents: Array.isArray(serverTrip.documents) ? serverTrip.documents : [],
+    actualExpenses:
+      serverTrip.actualExpenses && typeof serverTrip.actualExpenses === "object"
+        ? serverTrip.actualExpenses
+        : {},
     expenses: migrateExpenses(serverTrip.expenses),
+    checklist: Array.isArray(serverTrip.checklist) ? serverTrip.checklist : [],
+    cover: serverTrip.cover && typeof serverTrip.cover === "object" ? serverTrip.cover : null,
+    expenseEntries: Array.isArray(serverTrip.expenseEntries) ? serverTrip.expenseEntries : [],
+    personalEvents: Array.isArray(serverTrip.personalEvents) ? serverTrip.personalEvents : [],
+    share:
+      serverTrip.share && typeof serverTrip.share === "object"
+        ? { ...DEFAULT_SHARE, ...serverTrip.share }
+        : { ...DEFAULT_SHARE },
     updatedAt: serverTrip.updatedAt,
   };
 }
@@ -188,6 +230,16 @@ export function TripProvider({ children }) {
 
   useEffect(() => {
     const timer = setTimeout(() => writeStore("draft", { ...trip, updatedAt: new Date().toISOString() }), 250);
+    return () => clearTimeout(timer);
+  }, [trip]);
+
+  // Keep a local offline copy fresh. It is a snapshot with its own timestamp,
+  // never presented as live data.
+  useEffect(() => {
+    if (!trip?.days?.length) return undefined;
+    const timer = setTimeout(() => {
+      saveOfflineSnapshot(trip);
+    }, 1200);
     return () => clearTimeout(timer);
   }, [trip]);
 
@@ -369,7 +421,15 @@ export function TripProvider({ children }) {
             pricePerNight: stay.pricePerNight,
             image: stay.image,
             rating: stay.rating,
+            reviews: stay.reviews ?? null,
             priceStatus: stay.priceStatus || null,
+            priceSource: stay.priceSource || null,
+            lat: stay.lat ?? null,
+            lng: stay.lng ?? null,
+            amenities: Array.isArray(stay.amenities) ? stay.amenities : [],
+            ac: Boolean(stay.ac),
+            attachedBathroom: Boolean(stay.attachedBathroom),
+            bookingUrl: stay.bookingUrl || null,
           }
         : null,
       expenses: stay?.pricePerNight
@@ -409,10 +469,181 @@ export function TripProvider({ children }) {
     setTrip((prev) => ({ ...prev, expenses: { ...prev.expenses, ...changes } }));
   }, []);
 
+  const setDocuments = useCallback((next) => {
+    setTrip((prev) => ({
+      ...prev,
+      documents: typeof next === "function" ? next(prev.documents || []) : next,
+    }));
+  }, []);
+
+  const setActualExpenses = useCallback((changes) => {
+    setTrip((prev) => ({
+      ...prev,
+      actualExpenses:
+        typeof changes === "function"
+          ? changes(prev.actualExpenses || {})
+          : { ...(prev.actualExpenses || {}), ...changes },
+    }));
+  }, []);
+
+  /* -------------------------------------------------- 4.0 trip extensions */
+
+  const setChecklist = useCallback((next) => {
+    setTrip((prev) => ({
+      ...prev,
+      checklist: typeof next === "function" ? next(prev.checklist || []) : next,
+    }));
+  }, []);
+
+  const addChecklistItem = useCallback((item) => {
+    if (!item?.label?.trim()) return;
+    setTrip((prev) => ({
+      ...prev,
+      checklist: [
+        ...(prev.checklist || []),
+        {
+          id: uid("chk"),
+          label: String(item.label).trim().slice(0, 120),
+          category: item.category || "General",
+          done: false,
+          seeded: Boolean(item.seeded),
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    }));
+  }, []);
+
+  const toggleChecklistItem = useCallback((id) => {
+    setTrip((prev) => ({
+      ...prev,
+      checklist: (prev.checklist || []).map((item) =>
+        item.id === id ? { ...item, done: !item.done } : item,
+      ),
+    }));
+  }, []);
+
+  const removeChecklistItem = useCallback((id) => {
+    setTrip((prev) => ({
+      ...prev,
+      checklist: (prev.checklist || []).filter((item) => item.id !== id),
+    }));
+  }, []);
+
+  const applyChecklistTemplate = useCallback((items = []) => {
+    setTrip((prev) => {
+      const existing = new Set((prev.checklist || []).map((item) => item.label.toLowerCase()));
+      const additions = items
+        .filter((item) => !existing.has(String(item.label).toLowerCase()))
+        .map((item) => ({
+          id: uid("chk"),
+          label: String(item.label).slice(0, 120),
+          category: item.category || "General",
+          done: false,
+          seeded: true,
+          createdAt: new Date().toISOString(),
+        }));
+      return { ...prev, checklist: [...(prev.checklist || []), ...additions] };
+    });
+  }, []);
+
+  const setCover = useCallback((cover) => {
+    setTrip((prev) => ({
+      ...prev,
+      cover: cover
+        ? {
+            theme: cover.theme || "forest",
+            image: cover.image || null,
+            title: String(cover.title || prev.name || "My trip").slice(0, 90),
+            subtitle: String(cover.subtitle || "").slice(0, 120),
+            updatedAt: new Date().toISOString(),
+          }
+        : null,
+    }));
+  }, []);
+
+  const addExpenseEntry = useCallback((entry) => {
+    const amount = Math.max(0, Number(entry?.amount) || 0);
+    if (!amount) return;
+    const category = entry.category || "other";
+    setTrip((prev) => {
+      const actual = { ...(prev.actualExpenses || {}) };
+      actual[category] = Math.round((Number(actual[category]) || 0) + amount);
+      return {
+        ...prev,
+        actualExpenses: actual,
+        expenseEntries: [
+          ...(prev.expenseEntries || []),
+          {
+            id: uid("exp"),
+            amount: Math.round(amount),
+            category,
+            paidBy: String(entry.paidBy || "").slice(0, 60) || null,
+            date: entry.date || new Date().toISOString().slice(0, 10),
+            notes: String(entry.notes || "").slice(0, 200),
+            shared: Boolean(entry.shared),
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      };
+    });
+  }, []);
+
+  const removeExpenseEntry = useCallback((id) => {
+    setTrip((prev) => {
+      const entry = (prev.expenseEntries || []).find((row) => row.id === id);
+      if (!entry) return prev;
+      const actual = { ...(prev.actualExpenses || {}) };
+      actual[entry.category] = Math.max(
+        0,
+        Math.round((Number(actual[entry.category]) || 0) - Number(entry.amount || 0)),
+      );
+      return {
+        ...prev,
+        actualExpenses: actual,
+        expenseEntries: (prev.expenseEntries || []).filter((row) => row.id !== id),
+      };
+    });
+  }, []);
+
+  const addPersonalEvent = useCallback((event) => {
+    if (!event?.title?.trim() || !event.date) return;
+    setTrip((prev) => ({
+      ...prev,
+      personalEvents: [
+        ...(prev.personalEvents || []),
+        {
+          id: uid("evt"),
+          title: String(event.title).trim().slice(0, 100),
+          date: event.date,
+          time: event.time || null,
+          notes: String(event.notes || "").slice(0, 200),
+        },
+      ],
+    }));
+  }, []);
+
+  const removePersonalEvent = useCallback((id) => {
+    setTrip((prev) => ({
+      ...prev,
+      personalEvents: (prev.personalEvents || []).filter((event) => event.id !== id),
+    }));
+  }, []);
+
+  const setShare = useCallback((settings) => {
+    setTrip((prev) => ({
+      ...prev,
+      share: { ...DEFAULT_SHARE, ...(prev.share || {}), ...settings, updatedAt: new Date().toISOString() },
+    }));
+  }, []);
+
   const newTrip = useCallback((overrides = {}) => {
     setTrip((prev) => {
       const base = emptyTrip();
-      const merged = { ...base, ...overrides };
+      const merged = {
+        ...base,
+        ...overrides,
+        expenses: migrateExpenses({ ...base.expenses, ...(overrides.expenses || {}) }),
+      };
       const startDate = merged.startDate || base.startDate;
       const endDate =
         merged.endDate || addDays(startDate, Math.max(0, (merged.days?.length || 1) - 1));
@@ -434,9 +665,12 @@ export function TripProvider({ children }) {
 
   const budget = useMemo(() => {
     const nights = Math.max(0, nightsBetween(trip.startDate, trip.endDate || trip.startDate));
-    return calculateBudget(trip.expenses, {
+    return calculateBudget({
+      ...trip.expenses,
       nights,
       travellers: trip.travellers,
+      totalBudget: trip.budget,
+      accommodationPerNight: trip.stay?.pricePerNight ?? trip.expenses.accommodationPerNight,
     });
   }, [trip]);
 
@@ -538,6 +772,19 @@ export function TripProvider({ children }) {
       setStay,
       setTransport,
       updateExpenses,
+      setDocuments,
+      setActualExpenses,
+      setChecklist,
+      addChecklistItem,
+      toggleChecklistItem,
+      removeChecklistItem,
+      applyChecklistTemplate,
+      setCover,
+      addExpenseEntry,
+      removeExpenseEntry,
+      addPersonalEvent,
+      removePersonalEvent,
+      setShare,
       newTrip,
       resetTrip,
       loadSample,
@@ -565,6 +812,19 @@ export function TripProvider({ children }) {
       setStay,
       setTransport,
       updateExpenses,
+      setDocuments,
+      setActualExpenses,
+      setChecklist,
+      addChecklistItem,
+      toggleChecklistItem,
+      removeChecklistItem,
+      applyChecklistTemplate,
+      setCover,
+      addExpenseEntry,
+      removeExpenseEntry,
+      addPersonalEvent,
+      removePersonalEvent,
+      setShare,
       newTrip,
       resetTrip,
       loadSample,

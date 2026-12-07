@@ -94,6 +94,7 @@ export function profileFromAuthUser(authUser, data = null) {
     name,
     email,
     photoURL: data?.photoURL || authUser.photoURL || null,
+    preferences: data?.preferences && typeof data.preferences === "object" ? data.preferences : null,
     since: iso(data?.createdAt) || new Date().toISOString(),
   };
 }
@@ -143,12 +144,131 @@ export async function updateProfile(uid, changes) {
   if (typeof changes.photoURL === "string" || changes.photoURL === null) {
     allowed.photoURL = changes.photoURL;
   }
+  if (changes.preferences && typeof changes.preferences === "object") {
+    allowed.preferences = normalizePreferences(changes.preferences);
+  }
   if (!Object.keys(allowed).length) return;
   allowed.updatedAt = serverTimestamp();
   await setDoc(doc(store, "users", uid), allowed, { merge: true });
 }
 
 /* -------------------------------------------------------------------- trips */
+
+const uniqueStrings = (list, max = 16, length = 40) =>
+  Array.isArray(list)
+    ? [...new Set(list.map((value) => String(value).slice(0, length)).filter(Boolean))].slice(0, max)
+    : [];
+
+/** Preferences are optional; keep only the shape the rest of the app knows. */
+function normalizePreferences(input) {
+  const preferences = {
+    cuisines: uniqueStrings(input.cuisines, 8),
+    diet: uniqueStrings(input.diet, 6),
+    budget: uniqueStrings(input.budget, 4),
+    interests: uniqueStrings(input.interests, 12),
+    stayTypes: uniqueStrings(input.stayTypes, 6),
+    accessibility: uniqueStrings(input.accessibility, 8),
+    transport: uniqueStrings(input.transport, 8),
+    pace: ["relaxed", "balanced", "packed"].includes(input.pace) ? input.pace : "balanced",
+    maxNightly: Math.min(Math.max(Number(input.maxNightly) || 0, 0), 100000),
+    requireAc: Boolean(input.requireAc),
+    requireBathroom: Boolean(input.requireBathroom),
+    familyFriendly: Boolean(input.familyFriendly),
+    notes: String(input.notes || "").slice(0, 300),
+  };
+  return preferences;
+}
+
+/** Booking references and travel documents saved with the trip. */
+function shapeDocuments(documents) {
+  if (!Array.isArray(documents)) return [];
+  return documents.slice(0, 40).map((item, index) => ({
+    id: String(item.id || `doc_${index}`).slice(0, 80),
+    title: String(item.title || "Untitled document").slice(0, 120),
+    type: String(item.type || "Note").slice(0, 40),
+    reference: String(item.reference || "").slice(0, 120),
+    date: item.date || null,
+    notes: String(item.notes || "").slice(0, 600),
+    fileName: item.fileName ? String(item.fileName).slice(0, 160) : null,
+    url: item.url ? String(item.url).slice(0, 1200) : null,
+    createdAt: item.createdAt || new Date().toISOString(),
+  }));
+}
+
+function shapeActuals(actuals) {
+  if (!actuals || typeof actuals !== "object") return {};
+  const out = {};
+  for (const [key, value] of Object.entries(actuals)) {
+    const n = Number(value);
+    if (Number.isFinite(n) && n >= 0 && n <= 100000000) {
+      out[String(key).slice(0, 40)] = Math.round(n);
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------ 4.0 trip extensions */
+
+function shapeChecklist(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .slice(0, 200)
+    .map((item, index) => ({
+      id: String(item.id || `chk_${index}`).slice(0, 80),
+      label: String(item.label || "").trim().slice(0, 120),
+      category: String(item.category || "General").slice(0, 40),
+      done: Boolean(item.done),
+      seeded: Boolean(item.seeded),
+      createdAt: item.createdAt || null,
+    }))
+    .filter((item) => item.label);
+}
+
+function shapeExpenseEntries(list) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 300).map((item, index) => ({
+    id: String(item.id || `exp_${index}`).slice(0, 80),
+    amount: Math.max(0, Math.round(Number(item.amount) || 0)),
+    category: String(item.category || "other").slice(0, 30),
+    paidBy: item.paidBy ? String(item.paidBy).slice(0, 60) : null,
+    date: item.date || null,
+    notes: String(item.notes || "").slice(0, 200),
+    shared: Boolean(item.shared),
+    createdAt: item.createdAt || null,
+  }));
+}
+
+function shapePersonalEvents(list) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, 100).map((item, index) => ({
+    id: String(item.id || `evt_${index}`).slice(0, 80),
+    title: String(item.title || "").slice(0, 100),
+    date: item.date || null,
+    time: item.time || null,
+    notes: String(item.notes || "").slice(0, 200),
+  }));
+}
+
+function shapeCover(cover) {
+  if (!cover || typeof cover !== "object") return null;
+  return {
+    theme: String(cover.theme || "forest").slice(0, 30),
+    image: cover.image ? String(cover.image).slice(0, 300) : null,
+    title: String(cover.title || "").slice(0, 90),
+    subtitle: String(cover.subtitle || "").slice(0, 120),
+    updatedAt: cover.updatedAt || null,
+  };
+}
+
+function shapeShare(share) {
+  if (!share || typeof share !== "object") return null;
+  const mode = ["private", "read-only"].includes(share.mode) ? share.mode : "private";
+  return {
+    mode,
+    token: mode === "read-only" && share.token ? String(share.token).slice(0, 80) : null,
+    updatedAt: share.updatedAt || null,
+  };
+}
 
 function tripHeader(uid, trip) {
   const days = Math.max(1, trip.days?.length || 1);
@@ -177,6 +297,13 @@ function tripHeader(uid, trip) {
     stopCount,
     total: Math.round(budgetSummary.total),
     perPerson: Math.round(budgetSummary.perPerson),
+    documents: shapeDocuments(trip.documents),
+    actualExpenses: shapeActuals(trip.actualExpenses),
+    checklist: shapeChecklist(trip.checklist),
+    cover: shapeCover(trip.cover),
+    expenseEntries: shapeExpenseEntries(trip.expenseEntries),
+    personalEvents: shapePersonalEvents(trip.personalEvents),
+    share: shapeShare(trip.share),
     updatedAt: serverTimestamp(),
   };
 }
@@ -192,8 +319,15 @@ function shapeStay(stay) {
     pricePerNight: numberOrNull(stay.pricePerNight),
     priceStatus: stay.priceStatus || "estimated",
     priceSource: stay.priceSource || "planning_estimate",
+    lat: numberOrNull(stay.lat),
+    lng: numberOrNull(stay.lng),
     image: stay.image || null,
     rating: numberOrNull(stay.rating),
+    reviews: numberOrNull(stay.reviews),
+    amenities: Array.isArray(stay.amenities) ? stay.amenities.slice(0, 20) : [],
+    ac: Boolean(stay.ac),
+    attachedBathroom: Boolean(stay.attachedBathroom),
+    bookingUrl: stay.bookingUrl || null,
     offerId: stay.offerId || null,
   };
 }
@@ -238,6 +372,11 @@ function dayOperations(batch, uid, tripId, days) {
         fee: numberOrNull(stop.fee),
         source: stop.source || null,
         sourceId: stop.sourceId || null,
+        placeType: stop.placeType || null,
+        mealSlot: stop.mealType || null,
+        selectedByUser: Boolean(stop.selectedByUser),
+        selectionStatus: stop.selectionStatus || null,
+        zoneId: stop.zoneId || null,
         updatedAt: serverTimestamp(),
       });
     });
@@ -361,6 +500,11 @@ function shapeDays(daySnaps, itemSnaps) {
           fee: item.fee ?? null,
           source: item.source || null,
           sourceId: item.sourceId || null,
+          placeType: item.placeType || null,
+          mealType: item.mealSlot || null,
+          selectedByUser: Boolean(item.selectedByUser),
+          selectionStatus: item.selectionStatus || null,
+          zoneId: item.zoneId || null,
         })),
     }));
 }
@@ -389,6 +533,13 @@ function shapeTripDoc(id, data, days, expenses) {
     },
     stopCount: Number(data.stopCount) || 0,
     nightCount: Number(data.nightCount) || 0,
+    documents: Array.isArray(data.documents) ? data.documents : [],
+    actualExpenses: data.actualExpenses && typeof data.actualExpenses === "object" ? data.actualExpenses : {},
+    checklist: Array.isArray(data.checklist) ? data.checklist : [],
+    cover: data.cover && typeof data.cover === "object" ? data.cover : null,
+    expenseEntries: Array.isArray(data.expenseEntries) ? data.expenseEntries : [],
+    personalEvents: Array.isArray(data.personalEvents) ? data.personalEvents : [],
+    share: data.share && typeof data.share === "object" ? data.share : null,
     createdAt: iso(data.createdAt),
     updatedAt: iso(data.updatedAt) || new Date().toISOString(),
   };
@@ -442,6 +593,7 @@ export async function listTrips(uid) {
         stopCount: Number(data.stopCount) || 0,
         nightCount: Number(data.nightCount) || 0,
         stay: data.stay || null,
+        cover: data.cover || null,
         total: Number(data.total) || 0,
         perPerson: Number(data.perPerson) || 0,
         budgetSummary: {

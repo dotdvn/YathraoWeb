@@ -25,7 +25,7 @@ const emails = [
 const faqs = [
   {
     q: "Can I book a stay through Yatrao?",
-    a: "No. Yatrao is a planning prototype. The stays and fares are demo data and no payment or reservation is processed here. Use the operator links to check real availability.",
+    a: "No. Yatrao plans and compares; it does not process payments or reservations. Rates carry a provider status where one is connected, and otherwise say they are estimates. Use the operator link to check real availability.",
   },
   {
     q: "Where are my saved trips stored?",
@@ -47,7 +47,7 @@ export default function Contact() {
       <section className="border-b border-line bg-shell/50">
         <div className="mx-auto max-w-[1560px] px-5 py-9 lg:px-8 lg:py-12">
           <p className="eyebrow mb-2.5">Contact</p>
-          <h1 className="max-w-[20ch] text-[30px] leading-[1.07] font-extrabold tracking-[-0.035em] text-ink sm:text-[38px]">
+          <h1 className="display max-w-[22ch] text-[32px] leading-[1.07] text-ink sm:text-[40px]">
             Tell us where the maths went wrong.
           </h1>
           <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">

@@ -11,6 +11,7 @@ import {
   Search,
   SlidersHorizontal,
   Users,
+  X,
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
@@ -21,7 +22,8 @@ import StayDetail from "../components/stays/StayDetail";
 import TravelMap from "../components/map/TravelMap";
 import { toStayView } from "../components/stays/stayView";
 import { cities } from "../data/cities";
-import { inr, nightsBetween, plural, todayISO } from "../lib/format";
+import { haversineKm, inr, nightsBetween, plural, todayISO } from "../lib/format";
+import { readStore, writeStore } from "../lib/storage";
 import { apiGet } from "../lib/api";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
@@ -38,7 +40,7 @@ const MAX_SLIDER = 20000;
 
 export default function Stays() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setStay } = useTrip();
+  const { trip, setStay } = useTrip();
   const toast = useToast();
   const mapRef = useRef(null);
 
@@ -52,6 +54,7 @@ export default function Stays() {
       rooms: 1,
       maxPrice: MAX_SLIDER,
       amenities: [],
+      propertyType: "any",
       sort: "price",
     }),
     // Read the URL once on mount; later changes go through the form state.
@@ -69,8 +72,48 @@ export default function Stays() {
   const [highlighted, setHighlighted] = useState(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [nearbyPlaces, setNearbyPlaces] = useState([]);
+  const [shortlist, setShortlist] = useState(() => readStore("savedStays", []));
 
   const nights = nightsBetween(applied.checkIn, applied.checkOut);
+
+  const itineraryStops = useMemo(() => {
+    const seen = new Set();
+    return trip.days
+      .flatMap((day) => day.stops || [])
+      .filter((stop) => stop.lat != null && stop.lng != null && !stop.isMeal && !stop.isRest)
+      .filter((stop) => {
+        const key = `${stop.name}-${stop.lat}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }, [trip.days]);
+
+  const fitFor = (stay) => {
+    if (!itineraryStops.length || stay.lat == null || stay.lng == null) return null;
+    const distances = itineraryStops.map((stop) => haversineKm(stay, stop));
+    const avg = distances.reduce((sum, value) => sum + value, 0) / distances.length;
+    const near = distances.filter((value) => value <= 2).length;
+    const score = Math.max(
+      20,
+      Math.min(100, Math.round(100 - avg * 14 - (itineraryStops.length - near) * 3)),
+    );
+    const reason =
+      avg <= 1.2
+        ? `walkable to most of the plan · avg ${avg.toFixed(1)} km`
+        : near
+          ? `${near}/${itineraryStops.length} planned stops within 2 km · avg ${avg.toFixed(1)} km`
+          : `avg ${avg.toFixed(1)} km from the plan — plan on transport`;
+    return { score, reason, avgKm: avg, near };
+  };
+
+  const toggleShortlist = (stay) => {
+    const exists = shortlist.some((item) => item.id === stay.id);
+    const next = exists ? shortlist.filter((item) => item.id !== stay.id) : [stay, ...shortlist].slice(0, 6);
+    setShortlist(next);
+    writeStore("savedStays", next);
+    toast(exists ? `${stay.name} removed from the shortlist.` : `${stay.name} shortlisted for comparison.`);
+  };
 
   // When the map is open, plot the attractions around the same centre so a
   // traveller can see what a stay is actually near (Leaflet + OSM only).
@@ -126,6 +169,7 @@ export default function Stays() {
         rooms: applied.rooms,
         maxPrice: applied.maxPrice < MAX_SLIDER ? applied.maxPrice : undefined,
         amenities: applied.amenities,
+        propertyType: applied.propertyType !== "any" ? applied.propertyType : undefined,
         sort: applied.sort,
         radiusKm: 10,
       },
@@ -198,6 +242,7 @@ export default function Stays() {
       rooms: 1,
       maxPrice: MAX_SLIDER,
       amenities: [],
+      propertyType: "any",
       sort: "price",
     };
     setForm(fresh);
@@ -387,6 +432,24 @@ export default function Stays() {
               <p className="mt-1 text-[10px] text-muted">
                 Only properties whose source actually lists the amenity will match.
               </p>
+              <div className="mt-2.5">
+                <label className="label mb-1" htmlFor="stay-type">
+                  Property type
+                </label>
+                <select
+                  id="stay-type"
+                  className="input input-sm"
+                  value={form.propertyType}
+                  onChange={update("propertyType")}
+                >
+                  <option value="any">Any type</option>
+                  <option value="hotel">Hotel</option>
+                  <option value="homestay">Homestay</option>
+                  <option value="guesthouse">Guesthouse</option>
+                  <option value="hostel">Hostel</option>
+                  <option value="resort">Resort</option>
+                </select>
+              </div>
             </fieldset>
 
             <div className="flex items-center gap-2">
@@ -487,6 +550,79 @@ export default function Stays() {
           </div>
         )}
 
+        {shortlist.length ? (
+          <section className="mt-4 rounded-[12px] border border-line bg-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[13.5px] font-bold text-ink">Shortlist · {shortlist.length}</h2>
+                <p className="mt-0.5 text-[10.5px] text-muted">
+                  Compared on the same nights, with taxes only where a provider states them.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShortlist([]);
+                  writeStore("savedStays", []);
+                }}
+                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-muted hover:text-[#a4471f]"
+              >
+                <X size={11} /> Clear
+              </button>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {shortlist.map((stay) => {
+                const fit = fitFor(stay);
+                const total = stay.pricePerNight && nights ? stay.pricePerNight * nights : null;
+                return (
+                  <article key={stay.id} className="rounded-[8px] border border-line bg-cream/40 p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[12px] font-bold text-ink">{stay.name}</p>
+                        <p className="text-[10px] text-muted">{stay.type} · {stay.distanceKm} km from centre</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleShortlist(stay)}
+                        aria-label={`Remove ${stay.name}`}
+                        className="text-muted hover:text-[#a4471f]"
+                      >
+                        <X size={11} />
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[15px] font-extrabold text-forest">
+                      {total ? inr(total) : stay.pricePerNight ? `${inr(stay.pricePerNight)} / night` : "Rate not published"}
+                    </p>
+                    <p className="text-[9.5px] text-muted">
+                      {total ? `${nights} ${plural(nights, "night")} total` : "No total can be shown without a rate"}
+                      {stay.taxesIncluded ? " · taxes included" : " · taxes may be extra"}
+                    </p>
+                    <p className="mt-1.5 text-[10px] leading-snug text-muted">
+                      {fit ? `Fit ${fit.score}/100 · ${fit.reason}` : "Build an itinerary to score the location."}
+                    </p>
+                    <p className="mt-1 text-[9.5px] text-muted">
+                      Cancellation: {stay.cancellation ? stay.cancellation : "not supplied by the source"}.
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <Button size="xs" variant="secondary" onClick={() => setSelected(stay)}>
+                        Details
+                      </Button>
+                      <Button size="xs" onClick={() => addToTrip(stay)}>
+                        Add to trip
+                      </Button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {!itineraryStops.length ? (
+              <p className="mt-2 text-[10px] text-muted">
+                Itinerary fit appears once the trip has stops with coordinates.
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+
         <div className="mt-4 space-y-3">
           {status === "loading" &&
             [0, 1, 2].map((i) => (
@@ -558,6 +694,10 @@ export default function Stays() {
                   onView={setSelected}
                   onSelect={addToTrip}
                   onLocate={locate}
+                  onShortlist={toggleShortlist}
+                  shortlisted={shortlist.some((item) => item.id === stay.id)}
+                  fit={fitFor(stay)}
+                  comparable
                 />
               ))}
           </div>

@@ -5,12 +5,16 @@ import cx from "../../lib/cx";
  * The planner's map card. Keeps the existing header (day switcher) and footer,
  * but the canvas is now a real OpenStreetMap you can pan, zoom and click.
  */
-export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId, onSelectStop }) {
+export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId, onSelectStop, extraPoints = [] }) {
   const activeDay = days.find((d) => d.id === activeDayId) || days[0];
   const stops = (activeDay?.stops || []).filter(
-    (s) => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng)),
+    (s) =>
+      s.lat != null &&
+      s.lng != null &&
+      Number.isFinite(Number(s.lat)) &&
+      Number.isFinite(Number(s.lng)),
   );
-  const points = stops.map((stop) => ({
+  const scheduled = stops.map((stop) => ({
     id: stop.id,
     name: stop.name,
     category: stop.category || "attraction",
@@ -18,6 +22,24 @@ export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId
     lng: stop.lng,
     address: stop.address,
   }));
+  const optional = (extraPoints || [])
+    .filter(
+      (p) =>
+        p.lat != null &&
+        p.lng != null &&
+        Number.isFinite(Number(p.lat)) &&
+        Number.isFinite(Number(p.lng)),
+    )
+    .map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: "optional",
+      lat: p.lat,
+      lng: p.lng,
+      address: p.address || null,
+      optional: true,
+    }));
+  const points = [...scheduled, ...optional];
 
   return (
     <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
@@ -46,6 +68,7 @@ export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId
       <div className="p-2">
         <TravelMap
           points={points}
+          routePoints={scheduled}
           numbered
           route
           selectedId={selectedStopId}
@@ -61,7 +84,7 @@ export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId
           {stops.length
             ? `${stops.length} ${stops.length === 1 ? "stop" : "stops"} on day ${
                 days.findIndex((d) => d.id === activeDay?.id) + 1
-              }`
+              }${optional.length ? ` · ${optional.length} optional nearby` : ""}`
             : "No stops on this day yet"}
         </p>
         <p className="text-[10px] text-muted">Live map · OpenStreetMap</p>

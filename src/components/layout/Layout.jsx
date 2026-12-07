@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import AuthDialog from "./AuthDialog";
+import CommandPalette from "./CommandPalette";
+import MobileTabBar from "./MobileTabBar";
+import OfflineNotice from "./OfflineNotice";
+import CompareDrawer from "../compare/CompareDrawer";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -22,6 +26,30 @@ function ScrollManager() {
 }
 
 export default function Layout() {
+  const { pathname } = useLocation();
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((value) => !value);
+        return;
+      }
+      if (typing) return;
+      if (event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <div className="relative flex min-h-screen flex-col bg-cream">
       {/* Page-wide ambience: keeps the wide gutters warm instead of blank. */}
@@ -37,11 +65,18 @@ export default function Layout() {
         Skip to content
       </a>
       <ScrollManager />
-      <Navbar />
+      <Navbar onOpenSearch={() => setSearchOpen(true)} />
+      <OfflineNotice />
       <main id="main" className="flex-1">
-        <Outlet />
+        <div key={pathname} className="animate-fade">
+          <Outlet />
+        </div>
       </main>
       <Footer />
+      <div aria-hidden="true" className="h-[60px] lg:hidden" />
+      <MobileTabBar />
+      <CompareDrawer />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <AuthDialog />
     </div>
   );

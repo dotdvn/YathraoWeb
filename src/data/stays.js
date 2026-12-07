@@ -115,4 +115,23 @@ export const stays = [
     blurb:
       "A four-room haveli inside the old city, with a courtyard and a rooftop view of the Amber gate at dusk.",
   },
+  {
+    id: "fort-kochi-princess-stay",
+    name: "Princess Street Heritage Stay",
+    destinationSlug: "fort-kochi",
+    type: "Guest house",
+    city: "Fort Kochi",
+    location: "Princess Street, Fort Kochi",
+    lat: 9.9668,
+    lng: 76.243,
+    rating: 4.5,
+    reviews: 64,
+    amenities: ["Wi-Fi", "AC", "Attached bathroom", "Breakfast"],
+    image: "/images/stay-heritage.jpg",
+    imageAlt: "Restored heritage guest house on Princess Street in Fort Kochi",
+    pricePerNight: 2800,
+    priceStatus: "estimated",
+    blurb:
+      "A curated sample stay on Princess Street, within walking distance of the nets and St Francis Church. Rate is an estimate, not a live quote.",
+  },
 ];

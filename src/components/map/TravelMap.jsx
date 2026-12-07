@@ -14,6 +14,10 @@ export const CATEGORY_COLORS = {
   park: "#5d8a4a",
   viewpoint: "#b05a5a",
   market: "#a06a2c",
+  pharmacy: "#a4471f",
+  hospital: "#8c3b3b",
+  atm: "#4a6c8c",
+  convenience: "#6b7a4a",
   restaurant: "#d88b62",
   cafe: "#9a7b4f",
   hotel: "#214c3b",
@@ -23,6 +27,7 @@ export const CATEGORY_COLORS = {
   bus_station: "#556070",
   airport: "#6b6f7a",
   metro: "#4f5d75",
+  optional: "#b8632f",
   default: "#214c3b",
 };
 
@@ -39,6 +44,7 @@ const escapeHtml = (value) =>
  */
 export default function TravelMap({
   points = [],
+  routePoints = null,
   numbered = false,
   route = false,
   selectedId = null,
@@ -63,7 +69,13 @@ export default function TravelMap({
   const valid = useMemo(
     () =>
       points
-        .filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)))
+        .filter(
+          (p) =>
+            p.lat != null &&
+            p.lng != null &&
+            Number.isFinite(Number(p.lat)) &&
+            Number.isFinite(Number(p.lng)),
+        )
         .map((p) => ({ ...p, lat: Number(p.lat), lng: Number(p.lng) })),
     [points],
   );
@@ -133,17 +145,19 @@ export default function TravelMap({
     markersRef.current.clear();
 
     const ordered = filtered;
+    let numberSeq = 0;
 
-    ordered.forEach((point, index) => {
+    ordered.forEach((point) => {
       const color = CATEGORY_COLORS[point.category] || CATEGORY_COLORS.default;
       const isSelected = selectedId && point.id === selectedId;
-      const label = numbered ? index + 1 : "";
+      const useNumber = numbered && !point.optional;
+      const label = useNumber ? ++numberSeq : "";
       const icon = L.divIcon({
         className: "yatrao-marker",
-        html: `<span class="yatrao-pin${isSelected ? " is-selected" : ""}${numbered ? " is-numbered" : ""}" style="--pin:${color}">${label}</span>`,
-        iconSize: numbered ? [30, 30] : [18, 18],
-        iconAnchor: numbered ? [15, 15] : [9, 9],
-        popupAnchor: [0, numbered ? -16 : -10],
+        html: `<span class="yatrao-pin${isSelected ? " is-selected" : ""}${useNumber ? " is-numbered" : ""}" style="--pin:${color}">${label}</span>`,
+        iconSize: useNumber ? [30, 30] : [18, 18],
+        iconAnchor: useNumber ? [15, 15] : [9, 9],
+        popupAnchor: [0, useNumber ? -16 : -10],
       });
       const marker = L.marker([point.lat, point.lng], {
         icon,
@@ -169,9 +183,12 @@ export default function TravelMap({
       markersRef.current.set(point.id, marker);
     });
 
-    if (route && filtered.length > 1) {
+    const routeSet = Array.isArray(routePoints)
+      ? filtered.filter((p) => routePoints.some((r) => r.id === p.id))
+      : filtered;
+    if (route && routeSet.length > 1) {
       L.polyline(
-        filtered.map((p) => [p.lat, p.lng]),
+        routeSet.map((p) => [p.lat, p.lng]),
         { color: "#214c3b", weight: 2.5, opacity: 0.6, dashArray: "6 8", lineJoin: "round" },
       ).addTo(layer);
     }

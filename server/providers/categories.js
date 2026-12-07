@@ -14,6 +14,10 @@ export const CATEGORIES = [
   { slug: "park", label: "Parks & gardens", color: "#5d8a4a", kind: "place" },
   { slug: "viewpoint", label: "Viewpoints", color: "#b05a5a", kind: "place" },
   { slug: "market", label: "Markets & shopping", color: "#a06a2c", kind: "place" },
+  { slug: "pharmacy", label: "Pharmacies", color: "#a4471f", kind: "service" },
+  { slug: "hospital", label: "Hospitals & clinics", color: "#8c3b3b", kind: "service" },
+  { slug: "atm", label: "ATMs & banks", color: "#4a6c8c", kind: "service" },
+  { slug: "convenience", label: "Convenience stores", color: "#6b7a4a", kind: "service" },
   { slug: "restaurant", label: "Restaurants", color: "#d88b62", kind: "place" },
   { slug: "cafe", label: "Cafés", color: "#9a7b4f", kind: "place" },
   { slug: "hotel", label: "Hotels", color: "#214c3b", kind: "accommodation" },
@@ -55,7 +59,14 @@ export function osmCategory(tags = {}) {
   if (amenity === "restaurant" || amenity === "fast_food" || amenity === "food_court")
     return "restaurant";
   if (amenity === "cafe" || amenity === "ice_cream") return "cafe";
-  if (amenity === "marketplace" || shop) return "market";
+  if (amenity === "pharmacy" || amenity === "chemist") return "pharmacy";
+  if (amenity === "hospital" || amenity === "clinic" || amenity === "doctors") return "hospital";
+  if (amenity === "atm" || amenity === "bank" || amenity === "bureau_de_change") return "atm";
+  if (amenity === "marketplace" || shop) {
+    if (["convenience", "supermarket", "greengrocer", "general", "department_store"].includes(shop))
+      return "convenience";
+    return "market";
+  }
   if (amenity === "place_of_worship") {
     if (religion === "christian") return "church";
     if (religion === "muslim") return "mosque";

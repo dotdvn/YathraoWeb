@@ -16,7 +16,7 @@ export default function NotFound() {
         <Compass size={22} strokeWidth={1.6} />
       </span>
       <p className="eyebrow mt-5">404 · off the map</p>
-      <h1 className="mt-2 text-[30px] leading-tight font-extrabold tracking-[-0.035em] text-ink">
+      <h1 className="display mt-2 text-[32px] leading-tight text-ink">
         This road does not go anywhere.
       </h1>
       <p className="mt-3 max-w-sm text-[13.5px] leading-relaxed text-muted">

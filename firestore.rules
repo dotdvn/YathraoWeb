@@ -148,6 +148,37 @@ service cloud.firestore {
       }
     }
 
+    // --------------------------------------------------- read-only shares
+    // A share link is a sanitised snapshot written by the owner. Anyone with
+    // the unguessable token can read it; only the owner can write or revoke it.
+    match /sharedTrips/{token} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.mode == "read-only"
+        && request.resource.data.snapshot is map
+        && request.resource.data.snapshot.name is string
+        && request.resource.data.snapshot.name.size() <= 120
+        && request.resource.data.snapshot.keys().hasOnly([
+          'name', 'destination', 'startDate', 'endDate', 'travellers',
+          'cover', 'days', 'stay', 'transport'
+        ]);
+      // Only the original owner may replace a token. A known token must never
+      // let another signed-in user overwrite somebody else's shared trip.
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.mode == "read-only"
+        && request.resource.data.snapshot is map
+        && request.resource.data.snapshot.name is string
+        && request.resource.data.snapshot.name.size() <= 120
+        && request.resource.data.snapshot.keys().hasOnly([
+          'name', 'destination', 'startDate', 'endDate', 'travellers',
+          'cover', 'days', 'stay', 'transport'
+        ]);
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
     // ------------------------------------------------------- public catalog
     // Written only by the Admin SDK (SerpApi / OpenStreetMap ingest).
     match /destinations/{destinationId} {

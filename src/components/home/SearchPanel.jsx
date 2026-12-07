@@ -9,6 +9,7 @@ import { apiGet } from "../../lib/api";
 export default function SearchPanel({ compact = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({
+    origin: "Thiruvalla",
     destination: "Fort Kochi",
     checkIn: todayISO(21),
     checkOut: todayISO(24),
@@ -17,6 +18,7 @@ export default function SearchPanel({ compact = false }) {
   });
   const [error, setError] = useState("");
   const [suggestions, setSuggestions] = useState([]);
+  const choices = [...new Set(["Thiruvalla", "Kochi", "Fort Kochi", ...destinations.map((d) => d.name)])];
 
   // Debounced destination autocomplete. Any Indian town, city or landmark works.
   useEffect(() => {
@@ -53,6 +55,7 @@ export default function SearchPanel({ compact = false }) {
       return;
     }
     const params = new URLSearchParams({
+      origin: form.origin,
       destination: form.destination,
       start: form.checkIn,
       end: form.checkOut,
@@ -60,7 +63,7 @@ export default function SearchPanel({ compact = false }) {
       budget: form.budget,
       from: "search",
     });
-    navigate(`/plan?${params.toString()}`);
+    navigate(`/start?${params.toString()}`);
   };
 
   return (
@@ -73,9 +76,29 @@ export default function SearchPanel({ compact = false }) {
         className={
           compact
             ? "grid grid-cols-1 gap-3 sm:grid-cols-2"
-            : "grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_0.9fr_1.05fr]"
+            : "grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1fr_1fr_0.8fr_1fr]"
         }
       >
+        <div>
+          <label className="label flex items-center gap-1.5" htmlFor="search-origin">
+            <MapPin size={11} className="text-terra" /> Starting from
+          </label>
+          <input
+            id="search-origin"
+            className="input"
+            list="search-origin-options"
+            autoComplete="off"
+            placeholder="Your city or town"
+            value={form.origin}
+            onChange={update("origin")}
+          />
+          <datalist id="search-origin-options">
+            {choices.map((city) => (
+              <option key={city} value={city} />
+            ))}
+          </datalist>
+        </div>
+
         <div>
           <label className="label flex items-center gap-1.5" htmlFor="search-destination">
             <MapPin size={11} className="text-sage" /> Destination
@@ -185,13 +208,13 @@ export default function SearchPanel({ compact = false }) {
               <span className="font-semibold text-ink">
                 {nightsBetween(form.checkIn, form.checkOut)} nights
               </span>{" "}
-              · {form.destination} ·{" "}
+              · {form.origin || "somewhere"} → {form.destination} ·{" "}
               {form.budget ? `₹${Number(form.budget).toLocaleString("en-IN")} total` : "set a budget"}
             </>
           )}
         </p>
         <Button type="submit" size="md" className="w-full sm:w-auto">
-          Plan my trip
+          Start planning
           <ArrowRight size={16} />
         </Button>
       </div>

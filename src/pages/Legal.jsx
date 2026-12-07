@@ -69,7 +69,7 @@ export default function Legal() {
           <p className="eyebrow mb-2.5">Legal</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="text-[30px] leading-tight font-extrabold tracking-[-0.035em] text-ink sm:text-[38px]">
+              <h1 className="display text-[32px] leading-tight text-ink sm:text-[40px]">
                 Privacy and terms
               </h1>
               <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
@@ -119,7 +119,7 @@ export default function Legal() {
             <div className="mt-8 space-y-10">
               {sections.map((section) => (
                 <section key={section.id} id={section.id} className="scroll-mt-24">
-                  <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">{section.title}</h2>
+                  <h2 className="display text-[24px] text-ink">{section.title}</h2>
                   <p className="mt-1 text-[11px] text-muted">{section.updated}</p>
                   <div className="mt-5 space-y-5">
                     {section.body.map((block) => (

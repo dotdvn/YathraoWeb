@@ -4,9 +4,14 @@ import Logo from "../brand/Logo";
 import { destinations } from "../../data/destinations";
 
 const planLinks = [
+  { label: "Start a trip", to: "/start" },
   { label: "Trip planner", to: "/plan" },
+  { label: "Food & cafés", to: "/eat" },
   { label: "Find a stay", to: "/stays" },
-  { label: "Budget calculator", to: "/plan#budget" },
+  { label: "Getting there", to: "/transport" },
+  { label: "Budget manager", to: "/budget" },
+  { label: "Travel vault", to: "/vault" },
+  { label: "Trip companion", to: "/companion" },
 ];
 
 const companyLinks = [

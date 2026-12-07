@@ -10,6 +10,7 @@ import { toStayView } from "../components/stays/stayView";
 import { destinationBySlug, destinations } from "../data/destinations";
 import { attractionsFor } from "../data/attractions";
 import { apiGet } from "../lib/api";
+import { rememberDestination } from "../lib/recent";
 import { duration, inr, todayISO } from "../lib/format";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
@@ -24,6 +25,10 @@ export default function DestinationPage() {
 
   const destination = destinationBySlug(slug);
   const nights = destination?.idealNights || 3;
+
+  useEffect(() => {
+    if (slug) rememberDestination(slug);
+  }, [slug]);
 
   // Real rooms for this destination and the suggested stay length.
   useEffect(() => {
@@ -95,7 +100,7 @@ export default function DestinationPage() {
             <p className="eyebrow mb-2.5">
               {destination.state} · {destination.region}
             </p>
-            <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.04em] text-ink sm:text-[44px]">
+            <h1 className="display text-[34px] leading-[1.05] text-ink sm:text-[44px]">
               {destination.name}
             </h1>
             <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink/80 text-pretty">
@@ -152,7 +157,7 @@ export default function DestinationPage() {
         <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12">
           <div>
             <div className="flex items-end justify-between gap-3">
-              <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">What to see</h2>
+              <h2 className="display text-[25px] tracking-[-0.01em] text-ink">What to see</h2>
               <p className="text-[11.5px] text-muted">{places.length} places in the library</p>
             </div>
             <ul className="mt-3 divide-y divide-line border-y border-line">
@@ -225,7 +230,7 @@ export default function DestinationPage() {
       <section className="mx-auto mt-12 max-w-[1560px] px-5 lg:mt-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[22px] font-bold tracking-[-0.02em] text-ink">Where to stay</h2>
+            <h2 className="display text-[25px] tracking-[-0.01em] text-ink">Where to stay</h2>
             <p className="mt-1 text-[12px] text-muted">
               {liveStays.status === "loading"
                 ? `Fetching live rates for ${nights} nights.`

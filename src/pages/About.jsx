@@ -17,7 +17,7 @@ const principles = [
   {
     icon: ShieldCheck,
     title: "Say what is real",
-    copy: "This prototype runs on demo data. Nothing pretends to be live availability, and nothing takes a payment.",
+    copy: "Rates carry the provider's status, places come from OpenStreetMap, and anything estimated says so. Nothing pretends to be live availability, and nothing takes a payment.",
   },
 ];
 
@@ -28,7 +28,7 @@ export default function About() {
         <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div>
             <p className="eyebrow mb-2.5">About Yatrao</p>
-            <h1 className="max-w-[18ch] text-[34px] leading-[1.04] font-extrabold tracking-[-0.04em] text-ink sm:text-[44px]">
+            <h1 className="display max-w-[18ch] text-[36px] leading-[1.04] text-ink sm:text-[46px]">
               A travel planner that shows its working.
             </h1>
             <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
@@ -73,16 +73,17 @@ export default function About() {
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
             <p className="eyebrow mb-2.5">The honest bit</p>
-            <h2 className="text-[25px] leading-tight font-bold tracking-[-0.025em] text-ink sm:text-[29px]">
+            <h2 className="display text-[27px] leading-tight text-ink sm:text-[32px]">
               What is real, and what is not.
             </h2>
             <p className="mt-3 text-[13px] leading-relaxed text-muted">
-              Yatrao is a frontend prototype. The itineraries, budgets and comparisons are real interactions with
-              sample data — you can build a genuine plan here, but you cannot book anything from it.
+              Yatrao is a working planner, not a mockup. Itineraries, budgets, maps and comparisons are real
+              interactions with your own trip. Accounts sync through Firebase; bookings still happen on the
+              provider's site.
             </p>
             <DemoNote className="mt-4">
-              No live inventory, fares, timetables or availability. No payments, no accounts on a server. Anything
-              you save lives in this browser.
+              No guaranteed live inventory, fares, timetables or availability. No payments. Signed out, your
+              trips live in this browser; signed in, they are private to your Firebase account.
             </DemoNote>
           </div>
 
@@ -95,9 +96,9 @@ export default function About() {
               ["Destinations, stays, attractions", "Demo data"],
               ["Transport timetables and fares", "Demo data"],
               ["Itinerary, map and budget maths", "Working"],
-              ["Saved trips", "This browser"],
-              ["Accounts and sync", "Not connected"],
-              ["Live availability and booking", "Not connected"],
+              ["Saved trips", "Browser + account"],
+              ["Accounts and sync", "Firebase"],
+              ["Booking and payments", "On provider sites"],
             ].map(([label, status]) => (
               <div key={label} className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line px-4 py-2.5 last:border-0">
                 <span className="text-[12.5px] text-ink">{label}</span>

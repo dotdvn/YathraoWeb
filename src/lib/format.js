@@ -62,7 +62,20 @@ export function plural(count, singular, pluralForm) {
 }
 
 export function haversineKm(a, b) {
-  if (!a || !b || a.lat == null || b.lat == null) return 0;
+  if (
+    !a ||
+    !b ||
+    a.lat == null ||
+    a.lng == null ||
+    b.lat == null ||
+    b.lng == null ||
+    !Number.isFinite(Number(a.lat)) ||
+    !Number.isFinite(Number(a.lng)) ||
+    !Number.isFinite(Number(b.lat)) ||
+    !Number.isFinite(Number(b.lng))
+  ) {
+    return 0;
+  }
   const R = 6371;
   const dLat = ((b.lat - a.lat) * Math.PI) / 180;
   const dLng = ((b.lng - a.lng) * Math.PI) / 180;

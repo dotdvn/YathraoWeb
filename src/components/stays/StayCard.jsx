@@ -1,11 +1,12 @@
-import { BedDouble, MapPin, Star } from "lucide-react";
+import { BedDouble, Bookmark, MapPin, Star } from "lucide-react";
 import Button from "../ui/Button";
+import CompareButton from "../compare/CompareButton";
 import { Amenity } from "./amenities";
 import PriceStatus from "./PriceStatus";
 import { inr, plural } from "../../lib/format";
 import cx from "../../lib/cx";
 
-export default function StayCard({ stay, nights, onView, onSelect, onLocate, selected, className }) {
+export default function StayCard({ stay, nights, onView, onSelect, onLocate, onShortlist, shortlisted, fit, selected, comparable = false, className }) {
   const perNight = stay.pricePerNight;
   const total = perNight && nights > 0 ? perNight * nights : null;
 
@@ -35,6 +36,30 @@ export default function StayCard({ stay, nights, onView, onSelect, onLocate, sel
         <span className="absolute top-2.5 left-2.5 rounded-full bg-cream/95 px-2 py-0.5 text-[9.5px] font-bold tracking-[0.08em] text-ink uppercase">
           {stay.type}
         </span>
+        {onShortlist ? (
+          <button
+            type="button"
+            onClick={() => onShortlist(stay)}
+            aria-pressed={Boolean(shortlisted)}
+            aria-label={shortlisted ? `Remove ${stay.name} from the shortlist` : `Shortlist ${stay.name}`}
+            className={cx(
+              "absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border shadow-soft transition-colors",
+              shortlisted
+                ? "border-forest bg-forest text-cream"
+                : "border-line bg-cream/95 text-forest hover:border-sage",
+            )}
+          >
+            <Bookmark size={12} />
+          </button>
+        ) : null}
+        {comparable ? (
+          <CompareButton
+            kind="hotel"
+            item={stay}
+            compact
+            className="absolute top-2 right-11 shadow-soft"
+          />
+        ) : null}
       </div>
 
       <div className="flex min-w-0 flex-col p-4">
@@ -68,6 +93,13 @@ export default function StayCard({ stay, nights, onView, onSelect, onLocate, sel
             </span>
           )}
         </div>
+
+        {fit ? (
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 rounded-[7px] border border-sage/25 bg-sage-soft/45 px-2 py-1 text-[10.5px] text-[#3f5748]">
+            <span className="font-bold text-forest">Itinerary fit {fit.score}/100</span>
+            <span>· {fit.reason}</span>
+          </p>
+        ) : null}
 
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {stay.amenities.slice(0, 4).map((a) => (

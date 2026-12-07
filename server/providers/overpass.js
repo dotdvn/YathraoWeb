@@ -37,6 +37,10 @@ function filtersFor({ categories, accommodationsOnly }) {
   if (all || want.has("restaurant")) f.push('["amenity"~"^(restaurant|fast_food|food_court)$"]');
   if (all || want.has("cafe")) f.push('["amenity"~"^(cafe|ice_cream)$"]');
   if (all || want.has("market")) f.push('["amenity"="marketplace"]');
+  if (all || want.has("pharmacy")) f.push('["amenity"~"^(pharmacy|chemist)$"]');
+  if (all || want.has("hospital")) f.push('["amenity"~"^(hospital|clinic|doctors)$"]');
+  if (all || want.has("atm")) f.push('["amenity"~"^(atm|bank|bureau_de_change)$"]');
+  if (all || want.has("convenience")) f.push('["shop"~"^(convenience|supermarket|greengrocer|general|department_store)$"]');
   if (all || want.has("beach")) f.push('["natural"="beach"]');
   if (all || want.has("park")) f.push('["leisure"~"^(park|garden|nature_reserve)$"]');
   if (all || want.has("station")) f.push('["railway"~"^(station|halt|subway_entrance)$"]');

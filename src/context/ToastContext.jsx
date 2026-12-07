@@ -23,12 +23,12 @@ export function ToastProvider({ children }) {
   }, []);
 
   const toast = useCallback(
-    (message, tone = "success") => {
+    (message, tone = "success", action = null) => {
       const id = uid("toast");
-      setItems((prev) => [...prev.slice(-2), { id, message, tone }]);
+      setItems((prev) => [...prev.slice(-2), { id, message, tone, action }]);
       timers.current.set(
         id,
-        setTimeout(() => dismiss(id), 4500),
+        setTimeout(() => dismiss(id), action ? 7000 : 4500),
       );
     },
     [dismiss],
@@ -58,6 +58,18 @@ export function ToastProvider({ children }) {
                 )}
               />
               <p className="flex-1 text-ink">{item.message}</p>
+              {item.action?.onClick ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    item.action.onClick();
+                    dismiss(item.id);
+                  }}
+                  className="shrink-0 rounded-[5px] border border-line px-2 py-0.5 text-[11px] font-bold text-forest transition-colors hover:border-forest hover:bg-sage-soft"
+                >
+                  {item.action.label || "Undo"}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}

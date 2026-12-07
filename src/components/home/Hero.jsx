@@ -1,135 +1,97 @@
-import { ArrowDown, Check } from "lucide-react";
+import { ArrowDown, Check, MapPin } from "lucide-react";
 import SearchPanel from "./SearchPanel";
 
-const trust = [
-  "No sign-up to plan",
-  "Every cost in one place",
-  "Rates labelled live, cached or estimated",
-];
-
-const sources = [
-  { label: "Hotel rates", value: "Google Hotels" },
-  { label: "Places & maps", value: "OpenStreetMap" },
-  { label: "Your trips", value: "Private to you" },
-];
-
-const legend = [
-  { label: "Live", tone: "bg-[#3f7d58]" },
-  { label: "Cached", tone: "bg-gold" },
-  { label: "Estimated", tone: "bg-terra" },
+const promises = [
+  "No sign-up to look",
+  "Every price carries a label",
+  "Recommendations, never decisions made for you",
 ];
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-line/70">
-      {/* Backdrop: soft colour washes over a faint paper grid. */}
+    <section className="relative overflow-hidden border-b border-line">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="paper-grid absolute inset-0 opacity-70" />
-        <div className="absolute -top-56 -right-32 h-[620px] w-[620px] rounded-full bg-sage-soft/80 blur-3xl" />
-        <div className="absolute -top-32 -left-40 h-[420px] w-[420px] rounded-full bg-terra-soft/70 blur-3xl" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-cream" />
+        <div className="paper-grid absolute inset-0 opacity-60" />
+        <div className="absolute -top-48 -left-40 h-[520px] w-[520px] rounded-full bg-sage-soft/80 blur-3xl" />
+        <div className="absolute -right-32 top-24 h-[440px] w-[440px] rounded-full bg-terra-soft/70 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto max-w-[1560px] px-5 pt-9 pb-10 lg:px-8 lg:pt-14 lg:pb-14">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
+      <div className="relative mx-auto max-w-[1560px] px-5 pt-8 pb-9 lg:px-8 lg:pt-12 lg:pb-12">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
           <div className="animate-rise">
-            <p className="inline-flex items-center gap-2.5 rounded-full border border-sage/35 bg-cream/80 py-1.5 pr-4 pl-3 text-[10.5px] font-bold tracking-[0.18em] text-sage-strong uppercase backdrop-blur">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sage-strong" />
-              </span>
-              Kerala · Karnataka · Goa
+            <p className="inline-flex items-center gap-2 rounded-full border border-sage/35 bg-cream/80 py-1.5 pr-4 pl-3 text-[10px] font-bold tracking-[0.18em] text-sage-strong uppercase backdrop-blur">
+              <MapPin size={11} /> Kerala · Karnataka · Goa
             </p>
 
-            <h1 className="mt-5 max-w-[13ch] text-[42px] leading-[0.98] font-extrabold tracking-[-0.045em] text-ink sm:text-[54px] lg:text-[62px]">
-              Your next{" "}
-              <span className="font-serif font-normal text-forest italic tracking-[-0.02em]">
-                journey
-              </span>{" "}
-              starts here.
+            <p className="mt-6 font-serif text-[17px] text-sage-strong italic">Yatrao</p>
+            <h1 className="display mt-1 max-w-[15ch] text-[48px] text-ink sm:text-[62px] lg:text-[72px]">
+              Every journey,{" "}
+              <span className="text-forest italic">made easier.</span>
             </h1>
 
-            <p className="mt-6 max-w-[38ch] text-[15px] leading-[1.68] text-muted text-pretty sm:text-[16px]">
-              Real rooms, real rates and one running total — so you know what a trip costs before you
-              commit to it.
+            <p className="mt-6 max-w-[44ch] text-[15px] leading-[1.7] text-muted text-pretty">
+              An Indian trip planned honestly: real rooms, walking distances that matter, food you
+              actually chose, and one running total you can see from the first day.
             </p>
 
-            <ul className="mt-7 flex flex-wrap items-center gap-2">
-              {trust.map((item) => (
-                <li
-                  key={item}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/70 px-3 py-1.5 text-[11.5px] font-medium text-ink/80 backdrop-blur-sm"
-                >
+            <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
+              {promises.map((promise) => (
+                <li key={promise} className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink/75">
                   <Check size={12} strokeWidth={3} className="text-sage-strong" />
-                  {item}
+                  {promise}
                 </li>
               ))}
             </ul>
-
-            <dl className="mt-8 grid max-w-lg grid-cols-3 divide-x divide-line border-y border-line">
-              {sources.map((source) => (
-                <div key={source.label} className="px-4 py-3.5 first:pl-0 last:pr-0">
-                  <dt className="text-[9.5px] font-bold tracking-[0.16em] text-muted uppercase">
-                    {source.label}
-                  </dt>
-                  <dd className="mt-1 text-[12.5px] leading-snug font-semibold text-forest">
-                    {source.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
           <figure className="relative animate-rise">
-            {/* Offset frame gives the photo a printed, editorial feel. */}
             <div
               aria-hidden="true"
-              className="absolute -top-3 -right-3 bottom-8 left-8 rounded-[160px_160px_14px_14px] border border-sage/30"
+              className="absolute -top-3 -right-3 bottom-9 left-9 rounded-[150px_150px_12px_12px] border border-sage/30"
             />
-            <div className="relative overflow-hidden rounded-[160px_160px_14px_14px] border border-line bg-shell shadow-soft">
+            <div className="photo-zoom relative overflow-hidden rounded-[150px_150px_12px_12px] border border-line bg-shell shadow-soft">
               <img
                 src="/images/hero.jpg"
-                alt="A wooden houseboat moving through the palm-lined backwaters of Kerala"
+                alt="A wooden houseboat moving through palm-lined backwaters in Kerala"
                 className="aspect-[4/3] w-full object-cover sm:aspect-[5/4]"
                 width="1600"
                 height="1069"
                 fetchPriority="high"
               />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-forest-deep/35 via-transparent to-transparent"
-              />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest-deep/30 via-transparent to-transparent" />
               <span className="absolute bottom-4 left-4 rounded-full bg-forest/85 px-2.5 py-1 text-[9.5px] font-bold tracking-[0.12em] text-cream uppercase backdrop-blur">
                 Alappuzha, Kerala
               </span>
             </div>
 
-            <div className="absolute -left-4 bottom-2 hidden rounded-[12px] border border-line bg-surface/95 p-3.5 shadow-lift backdrop-blur-sm sm:block">
-              <p className="text-[9.5px] font-bold tracking-[0.14em] text-muted uppercase">
-                Every price carries a label
-              </p>
-              <div className="mt-2 flex items-center gap-3">
-                {legend.map((item) => (
-                  <span key={item.label} className="inline-flex items-center gap-1.5">
-                    <span className={`h-1.5 w-1.5 rounded-full ${item.tone}`} />
-                    <span className="text-[10.5px] font-semibold text-ink/75">{item.label}</span>
-                  </span>
-                ))}
+            <div className="absolute -bottom-4 right-4 hidden w-[228px] overflow-hidden rounded-[10px] border border-line bg-surface p-2.5 shadow-lift sm:block">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/images/street-kochi.jpg"
+                  alt="A colonial street in Fort Kochi"
+                  loading="lazy"
+                  className="h-14 w-16 rounded-[6px] object-cover"
+                />
+                <div>
+                  <p className="text-[9px] font-bold tracking-[0.14em] text-muted uppercase">This week&rsquo;s walk</p>
+                  <p className="mt-0.5 text-[11.5px] leading-snug font-semibold text-ink">
+                    Fort Kochi, end to end in an afternoon
+                  </p>
+                </div>
               </div>
             </div>
 
-            <figcaption className="mt-3 flex items-center justify-between pl-1 text-[10.5px] text-muted">
-              <span>Vembanad Lake, before the afternoon rain</span>
-              <span className="hidden sm:inline">Photo: Pexels</span>
+            <figcaption className="mt-3 pl-1 text-[10px] text-muted">
+              Vembanad Lake, before the afternoon rain · Photo: Pexels
             </figcaption>
           </figure>
         </div>
 
-        <div className="relative z-10 mt-9 lg:mt-12">
+        <div className="relative z-10 mt-8 lg:mt-10">
           <SearchPanel />
-          <p className="mt-3.5 flex items-center justify-center gap-2 text-[11px] font-medium text-muted">
-            <ArrowDown size={12} className="text-sage" />
-            Start with where you are going — the dates can change
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-[10.5px] text-muted">
+            <ArrowDown size={11} className="text-sage" />
+            Start with a place and rough dates — every field stays editable
           </p>
         </div>
       </div>
