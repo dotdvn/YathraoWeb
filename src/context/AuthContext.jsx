@@ -177,8 +177,20 @@ export function AuthProvider({ children }) {
   const saveProfile = useCallback(
     async (changes) => {
       if (mode !== "firebase" || !user) throw new Error("Sign in to update your profile.");
-      await updateProfile(user.id, changes);
-      const next = { ...user, ...changes };
+      // Merge changes with existing user data, preserving existing fields
+      const profileUpdates = {
+        ...user.preferences,
+        ...(changes.preferences || {}),
+        instagram: changes.instagram || user.instagram,
+        website: changes.website || user.website,
+        supportEmail: changes.supportEmail || user.supportEmail,
+      };
+      await updateProfile(user.id, {
+        displayName: changes.displayName,
+        photoURL: changes.photoURL,
+        preferences: profileUpdates,
+      });
+      const next = { ...user, ...changes, instagram: changes.instagram || user.instagram, website: changes.website || user.website, supportEmail: changes.supportEmail || user.supportEmail };
       setUser(next);
       writeStore("user", next);
       return next;

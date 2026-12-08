@@ -147,6 +147,16 @@ export async function updateProfile(uid, changes) {
   if (changes.preferences && typeof changes.preferences === "object") {
     allowed.preferences = normalizePreferences(changes.preferences);
   }
+  // Allow direct profile fields for instagram, website, supportEmail
+  if (typeof changes.instagram === "string") {
+    allowed.instagram = String(changes.instagram).trim().slice(0, 50);
+  }
+  if (typeof changes.website === "string") {
+    allowed.website = String(changes.website).trim().slice(0, 200);
+  }
+  if (typeof changes.supportEmail === "string") {
+    allowed.supportEmail = String(changes.supportEmail).trim().slice(0, 120);
+  }
   if (!Object.keys(allowed).length) return;
   allowed.updatedAt = serverTimestamp();
   await setDoc(doc(store, "users", uid), allowed, { merge: true });
@@ -175,6 +185,9 @@ function normalizePreferences(input) {
     requireBathroom: Boolean(input.requireBathroom),
     familyFriendly: Boolean(input.familyFriendly),
     notes: String(input.notes || "").slice(0, 300),
+    instagram: String(input.instagram || "").slice(0, 50),
+    website: String(input.website || "").slice(0, 200),
+    supportEmail: String(input.supportEmail || "").slice(0, 120),
   };
   return preferences;
 }
