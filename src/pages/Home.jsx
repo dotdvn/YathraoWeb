@@ -238,7 +238,7 @@ export default function Home() {
         />
         <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {destinations.map((destination, index) => (
-            <Reveal key={destination.slug} delay={index * 40} className="w-[280px] shrink-0 sm:w-auto">
+            <Reveal key={destination.slug} delay={index * 40} className="w-[280px] shrink-0 sm:w-auto opacity-95 transition-opacity duration-500 hover:opacity-100 hover:shadow-soft hover:border-sage/20 rounded-lg interactive-card">
               <DestinationCard destination={destination} index={index} />
             </Reveal>
           ))}
