@@ -24,6 +24,7 @@ const companyLinks = [
 
 export default function Footer() {
   const { user } = useAuth();
+  const isLoggedIn = !!user;
   return (
     <footer className="relative mt-24 overflow-hidden bg-forest text-cream/80">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -150,7 +151,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-cream/15 pt-6 text-[11.5px] text-cream/65 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Yatrao. Every journey, made easier.</p>
-          {user.instagram && (
+          {user?.instagram && (
             <p className="flex items-center gap-1.5 text-cream/75">
               <a
                 href={`https://www.instagram.com/${user.instagram}`}
@@ -162,7 +163,7 @@ export default function Footer() {
               </a>
             </p>
           )}
-          {user.website && (
+          {user?.website && (
             <p className="flex items-center gap-1.5 text-cream/75">
               <a
                 href={user.website}
@@ -172,7 +173,7 @@ export default function Footer() {
               >{user.website}</a>
             </p>
           )}
-          {user.supportEmail && (
+          {user?.supportEmail && (
             <p className="flex items-center gap-1.5 text-cream/75">
               <a
                 href={`mailto:${user.supportEmail}`}

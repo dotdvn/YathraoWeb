@@ -4,8 +4,8 @@ import PageHeaderMarks from "../components/ui/PageHeaderMarks";
 
 const emails = [
   {
-    address: "hello@yatrao.in",
-    label: "General questions",
+    address: "support@dotdvn.me",
+    label: "General questions & support",
     note: "Feedback, ideas, or a trip you cannot quite make the numbers work for.",
     subject: "Hello Yatrao",
   },
@@ -85,6 +85,38 @@ export default function Contact() {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-4 flex items-center gap-3 rounded-[12px] border border-line bg-surface p-4">
+              <p className="text-[10px] font-bold tracking-[0.12em] text-muted mr-2">
+                Find us
+              </p>
+              <a
+                href="https://www.instagram.com/dotdvn.js"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="Instagram @dotdvn.js"
+                className="rounded-full border border-line p-2 text-muted transition-colors hover:border-forest hover:text-forest"
+              >
+                Instagram: @dotdvn.js
+              </a>
+              <a
+                href="https://dotdvn.me"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="Website dotdvn.me"
+                className="rounded-full border border-line p-2 text-muted transition-colors hover:border-forest hover:text-forest"
+              >
+                dotdvn.me
+              </a>
+              <a
+                href="mailto:support@dotdvn.me"
+                aria-label="Email support@dotdvn.me"
+                className="rounded-full border border-line p-2 text-muted transition-colors hover:border-forest hover:text-forest"
+              >
+                support@dotdvn.me
+              </a>
+            </div>
+
             <div className="mt-4 flex items-start gap-3 rounded-[12px] border border-line bg-sage-soft/40 p-4">
               <MapPin size={15} className="mt-0.5 shrink-0 text-forest/70" />
               <p className="text-[12px] leading-relaxed text-[#3f5748]">
