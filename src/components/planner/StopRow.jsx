@@ -116,6 +116,7 @@ export default function StopRow({
   total,
   leg,
   selected,
+  dragging = false,
   onSelect,
   onUpdate,
   onRemove,
@@ -160,6 +161,11 @@ export default function StopRow({
         draggable
         onDragStart={(event) => {
           event.dataTransfer.effectAllowed = "move";
+          try {
+            event.dataTransfer.setData("text/plain", stop.id);
+          } catch {
+            /* older browsers can refuse custom drag data */
+          }
           onDragStart(index);
         }}
         onDragOver={(event) => {
@@ -173,9 +179,10 @@ export default function StopRow({
           onDrop(index);
         }}
         className={cx(
-          "group rounded-[10px] border bg-surface p-3 transition-[border-color,box-shadow]",
+          "group rounded-[10px] border bg-surface p-3 transition-[border-color,box-shadow,opacity,transform] hover:border-line-strong",
           selected ? "border-sage shadow-soft" : "border-line",
           dragOver && "border-forest ring-2 ring-sage/25",
+          dragging && "is-dragging",
         )}
       >
         <div className="flex items-start gap-2">
@@ -313,13 +320,22 @@ export default function StopRow({
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pl-7 text-[10.5px] text-muted">
               <span>{duration(stop.duration)} here</span>
               <span className="flex items-center gap-0.5">
-                <IndianRupee size={9} />
                 {stop.isMeal
                   ? stop.fee > 0
-                    ? `${inr(stop.fee)} meal`
+                    ? (
+                      <>
+                        <IndianRupee size={9} />
+                        {inr(stop.fee)} meal
+                      </>
+                    )
                     : "Meal cost unverified"
                   : stop.fee > 0
-                    ? `${inr(stop.fee)} entry`
+                    ? (
+                      <>
+                        <IndianRupee size={9} />
+                        {inr(stop.fee)} entry
+                      </>
+                    )
                     : "Free entry"}
               </span>
               {hours ? (

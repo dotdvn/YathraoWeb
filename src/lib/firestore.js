@@ -303,9 +303,26 @@ function tripHeader(uid, trip) {
     cover: shapeCover(trip.cover),
     expenseEntries: shapeExpenseEntries(trip.expenseEntries),
     personalEvents: shapePersonalEvents(trip.personalEvents),
+    journal: shapeJournal(trip.journal),
     share: shapeShare(trip.share),
     updatedAt: serverTimestamp(),
   };
+}
+
+/** Journal pages are capped so a photo-rich trip still fits one document. */
+function shapeJournal(journal) {
+  if (!Array.isArray(journal)) return [];
+  return journal.slice(-40).map((entry) => ({
+    id: String(entry.id || "page"),
+    date: entry.date ? String(entry.date).slice(0, 10) : null,
+    title: String(entry.title || "").slice(0, 120),
+    body: String(entry.body || "").slice(0, 4000),
+    place: String(entry.place || "").slice(0, 120),
+    mood: String(entry.mood || "").slice(0, 40),
+    stopId: entry.stopId ? String(entry.stopId).slice(0, 120) : null,
+    photo: entry.photo ? String(entry.photo).slice(0, 900000) : null,
+    createdAt: entry.createdAt ? String(entry.createdAt) : null,
+  }));
 }
 
 /** A stay is a planning snapshot: the price is what the traveller chose, never a live rate. */
@@ -539,6 +556,7 @@ function shapeTripDoc(id, data, days, expenses) {
     cover: data.cover && typeof data.cover === "object" ? data.cover : null,
     expenseEntries: Array.isArray(data.expenseEntries) ? data.expenseEntries : [],
     personalEvents: Array.isArray(data.personalEvents) ? data.personalEvents : [],
+    journal: Array.isArray(data.journal) ? data.journal : [],
     share: data.share && typeof data.share === "object" ? data.share : null,
     createdAt: iso(data.createdAt),
     updatedAt: iso(data.updatedAt) || new Date().toISOString(),

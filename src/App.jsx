@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/layout/Layout";
+import RequireAuth from "./components/layout/RequireAuth";
 import Home from "./pages/Home";
 
 /**
@@ -33,6 +34,8 @@ const Share = lazy(() => import("./pages/Share"));
 const Cover = lazy(() => import("./pages/Cover"));
 const Offline = lazy(() => import("./pages/Offline"));
 const SharedTrip = lazy(() => import("./pages/SharedTrip"));
+const Journal = lazy(() => import("./pages/Journal"));
+const ItineraryPrint = lazy(() => import("./pages/ItineraryPrint"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function RouteFallback() {
@@ -61,31 +64,35 @@ export default function App() {
         <Route path="explore" element={page(Explore)} />
         <Route path="explore/:slug" element={page(DestinationPage)} />
         <Route path="stays" element={page(Stays)} />
-        <Route path="start" element={page(NewTrip)} />
-        <Route path="eat" element={page(Eat)} />
-        <Route path="transport" element={page(Transport)} />
-        <Route path="budget" element={page(Budget)} />
-        <Route path="profile" element={page(Profile)} />
-        <Route path="vault" element={page(Vault)} />
-        <Route path="companion" element={page(Companion)} />
-        <Route path="plan" element={page(Planner)} />
-        <Route path="command" element={page(CommandCentre)} />
-        <Route path="variants" element={page(Variants)} />
-        <Route path="playback" element={page(Playback)} />
-        <Route path="alerts" element={page(Alerts)} />
-        <Route path="calendar" element={page(Calendar)} />
-        <Route path="checklist" element={page(Checklist)} />
-        <Route path="nearby" element={page(Nearby)} />
-        <Route path="share" element={page(Share)} />
-        <Route path="cover" element={page(Cover)} />
-        <Route path="offline" element={page(Offline)} />
-        <Route path="trips" element={page(Trips)} />
+        {/* Making/planning anything requires sign-in */}
+        <Route path="start" element={<RequireAuth>{page(NewTrip)}</RequireAuth>} />
+        <Route path="eat" element={<RequireAuth>{page(Eat)}</RequireAuth>} />
+        <Route path="transport" element={<RequireAuth>{page(Transport)}</RequireAuth>} />
+        <Route path="budget" element={<RequireAuth>{page(Budget)}</RequireAuth>} />
+        <Route path="profile" element={<RequireAuth>{page(Profile)}</RequireAuth>} />
+        <Route path="vault" element={<RequireAuth>{page(Vault)}</RequireAuth>} />
+        <Route path="companion" element={<RequireAuth>{page(Companion)}</RequireAuth>} />
+        <Route path="plan" element={<RequireAuth>{page(Planner)}</RequireAuth>} />
+        <Route path="command" element={<RequireAuth>{page(CommandCentre)}</RequireAuth>} />
+        <Route path="variants" element={<RequireAuth>{page(Variants)}</RequireAuth>} />
+        <Route path="playback" element={<RequireAuth>{page(Playback)}</RequireAuth>} />
+        <Route path="alerts" element={<RequireAuth>{page(Alerts)}</RequireAuth>} />
+        <Route path="calendar" element={<RequireAuth>{page(Calendar)}</RequireAuth>} />
+        <Route path="checklist" element={<RequireAuth>{page(Checklist)}</RequireAuth>} />
+        <Route path="nearby" element={<RequireAuth>{page(Nearby)}</RequireAuth>} />
+        <Route path="share" element={<RequireAuth>{page(Share)}</RequireAuth>} />
+        <Route path="cover" element={<RequireAuth>{page(Cover)}</RequireAuth>} />
+        <Route path="offline" element={<RequireAuth>{page(Offline)}</RequireAuth>} />
+        <Route path="trips" element={<RequireAuth>{page(Trips)}</RequireAuth>} />
+        <Route path="journal" element={<RequireAuth>{page(Journal)}</RequireAuth>} />
+        {/* Browsing is free */}
         <Route path="about" element={page(About)} />
         <Route path="contact" element={page(Contact)} />
         <Route path="legal" element={page(Legal)} />
         <Route path="*" element={page(NotFound)} />
       </Route>
       <Route path="s/:token" element={page(SharedTrip)} />
+      <Route path="plan/print" element={page(ItineraryPrint)} />
     </Routes>
   );
 }

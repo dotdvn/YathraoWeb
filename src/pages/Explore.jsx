@@ -242,6 +242,8 @@ export default function Explore() {
   return (
     <>
       <PageHeader
+        index="01"
+        motif="Field guide · six places, honestly costed"
         eyebrow="Explore"
         title="Somewhere in India,"
         accent="worth the trip"

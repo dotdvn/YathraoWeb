@@ -11,13 +11,15 @@ import {
 } from "lucide-react";
 import Logo from "../brand/Logo";
 import Button from "../ui/Button";
+import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../../context/AuthContext";
 import cx from "../../lib/cx";
 
 const primary = [
   { to: "/explore", label: "Explore" },
-  { to: "/eat", label: "Eat" },
   { to: "/stays", label: "Stays" },
+  { to: "/transport", label: "Transport" },
+  { to: "/eat", label: "Food" },
   { to: "/plan", label: "Plan" },
 ];
 
@@ -35,6 +37,8 @@ const more = [
   { to: "/offline", label: "Offline copy", detail: "A saved snapshot for patchy signal" },
   { to: "/transport", label: "Getting there", detail: "Trains, buses, flights and ferries" },
   { to: "/budget", label: "Budget", detail: "Planned against what you actually spent" },
+  { to: "/journal", label: "Travel journal", detail: "Notes, photographs and visited places" },
+  { to: "/plan/print", label: "Print itinerary", detail: "A designed PDF for the road" },
   { to: "/vault", label: "Travel vault", detail: "Bookings, references and documents" },
   { to: "/companion", label: "Trip companion", detail: "Today, next stop and delays" },
   { to: "/profile", label: "Your preferences", detail: "Food, pace, stays and access" },
@@ -100,8 +104,10 @@ export default function Navbar({ onOpenSearch }) {
               to={link.to}
               className={({ isActive }) =>
                 cx(
-                  "rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors",
-                  isActive ? "bg-sage-soft text-forest" : "text-ink/72 hover:text-forest",
+                  "relative px-3 py-2 text-[13px] font-semibold transition-colors",
+                  isActive
+                    ? "text-forest after:absolute after:inset-x-3 after:-bottom-[5px] after:h-[2px] after:rounded-full after:bg-terra"
+                    : "text-ink/70 hover:text-forest",
                 )
               }
             >
@@ -116,8 +122,8 @@ export default function Navbar({ onOpenSearch }) {
               aria-expanded={moreOpen}
               aria-haspopup="true"
               className={cx(
-                "flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors",
-                moreOpen ? "bg-sage-soft text-forest" : "text-ink/72 hover:text-forest",
+                "flex items-center gap-1 px-3 py-2 text-[13px] font-semibold transition-colors",
+                moreOpen ? "text-forest" : "text-ink/70 hover:text-forest",
               )}
             >
               More
@@ -141,6 +147,7 @@ export default function Navbar({ onOpenSearch }) {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           <button
             type="button"
             onClick={onOpenSearch}
@@ -231,6 +238,7 @@ export default function Navbar({ onOpenSearch }) {
         </div>
 
         <div className="flex items-center gap-0.5 lg:hidden">
+          <ThemeToggle />
           <button
             type="button"
             onClick={onOpenSearch}
@@ -277,6 +285,10 @@ export default function Navbar({ onOpenSearch }) {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+            <div className="flex items-center justify-between gap-2 rounded-[8px] border border-line px-3 py-2">
+              <span className="text-[12.5px] font-semibold text-ink">Appearance</span>
+              <ThemeToggle withLabel />
+            </div>
             {user ? (
               <>
                 <p className="text-[12px] text-muted">Signed in as {user.name}</p>

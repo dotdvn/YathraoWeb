@@ -94,6 +94,8 @@ export default function Transport() {
   return (
     <>
       <PageHeader
+        index="03"
+        motif="Distances are real · durations are estimates"
         eyebrow="Getting there"
         title="How to actually"
         accent="make the trip"

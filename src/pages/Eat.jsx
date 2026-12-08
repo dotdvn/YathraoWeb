@@ -223,6 +223,8 @@ export default function Eat() {
   return (
     <>
       <PageHeader
+        index="02"
+        motif="Curated kitchens · no invented ratings, no invented prices"
         eyebrow="Food & cafés"
         title="Eat where you actually"
         accent="want to eat"

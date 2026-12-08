@@ -4,11 +4,16 @@ import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   BedDouble,
+  BookOpen,
   BusFront,
   CalendarDays,
   Compass,
   CornerDownLeft,
+  FileText,
+  Map as MapIcon,
   MapPin,
+  Moon,
+  Plus,
   Search,
   Sparkles,
   UtensilsCrossed,
@@ -17,8 +22,11 @@ import {
 import { destinations, destinationBySlug } from "../../data/destinations";
 import { experiences } from "../../data/experiences";
 import { collections } from "../../data/collections";
+import { stays } from "../../data/stays";
 import { useTrip } from "../../context/TripContext";
 import cx from "../../lib/cx";
+import { readStore } from "../../lib/storage";
+import { getThemePreference, nextThemePreference, setThemePreference } from "../../lib/theme";
 
 const PAGES = [
   { label: "Home", to: "/", icon: Compass, keywords: "start landing" },
@@ -44,7 +52,16 @@ const PAGES = [
   { label: "Travel vault", to: "/vault", icon: CalendarDays, keywords: "documents tickets bookings" },
 ];
 
-const GROUP_ORDER = ["Pages", "Destinations", "Experiences", "Collections", "Trips"];
+const GROUP_ORDER = [
+  "Actions",
+  "Pages",
+  "Destinations",
+  "Stays",
+  "Experiences",
+  "Places",
+  "Collections",
+  "Trips",
+];
 
 function groupRank(group) {
   const index = GROUP_ORDER.indexOf(group);
@@ -54,13 +71,82 @@ function groupRank(group) {
 export default function CommandPalette({ open, onClose }) {
   const navigate = useNavigate();
   const { trip, savedTrips = [] } = useTrip();
+  const runTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(runTimer.current), []);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
   const items = useMemo(() => {
+    const savedPlaces = readStore("savedNearby", []);
+    const themeLabel = { system: "Auto", light: "Day", dark: "Night" }[getThemePreference()];
+    const actions = [
+      {
+        id: "action-autoplan",
+        group: "Actions",
+        label: "Auto-plan this trip",
+        subtitle: "Rebuild the itinerary for your dates and pace",
+        icon: Sparkles,
+        keywords: "generate itinerary automatically magic",
+        run: () => {
+          navigate("/plan");
+          setTimeout(() => window.dispatchEvent(new Event("yatrao:autoplan")), 350);
+        },
+      },
+      {
+        id: "action-map",
+        group: "Actions",
+        label: "Open map focus mode",
+        subtitle: "Full-screen trip map with filters and a list view",
+        icon: MapIcon,
+        keywords: "map pins route expand filters",
+        run: () => {
+          navigate("/plan");
+          setTimeout(() => window.dispatchEvent(new Event("yatrao:focusmap")), 350);
+        },
+      },
+      {
+        id: "action-pdf",
+        group: "Actions",
+        label: "Export itinerary as PDF",
+        subtitle: "Print-ready document with days, map sketch and costs",
+        icon: FileText,
+        keywords: "pdf print download document export",
+        run: () => navigate("/plan/print"),
+      },
+      {
+        id: "action-journal",
+        group: "Actions",
+        label: "Write in the travel journal",
+        subtitle: "Notes, photographs and visited places",
+        icon: BookOpen,
+        keywords: "journal diary notes memories photos",
+        run: () => navigate("/journal"),
+      },
+      {
+        id: "action-theme",
+        group: "Actions",
+        label: "Switch night mode",
+        subtitle: `Appearance is ${themeLabel} — cycles Auto, Night and Day`,
+        icon: Moon,
+        keywords: "dark light theme night appearance",
+        run: () => setThemePreference(nextThemePreference(getThemePreference())),
+      },
+      {
+        id: "action-new",
+        group: "Actions",
+        label: "Start a new trip",
+        subtitle: "Dates, budget and pace in one form",
+        icon: Plus,
+        keywords: "new trip begin start",
+        run: () => navigate("/start"),
+      },
+    ];
+
     const all = [
+      ...actions,
       ...PAGES.map((page) => ({
         id: `page-${page.to}`,
         group: "Pages",
@@ -79,6 +165,15 @@ export default function CommandPalette({ open, onClose }) {
         icon: MapPin,
         keywords: `${destination.blurb} ${destination.tags.join(" ")}`,
       })),
+      ...stays.map((stay) => ({
+        id: `stay-${stay.id}`,
+        group: "Stays",
+        label: stay.name,
+        subtitle: `${stay.type} · ${stay.city}${stay.pricePerNight ? ` · from ₹${stay.pricePerNight.toLocaleString("en-IN")}/night` : ""}`,
+        to: `/stays?dest=${encodeURIComponent(stay.city)}`,
+        icon: BedDouble,
+        keywords: `${stay.blurb} ${stay.city} ${stay.type} hotel room`,
+      })),
       ...experiences.map((experience) => {
         const slug = experience.destination.toLowerCase().replace(/\s+/g, "-");
         const destination = destinationBySlug(slug);
@@ -92,6 +187,15 @@ export default function CommandPalette({ open, onClose }) {
           keywords: `${experience.summary} ${experience.tags.join(" ")}`,
         };
       }),
+      ...(Array.isArray(savedPlaces) ? savedPlaces : []).slice(0, 12).map((place) => ({
+        id: `place-${place.id}`,
+        group: "Places",
+        label: place.name,
+        subtitle: [place.category, place.address].filter(Boolean).join(" · ") || "Saved place",
+        to: "/nearby",
+        icon: MapPin,
+        keywords: `saved place ${place.category || ""} ${place.address || ""}`,
+      })),
       ...collections.map((collection) => ({
         id: `collection-${collection.id}`,
         group: "Collections",
@@ -171,8 +275,13 @@ export default function CommandPalette({ open, onClose }) {
 
   const go = (item) => {
     if (!item) return;
-    navigate(item.to);
     onClose();
+    if (typeof item.run === "function") {
+      // Let the palette unmount and restore body scroll before acting.
+      runTimer.current = setTimeout(() => item.run(), 60);
+      return;
+    }
+    navigate(item.to);
   };
 
   const onKeyDown = (event) => {

@@ -86,8 +86,14 @@ function FoodCard({ item, selected, onSelect, onOptional, onSave, onPreview, onI
           <Clock size={9} /> {duration(item.visitMins || 45)}
         </span>
         <span className="flex items-center gap-0.5">
-          <IndianRupee size={9} />
-          {price != null && price > 0 ? inr(price) : "Price unverified"}
+          {price != null && price > 0 ? (
+            <>
+              <IndianRupee size={9} />
+              {inr(price)}
+            </>
+          ) : (
+            "Price unverified"
+          )}
         </span>
         <span>
           {item.openStatus === "verified"

@@ -1,5 +1,6 @@
 import { LifeBuoy, Mail, MapPin } from "lucide-react";
 import Badge from "../components/ui/Badge";
+import PageHeaderMarks from "../components/ui/PageHeaderMarks";
 
 const emails = [
   {
@@ -44,15 +45,16 @@ const faqs = [
 export default function Contact() {
   return (
     <>
-      <section className="border-b border-line bg-shell/50">
-        <div className="mx-auto max-w-[1560px] px-5 py-9 lg:px-8 lg:py-12">
+      <section className="relative overflow-hidden border-b border-line bg-shell/50">
+        <PageHeaderMarks />
+        <div className="relative mx-auto max-w-[1560px] px-5 pt-9 pb-12 lg:px-8 lg:pt-12 lg:pb-14">
           <p className="eyebrow mb-2.5">Contact</p>
           <h1 className="display max-w-[22ch] text-[32px] leading-[1.07] text-ink sm:text-[40px]">
             Tell us where the maths went wrong.
           </h1>
           <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-            This is a small prototype with no support desk. Email reaches a real person, usually within two
-            working days.
+            This is a small prototype with no support desk. Email reaches a real
+            person, usually within two working days.
           </p>
         </div>
       </section>
@@ -63,8 +65,13 @@ export default function Contact() {
             <h2 className="text-[16px] font-bold text-ink">Write to us</h2>
             <ul className="mt-3 space-y-3">
               {emails.map((item) => (
-                <li key={item.address} className="rounded-[12px] border border-line bg-surface p-4">
-                  <p className="text-[10px] font-bold tracking-[0.12em] text-muted uppercase">{item.label}</p>
+                <li
+                  key={item.address}
+                  className="rounded-[12px] border border-line bg-surface p-4"
+                >
+                  <p className="text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
+                    {item.label}
+                  </p>
                   <a
                     href={`mailto:${item.address}?subject=${encodeURIComponent(item.subject)}`}
                     className="mt-1 flex items-center gap-2 text-[14px] font-bold text-forest hover:underline"
@@ -72,7 +79,9 @@ export default function Contact() {
                     <Mail size={14} />
                     {item.address}
                   </a>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{item.note}</p>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+                    {item.note}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -81,14 +90,17 @@ export default function Contact() {
               <p className="text-[12px] leading-relaxed text-[#3f5748]">
                 <span className="font-bold">Where we are</span>
                 <br />
-                Kochi, Kerala. No walk-in office, no phone line — email is genuinely the fastest way to reach us.
+                Kochi, Kerala. No walk-in office, no phone line — email is
+                genuinely the fastest way to reach us.
               </p>
             </div>
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-[16px] font-bold text-ink">Before you write</h2>
+              <h2 className="text-[16px] font-bold text-ink">
+                Before you write
+              </h2>
               <Badge tone="neutral">FAQ</Badge>
             </div>
             <div className="mt-3 divide-y divide-line rounded-[12px] border border-line bg-surface">
@@ -100,15 +112,18 @@ export default function Contact() {
                       +
                     </span>
                   </summary>
-                  <p className="mt-2 text-[12px] leading-relaxed text-muted">{item.a}</p>
+                  <p className="mt-2 text-[12px] leading-relaxed text-muted">
+                    {item.a}
+                  </p>
                 </details>
               ))}
             </div>
             <div className="mt-4 flex items-start gap-2.5 rounded-[10px] border border-line bg-cream/70 p-3.5">
               <LifeBuoy size={15} className="mt-0.5 shrink-0 text-sage" />
               <p className="text-[11.5px] leading-relaxed text-muted">
-                Planning an emergency? This is not a support line and it is not monitored around the clock. For a
-                trip in progress, contact your accommodation or operator directly.
+                Planning an emergency? This is not a support line and it is not
+                monitored around the clock. For a trip in progress, contact your
+                accommodation or operator directly.
               </p>
             </div>
           </div>

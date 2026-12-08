@@ -22,12 +22,19 @@ import StayDetail from "../components/stays/StayDetail";
 import TravelMap from "../components/map/TravelMap";
 import { toStayView } from "../components/stays/stayView";
 import { cities } from "../data/cities";
-import { haversineKm, inr, nightsBetween, plural, todayISO } from "../lib/format";
+import {
+  haversineKm,
+  inr,
+  nightsBetween,
+  plural,
+  todayISO,
+} from "../lib/format";
 import { readStore, writeStore } from "../lib/storage";
 import { apiGet } from "../lib/api";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
 import cx from "../lib/cx";
+import PageHeaderMarks from "../components/ui/PageHeaderMarks";
 
 const FILTERS = [
   { slug: "ac", label: "AC" },
@@ -80,7 +87,10 @@ export default function Stays() {
     const seen = new Set();
     return trip.days
       .flatMap((day) => day.stops || [])
-      .filter((stop) => stop.lat != null && stop.lng != null && !stop.isMeal && !stop.isRest)
+      .filter(
+        (stop) =>
+          stop.lat != null && stop.lng != null && !stop.isMeal && !stop.isRest,
+      )
       .filter((stop) => {
         const key = `${stop.name}-${stop.lat}`;
         if (seen.has(key)) return false;
@@ -90,13 +100,18 @@ export default function Stays() {
   }, [trip.days]);
 
   const fitFor = (stay) => {
-    if (!itineraryStops.length || stay.lat == null || stay.lng == null) return null;
+    if (!itineraryStops.length || stay.lat == null || stay.lng == null)
+      return null;
     const distances = itineraryStops.map((stop) => haversineKm(stay, stop));
-    const avg = distances.reduce((sum, value) => sum + value, 0) / distances.length;
+    const avg =
+      distances.reduce((sum, value) => sum + value, 0) / distances.length;
     const near = distances.filter((value) => value <= 2).length;
     const score = Math.max(
       20,
-      Math.min(100, Math.round(100 - avg * 14 - (itineraryStops.length - near) * 3)),
+      Math.min(
+        100,
+        Math.round(100 - avg * 14 - (itineraryStops.length - near) * 3),
+      ),
     );
     const reason =
       avg <= 1.2
@@ -109,10 +124,16 @@ export default function Stays() {
 
   const toggleShortlist = (stay) => {
     const exists = shortlist.some((item) => item.id === stay.id);
-    const next = exists ? shortlist.filter((item) => item.id !== stay.id) : [stay, ...shortlist].slice(0, 6);
+    const next = exists
+      ? shortlist.filter((item) => item.id !== stay.id)
+      : [stay, ...shortlist].slice(0, 6);
     setShortlist(next);
     writeStore("savedStays", next);
-    toast(exists ? `${stay.name} removed from the shortlist.` : `${stay.name} shortlisted for comparison.`);
+    toast(
+      exists
+        ? `${stay.name} removed from the shortlist.`
+        : `${stay.name} shortlisted for comparison.`,
+    );
   };
 
   // When the map is open, plot the attractions around the same centre so a
@@ -139,7 +160,8 @@ export default function Stays() {
           setNearbyPlaces(places);
           // Overpass occasionally answers slowly on a cold mirror; one retry
           // is enough to avoid an empty layer on first open.
-          if (!places.length && attempt < 1) retry = setTimeout(() => load(attempt + 1), 1500);
+          if (!places.length && attempt < 1)
+            retry = setTimeout(() => load(attempt + 1), 1500);
         })
         .catch((err) => {
           if (err.name === "AbortError") return;
@@ -169,7 +191,8 @@ export default function Stays() {
         rooms: applied.rooms,
         maxPrice: applied.maxPrice < MAX_SLIDER ? applied.maxPrice : undefined,
         amenities: applied.amenities,
-        propertyType: applied.propertyType !== "any" ? applied.propertyType : undefined,
+        propertyType:
+          applied.propertyType !== "any" ? applied.propertyType : undefined,
         sort: applied.sort,
         radiusKm: 10,
       },
@@ -190,7 +213,9 @@ export default function Stays() {
 
   const update = (key) => (event) => {
     const numeric = ["maxPrice", "adults", "children", "rooms"];
-    const value = numeric.includes(key) ? Number(event.target.value) : event.target.value;
+    const value = numeric.includes(key)
+      ? Number(event.target.value)
+      : event.target.value;
     setForm((prev) => ({ ...prev, [key]: value }));
     setError("");
   };
@@ -264,7 +289,14 @@ export default function Stays() {
   const locate = (stay) => {
     setMapOpen(true);
     setHighlighted(stay.id);
-    setTimeout(() => mapRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    setTimeout(
+      () =>
+        mapRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        }),
+      60,
+    );
   };
 
   const pricedCount = results.filter((r) => r.pricePerNight).length;
@@ -272,8 +304,9 @@ export default function Stays() {
 
   return (
     <>
-      <section className="border-b border-line bg-shell/50">
-        <div className="mx-auto max-w-[1560px] px-5 py-9 lg:px-8 lg:py-12">
+      <section className="relative overflow-hidden border-b border-line bg-shell/50">
+        <PageHeaderMarks />
+        <div className="relative mx-auto max-w-[1560px] px-5 pt-9 pb-12 lg:px-8 lg:pt-12 lg:pb-14">
           <p className="eyebrow mb-2.5">Accommodation finder</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -281,22 +314,31 @@ export default function Stays() {
                 A good room, at a price you can see.
               </h1>
               <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-                Real properties from OpenStreetMap, plus curated shortlists. Every card tells you whether a rate is
-                live, cached, estimated or not published at all.
+                Real properties from OpenStreetMap, plus curated shortlists.
+                Every card tells you whether a rate is live, cached, estimated
+                or not published at all.
               </p>
             </div>
             <Badge tone="demo" className="self-start sm:self-auto">
-              {meta?.providersUsed?.length ? `${meta.providersUsed.length} live provider` : "No booking API connected"}
+              {meta?.providersUsed?.length
+                ? `${meta.providersUsed.length} live provider`
+                : "No booking API connected"}
             </Badge>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
-        <form onSubmit={apply} className="rounded-[12px] border border-line bg-surface p-4 shadow-soft">
+        <form
+          onSubmit={apply}
+          className="rounded-[12px] border border-line bg-surface p-4 shadow-soft"
+        >
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_0.8fr_0.7fr_0.7fr]">
             <div>
-              <label className="label flex items-center gap-1.5" htmlFor="stay-location">
+              <label
+                className="label flex items-center gap-1.5"
+                htmlFor="stay-location"
+              >
                 <MapPin size={11} className="text-sage" /> Where
               </label>
               <input
@@ -314,7 +356,10 @@ export default function Stays() {
               </datalist>
             </div>
             <div>
-              <label className="label flex items-center gap-1.5" htmlFor="stay-checkin">
+              <label
+                className="label flex items-center gap-1.5"
+                htmlFor="stay-checkin"
+              >
                 <CalendarDays size={11} className="text-sage" /> Check-in
               </label>
               <input
@@ -327,7 +372,10 @@ export default function Stays() {
               />
             </div>
             <div>
-              <label className="label flex items-center gap-1.5" htmlFor="stay-checkout">
+              <label
+                className="label flex items-center gap-1.5"
+                htmlFor="stay-checkout"
+              >
                 <CalendarDays size={11} className="text-sage" /> Check-out
               </label>
               <input
@@ -340,10 +388,18 @@ export default function Stays() {
               />
             </div>
             <div>
-              <label className="label flex items-center gap-1.5" htmlFor="stay-guests">
+              <label
+                className="label flex items-center gap-1.5"
+                htmlFor="stay-guests"
+              >
                 <Users size={11} className="text-sage" /> Adults
               </label>
-              <select id="stay-guests" className="input" value={form.adults} onChange={update("adults")}>
+              <select
+                id="stay-guests"
+                className="input"
+                value={form.adults}
+                onChange={update("adults")}
+              >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <option key={n} value={n}>
                     {n}
@@ -355,7 +411,12 @@ export default function Stays() {
               <label className="label" htmlFor="stay-children">
                 Children
               </label>
-              <select id="stay-children" className="input" value={form.children} onChange={update("children")}>
+              <select
+                id="stay-children"
+                className="input"
+                value={form.children}
+                onChange={update("children")}
+              >
                 {[0, 1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
                     {n}
@@ -367,7 +428,12 @@ export default function Stays() {
               <label className="label" htmlFor="stay-rooms">
                 Rooms
               </label>
-              <select id="stay-rooms" className="input" value={form.rooms} onChange={update("rooms")}>
+              <select
+                id="stay-rooms"
+                className="input"
+                value={form.rooms}
+                onChange={update("rooms")}
+              >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
                     {n}
@@ -397,7 +463,9 @@ export default function Stays() {
                 onChange={update("maxPrice")}
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-forest"
                 aria-valuetext={
-                  form.maxPrice >= MAX_SLIDER ? "Any price" : `Up to ${inr(form.maxPrice)} a night`
+                  form.maxPrice >= MAX_SLIDER
+                    ? "Any price"
+                    : `Up to ${inr(form.maxPrice)} a night`
                 }
               />
               <div className="mt-1 flex justify-between text-[10px] text-muted">
@@ -405,7 +473,8 @@ export default function Stays() {
                 <span>Any price</span>
               </div>
               <p className="mt-1 text-[10px] text-muted">
-                Applies to published rates only. Properties without a published rate are hidden when a limit is set.
+                Applies to published rates only. Properties without a published
+                rate are hidden when a limit is set.
               </p>
             </div>
 
@@ -430,7 +499,8 @@ export default function Stays() {
                 })}
               </div>
               <p className="mt-1 text-[10px] text-muted">
-                Only properties whose source actually lists the amenity will match.
+                Only properties whose source actually lists the amenity will
+                match.
               </p>
               <div className="mt-2.5">
                 <label className="label mb-1" htmlFor="stay-type">
@@ -457,14 +527,23 @@ export default function Stays() {
                 <Search size={15} />
                 Search stays
               </Button>
-              <Button type="button" variant="ghost" size="md" onClick={reset} aria-label="Reset filters">
+              <Button
+                type="button"
+                variant="ghost"
+                size="md"
+                onClick={reset}
+                aria-label="Reset filters"
+              >
                 <RotateCcw size={15} />
               </Button>
             </div>
           </div>
 
           {error && (
-            <p className="mt-3 text-[12px] font-semibold text-[#a4471f]" role="alert">
+            <p
+              className="mt-3 text-[12px] font-semibold text-[#a4471f]"
+              role="alert"
+            >
               {error}
             </p>
           )}
@@ -475,8 +554,13 @@ export default function Stays() {
             <h2 className="text-[16px] font-bold text-ink">
               {status === "ready" ? (
                 <>
-                  {meta?.total ?? results.length} {(meta?.total ?? results.length) === 1 ? "stay" : "stays"}
-                  {meta?.destination ? ` near ${meta.destination.name}` : applied.location ? ` near ${applied.location}` : " across India"}
+                  {meta?.total ?? results.length}{" "}
+                  {(meta?.total ?? results.length) === 1 ? "stay" : "stays"}
+                  {meta?.destination
+                    ? ` near ${meta.destination.name}`
+                    : applied.location
+                      ? ` near ${applied.location}`
+                      : " across India"}
                 </>
               ) : status === "error" ? (
                 "Could not load stays"
@@ -485,10 +569,15 @@ export default function Stays() {
               )}
             </h2>
             <p className="mt-1 text-[12px] text-muted">
-              {nights > 0 ? `${nights} ${plural(nights, "night")}` : "No dates selected"} ·{" "}
-              {applied.adults + applied.children} {plural(applied.adults + applied.children, "guest")} ·{" "}
+              {nights > 0
+                ? `${nights} ${plural(nights, "night")}`
+                : "No dates selected"}{" "}
+              · {applied.adults + applied.children}{" "}
+              {plural(applied.adults + applied.children, "guest")} ·{" "}
               {applied.rooms} {plural(applied.rooms, "room")}
-              {meta?.hiddenForUnknownPrice ? ` · ${meta.hiddenForUnknownPrice} hidden (no published rate)` : ""}
+              {meta?.hiddenForUnknownPrice
+                ? ` · ${meta.hiddenForUnknownPrice} hidden (no published rate)`
+                : ""}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -500,10 +589,18 @@ export default function Stays() {
             >
               <MapIcon size={13} /> Map
             </Button>
-            <label htmlFor="stay-sort" className="text-[11.5px] font-semibold text-muted">
+            <label
+              htmlFor="stay-sort"
+              className="text-[11.5px] font-semibold text-muted"
+            >
               Sort by
             </label>
-            <select id="stay-sort" className="input input-sm w-auto py-1.5" value={form.sort} onChange={changeSort}>
+            <select
+              id="stay-sort"
+              className="input input-sm w-auto py-1.5"
+              value={form.sort}
+              onChange={changeSort}
+            >
               <option value="price">Lowest price</option>
               <option value="rating">Highest rating</option>
               <option value="distance">Closest to centre</option>
@@ -540,11 +637,17 @@ export default function Stays() {
               centre={meta?.centre}
               height="340px"
               emptyLabel="No stays to plot yet"
-              onSearch={(q) => toast(`Searching stays for “${q}” — use the Where field above.`, "info")}
+              onSearch={(q) =>
+                toast(
+                  `Searching stays for “${q}” — use the Where field above.`,
+                  "info",
+                )
+              }
             />
             <p className="mt-1.5 text-[10.5px] text-muted">
-              {results.length} properties and {nearbyPlaces.length} attractions nearby · coordinates
-              from {meta?.providersUsed?.length ? "the booking provider and " : ""}
+              {results.length} properties and {nearbyPlaces.length} attractions
+              nearby · coordinates from{" "}
+              {meta?.providersUsed?.length ? "the booking provider and " : ""}
               OpenStreetMap. Click a stay pin for details.
             </p>
           </div>
@@ -554,9 +657,12 @@ export default function Stays() {
           <section className="mt-4 rounded-[12px] border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-[13.5px] font-bold text-ink">Shortlist · {shortlist.length}</h2>
+                <h2 className="text-[13.5px] font-bold text-ink">
+                  Shortlist · {shortlist.length}
+                </h2>
                 <p className="mt-0.5 text-[10.5px] text-muted">
-                  Compared on the same nights, with taxes only where a provider states them.
+                  Compared on the same nights, with taxes only where a provider
+                  states them.
                 </p>
               </div>
               <button
@@ -573,13 +679,23 @@ export default function Stays() {
             <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {shortlist.map((stay) => {
                 const fit = fitFor(stay);
-                const total = stay.pricePerNight && nights ? stay.pricePerNight * nights : null;
+                const total =
+                  stay.pricePerNight && nights
+                    ? stay.pricePerNight * nights
+                    : null;
                 return (
-                  <article key={stay.id} className="rounded-[8px] border border-line bg-cream/40 p-3">
+                  <article
+                    key={stay.id}
+                    className="rounded-[8px] border border-line bg-cream/40 p-3"
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-[12px] font-bold text-ink">{stay.name}</p>
-                        <p className="text-[10px] text-muted">{stay.type} · {stay.distanceKm} km from centre</p>
+                        <p className="truncate text-[12px] font-bold text-ink">
+                          {stay.name}
+                        </p>
+                        <p className="text-[10px] text-muted">
+                          {stay.type} · {stay.distanceKm} km from centre
+                        </p>
                       </div>
                       <button
                         type="button"
@@ -591,20 +707,38 @@ export default function Stays() {
                       </button>
                     </div>
                     <p className="mt-2 text-[15px] font-extrabold text-forest">
-                      {total ? inr(total) : stay.pricePerNight ? `${inr(stay.pricePerNight)} / night` : "Rate not published"}
+                      {total
+                        ? inr(total)
+                        : stay.pricePerNight
+                          ? `${inr(stay.pricePerNight)} / night`
+                          : "Rate not published"}
                     </p>
                     <p className="text-[9.5px] text-muted">
-                      {total ? `${nights} ${plural(nights, "night")} total` : "No total can be shown without a rate"}
-                      {stay.taxesIncluded ? " · taxes included" : " · taxes may be extra"}
+                      {total
+                        ? `${nights} ${plural(nights, "night")} total`
+                        : "No total can be shown without a rate"}
+                      {stay.taxesIncluded
+                        ? " · taxes included"
+                        : " · taxes may be extra"}
                     </p>
                     <p className="mt-1.5 text-[10px] leading-snug text-muted">
-                      {fit ? `Fit ${fit.score}/100 · ${fit.reason}` : "Build an itinerary to score the location."}
+                      {fit
+                        ? `Fit ${fit.score}/100 · ${fit.reason}`
+                        : "Build an itinerary to score the location."}
                     </p>
                     <p className="mt-1 text-[9.5px] text-muted">
-                      Cancellation: {stay.cancellation ? stay.cancellation : "not supplied by the source"}.
+                      Cancellation:{" "}
+                      {stay.cancellation
+                        ? stay.cancellation
+                        : "not supplied by the source"}
+                      .
                     </p>
                     <div className="mt-2 flex gap-2">
-                      <Button size="xs" variant="secondary" onClick={() => setSelected(stay)}>
+                      <Button
+                        size="xs"
+                        variant="secondary"
+                        onClick={() => setSelected(stay)}
+                      >
                         Details
                       </Button>
                       <Button size="xs" onClick={() => addToTrip(stay)}>
@@ -663,7 +797,8 @@ export default function Stays() {
 
           {status === "ready" && meta?.total > results.length && (
             <p className="mb-2 text-[11.5px] text-muted">
-              Showing the first {results.length} of {meta.total} matches. Narrow the filters to see the rest.
+              Showing the first {results.length} of {meta.total} matches. Narrow
+              the filters to see the rest.
             </p>
           )}
 
@@ -707,7 +842,9 @@ export default function Stays() {
           <div className="mt-5 space-y-2">
             <div className="rounded-[8px] border border-line bg-surface px-3.5 py-3">
               <p className="text-[11.5px] leading-relaxed text-muted">
-                <span className="font-semibold text-ink">Where these come from.</span>{" "}
+                <span className="font-semibold text-ink">
+                  Where these come from.
+                </span>{" "}
                 {meta?.providersUsed?.length
                   ? `Live offers via ${meta.providersUsed.join(", ")}. `
                   : "No hotel booking API is connected, so no property here shows a live rate. "}
@@ -719,15 +856,18 @@ export default function Stays() {
                   : ""}
               </p>
               {meta?.osmNotice && (
-                <p className="mt-1.5 text-[11px] text-muted">{meta.osmNotice.message}</p>
+                <p className="mt-1.5 text-[11px] text-muted">
+                  {meta.osmNotice.message}
+                </p>
               )}
               <p className="mt-1.5 text-[10px] text-muted">
-                Coordinates and place data © OpenStreetMap contributors (ODbL). Taxes and fees are shown only when a
-                provider returns them.
+                Coordinates and place data © OpenStreetMap contributors (ODbL).
+                Taxes and fees are shown only when a provider returns them.
               </p>
             </div>
             <p className="flex items-center gap-1.5 text-[11.5px] text-muted">
-              <ArrowUpRight size={13} /> Choose a stay to carry it into your trip budget.
+              <ArrowUpRight size={13} /> Choose a stay to carry it into your
+              trip budget.
             </p>
           </div>
         )}

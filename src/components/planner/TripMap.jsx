@@ -1,3 +1,4 @@
+import { Maximize2 } from "lucide-react";
 import TravelMap from "../map/TravelMap";
 import cx from "../../lib/cx";
 
@@ -5,7 +6,15 @@ import cx from "../../lib/cx";
  * The planner's map card. Keeps the existing header (day switcher) and footer,
  * but the canvas is now a real OpenStreetMap you can pan, zoom and click.
  */
-export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId, onSelectStop, extraPoints = [] }) {
+export default function TripMap({
+  days,
+  activeDayId,
+  onActiveDay,
+  selectedStopId,
+  onSelectStop,
+  extraPoints = [],
+  onExpand,
+}) {
   const activeDay = days.find((d) => d.id === activeDayId) || days[0];
   const stops = (activeDay?.stops || []).filter(
     (s) =>
@@ -44,7 +53,19 @@ export default function TripMap({ days, activeDayId, onActiveDay, selectedStopId
   return (
     <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
       <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2.5">
-        <p className="text-[10.5px] font-bold tracking-[0.12em] text-muted uppercase">Route map</p>
+        <p className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.12em] text-muted uppercase">
+          Route map
+          {onExpand ? (
+            <button
+              type="button"
+              onClick={onExpand}
+              className="ml-1 flex items-center gap-1 rounded-[5px] border border-line px-1.5 py-0.5 text-[9px] font-bold text-forest transition-colors hover:border-sage hover:bg-sage-soft/50"
+              aria-label="Open map focus mode"
+            >
+              <Maximize2 size={10} /> Expand
+            </button>
+          ) : null}
+        </p>
         <div className="flex flex-wrap justify-end gap-1">
           {days.map((day, index) => (
             <button

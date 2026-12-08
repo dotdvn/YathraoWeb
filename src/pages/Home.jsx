@@ -24,6 +24,7 @@ import DestinationCard from "../components/destinations/DestinationCard";
 import { destinations } from "../data/destinations";
 import { experiences } from "../data/experiences";
 import { collections } from "../data/collections";
+import { stays } from "../data/stays";
 import { destinationBySlug } from "../data/destinations";
 import { readRecentDestinations, clearRecentDestinations } from "../lib/recent";
 import { duration, inr } from "../lib/format";
@@ -126,6 +127,65 @@ const honest = [
   },
 ];
 
+const foodStories = [
+  {
+    place: "Fort Kochi · Kerala",
+    title: "Breakfast, then a second breakfast",
+    copy: "Malabar parotta, a slow filter coffee and a bakery run before the heat. Plan the day around lunch, then walk it off.",
+    image: "/images/food-kerala.jpg",
+    alt: "A Kerala breakfast spread of parotta, curry and coffee",
+    to: "/eat?destination=Fort%20Kochi",
+  },
+  {
+    place: "Munnar · Kerala",
+    title: "Tea, drunk where it grows",
+    copy: "Estate tea, a hillside veranda and rain on a tin roof. The best cafés are the ones with no signboard at all.",
+    image: "/images/dest-munnar.jpg",
+    alt: "Tea terraces disappearing into the mist near Munnar",
+    to: "/eat?destination=Munnar",
+  },
+  {
+    place: "Bengaluru · Karnataka",
+    title: "Dosa at seven in the morning",
+    copy: "A city that eats early and argues about filter coffee. Start at a stand-up counter, end in a bookshop.",
+    image: "/images/dest-bengaluru.jpg",
+    alt: "Bengaluru skyline at dusk",
+    to: "/eat?destination=Bengaluru",
+  },
+];
+
+const stayPicks = stays.slice(0, 3);
+
+const fieldNotes = [
+  {
+    no: "No. 01",
+    place: "Alappuzha · Kerala",
+    title: "The slow crossing",
+    copy: "The public ferry is the honest way to see the backwaters — and the cheapest seat in the state.",
+    image: "/images/story-backwater.jpg",
+    alt: "A canoe moving through palm-lined backwater channels",
+    to: "/explore/fort-kochi",
+  },
+  {
+    no: "No. 02",
+    place: "Fort Kochi · Kerala",
+    title: "An evening of Kathakali",
+    copy: "Make-up from late afternoon, drums before the curtain. Book earlier in the day, not at the door.",
+    image: "/images/story-palace.jpg",
+    alt: "A dimly lit heritage hall prepared for a performance",
+    to: "/explore/fort-kochi",
+  },
+  {
+    no: "No. 03",
+    place: "Varkala · Kerala",
+    title: "The cliff walk, before the cafés open",
+    copy: "North to south at first light, then swim at Papanasam and climb back for breakfast.",
+    image: "/images/dest-varkala.jpg",
+    alt: "Palms leaning over the red laterite cliff at Varkala",
+    to: "/explore/varkala",
+  },
+];
+
 export default function Home() {
   const [recent, setRecent] = useState(() => readRecentDestinations());
 
@@ -165,6 +225,7 @@ export default function Home() {
 
       <section className="mx-auto mt-14 max-w-[1560px] px-5 lg:mt-20 lg:px-8">
         <SectionHeading
+          index="01"
           eyebrow="Popular in India"
           title={
             <>
@@ -177,8 +238,8 @@ export default function Home() {
         />
         <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {destinations.map((destination, index) => (
-            <Reveal key={destination.slug} delay={index * 40} className="reveal-on-scroll w-[280px] shrink-0 sm:w-auto">
-              <DestinationCard destination={destination} />
+            <Reveal key={destination.slug} delay={index * 40} className="w-[280px] shrink-0 sm:w-auto">
+              <DestinationCard destination={destination} index={index} />
             </Reveal>
           ))}
         </div>
@@ -190,6 +251,7 @@ export default function Home() {
 
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <SectionHeading
+          index="02"
           eyebrow="The long view"
           title={
             <>
@@ -252,6 +314,7 @@ export default function Home() {
       <section className="mt-16 border-y border-line bg-shell/45 py-12 lg:mt-24 lg:py-16">
         <div className="mx-auto max-w-[1560px] px-5 lg:px-8">
           <SectionHeading
+            index="03"
             eyebrow="Discover by mood"
             title={
               <>
@@ -293,6 +356,7 @@ export default function Home() {
 
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <SectionHeading
+          index="04"
           eyebrow="Experiences"
           title={
             <>
@@ -305,7 +369,7 @@ export default function Home() {
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {experiences.slice(0, 4).map((experience, index) => (
-            <Reveal key={experience.id} delay={index * 50} className="reveal-on-scroll">
+            <Reveal key={experience.id} delay={index * 50}>
               <Link
                 to={
                   destinationBySlug(experience.destination.toLowerCase().replace(/\s+/g, "-"))
@@ -348,8 +412,114 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mt-16 border-y border-line bg-shell/45 py-12 lg:mt-24 lg:py-16">
+        <div className="mx-auto max-w-[1560px] px-5 lg:px-8">
+          <SectionHeading
+            index="05"
+            eyebrow="Food discoveries"
+            title={
+              <>
+                Eat your way{" "}
+                <span className="display text-forest italic">through</span> the map
+              </>
+            }
+            description="The dishes that make a place worth the detour — and the corner of the app where you put them into a real meal slot."
+            action={{ label: "Browse food & cafés", to: "/eat" }}
+          />
+          <div className="mt-7 grid gap-4 sm:grid-cols-3">
+            {foodStories.map((story, index) => (
+              <Reveal key={story.title} delay={index * 60}>
+                <Link
+                  to={story.to}
+                  className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-sage/70 hover:shadow-lift"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-shell">
+                    <img
+                      src={story.image}
+                      alt={story.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute inset-0 bg-gradient-to-t from-forest-deep/60 via-forest-deep/5 to-transparent" />
+                    <span className="geo-label absolute bottom-3 left-3 text-[9px] text-cream">{story.place}</span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="h-sub text-ink">{story.title}</h3>
+                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{story.copy}</p>
+                    <span className="mt-auto inline-flex items-center gap-1 pt-3 text-[11px] font-semibold text-forest">
+                      Find a table <ArrowRight size={12} />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <SectionHeading
+          index="06"
+          eyebrow="Rooms with a point of view"
+          title={
+            <>
+              Sleep somewhere{" "}
+              <span className="display text-forest italic">worth waking up</span> in
+            </>
+          }
+          description="Heritage houses, tea-estate cottages and cabins on the water. Every nightly figure is a planning estimate, labelled where it appears."
+          action={{ label: "Find a stay", to: "/stays" }}
+        />
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {stayPicks.map((stay, index) => (
+            <Reveal key={stay.id} delay={index * 60}>
+              <Link
+                to={`/stays?dest=${encodeURIComponent(stay.city)}`}
+                className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-sage/70 hover:shadow-lift"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-shell">
+                  <img
+                    src={stay.image}
+                    alt={stay.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute top-3 left-3 rounded-full bg-cream/92 px-2.5 py-1 text-[9.5px] font-bold tracking-[0.08em] text-forest uppercase backdrop-blur">
+                    {stay.type}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="h-sub text-ink">{stay.name}</h3>
+                  <p className="mt-1 text-[10.5px] font-semibold tracking-[0.05em] text-sage-strong uppercase">
+                    {stay.city} · {stay.location}
+                  </p>
+                  <div className="mt-auto pt-3">
+                    <div className="flex items-end justify-between border-t border-line pt-3">
+                      <p className="text-[11.5px] text-muted">
+                        From <span className="price text-[13px] font-bold text-ink">{inr(stay.pricePerNight)}</span>
+                        <span className="text-muted-soft"> / night*</span>
+                      </p>
+                      <ArrowUpRight
+                        size={15}
+                        className="text-sage-strong transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+        <p className="caption mt-3">
+          Curated sample stays used when no live provider is configured. Prices are estimates, not quotes.
+        </p>
+      </section>
+
+      <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
+        <SectionHeading
+          index="07"
           eyebrow="Curated collections"
           title={
             <>
@@ -363,7 +533,7 @@ export default function Home() {
           {collections.map((collection, index) => {
             const linked = collection.slugs.map(destinationBySlug).filter(Boolean);
             return (
-              <Reveal key={collection.id} delay={index * 60} className="reveal-on-scroll">
+              <Reveal key={collection.id} delay={index * 60}>
                 <article className="group grid overflow-hidden rounded-[12px] border border-line bg-surface lg:grid-cols-[0.95fr_1.05fr]">
                   <div className="relative min-h-[190px] overflow-hidden bg-shell">
                     <SmartImage
@@ -413,7 +583,7 @@ export default function Home() {
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <div className="grid overflow-hidden rounded-[14px] border border-line bg-surface lg:grid-cols-[0.82fr_1.18fr]">
           <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-9">
-            <p className="eyebrow mb-2.5">The map, not a mockup</p>
+            <p className="geo-label mb-2.5"><span className="section-no mr-2 not-italic">08</span>The map, not a mockup</p>
             <h2 className="display max-w-[18ch] text-[30px] leading-[1.05] text-ink sm:text-[36px]">
               Six places, one honest map.
             </h2>
@@ -466,6 +636,45 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mt-16 border-y border-line bg-forest py-12 text-cream lg:mt-24 lg:py-16">
+        <div className="mx-auto max-w-[1560px] px-5 lg:px-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="geo-label mb-3 text-cream/70">
+                <span className="section-no mr-2 not-italic text-cream/85">09</span>Field notes
+              </p>
+              <h2 className="h-section max-w-[22ch] text-cream">Travel inspiration, written from the road</h2>
+            </div>
+            <Link
+              to="/explore"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-cream/85 transition-colors hover:text-cream"
+            >
+              All destinations <ArrowRight size={13} />
+            </Link>
+          </div>
+          <div className="mt-7 grid gap-6 sm:grid-cols-3">
+            {fieldNotes.map((note) => (
+              <Link key={note.title} to={note.to} className="group block">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-forest-deep">
+                  <img
+                    src={note.image}
+                    alt={note.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover opacity-90 transition duration-700 ease-out group-hover:scale-[1.04] group-hover:opacity-100"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-forest-deep/70 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-3 font-serif text-[13px] text-cream/80 italic">{note.no}</span>
+                </div>
+                <p className="geo-label mt-3 text-[9px] text-cream/55">{note.place}</p>
+                <h3 className="mt-1.5 font-serif text-[22px] leading-tight text-cream">{note.title}</h3>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-cream/70">{note.copy}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {recentDestinations.length ? (
         <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -512,7 +721,7 @@ export default function Home() {
       <section className="mt-16 border-y border-line bg-shell/55 lg:mt-24">
         <div className="mx-auto grid max-w-[1560px] gap-10 px-5 py-12 lg:grid-cols-[0.9fr_1.4fr] lg:gap-14 lg:px-8 lg:py-16">
           <div>
-            <p className="eyebrow mb-2.5">How Yatrao works</p>
+            <p className="geo-label mb-2.5"><span className="section-no mr-2 not-italic">10</span>How Yatrao works</p>
             <h2 className="display max-w-[18ch] text-[32px] text-ink sm:text-[38px]">
               Plan the plan first. Then the fun.
             </h2>
@@ -557,6 +766,7 @@ export default function Home() {
 
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <SectionHeading
+          index="11"
           eyebrow="No invented numbers"
           title={
             <>
@@ -568,7 +778,7 @@ export default function Home() {
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-3">
           {honest.map((item, index) => (
-            <Reveal key={item.title} delay={index * 60} className="reveal-on-scroll">
+            <Reveal key={item.title} delay={index * 60}>
               <div className="flex h-full flex-col rounded-[12px] border border-line bg-surface p-5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-soft text-forest">
                   <item.icon size={15} strokeWidth={1.8} />

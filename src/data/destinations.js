@@ -12,6 +12,20 @@ export const destinations = [
     season: "Oct – Mar",
     idealNights: 2,
     tags: ["Heritage", "Cafés", "Coastal"],
+    gallery: [
+      {
+        src: "/images/dest-kochi.jpg",
+        caption: "Colonial lanes and coconut palms, Fort Kochi",
+      },
+      {
+        src: "/images/street-kochi.jpg",
+        caption: "A quiet street in Fort Kochi",
+      },
+      {
+        src: "/images/nets-sunset.jpg",
+        caption: "Fishing nets at dusk, Kochi",
+      },
+    ],
     lat: 9.9658,
     lng: 76.2422,
     gettingThere: {

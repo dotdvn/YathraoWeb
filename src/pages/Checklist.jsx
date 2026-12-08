@@ -30,11 +30,19 @@ const CATEGORY_TONE = {
 };
 
 export default function Checklist() {
-  const { trip, addChecklistItem, toggleChecklistItem, removeChecklistItem, applyChecklistTemplate } = useTrip();
+  const {
+    trip,
+    addChecklistItem,
+    toggleChecklistItem,
+    removeChecklistItem,
+    applyChecklistTemplate,
+  } = useTrip();
   const toast = useToast();
   const [label, setLabel] = useState("");
   const [category, setCategory] = useState("General");
-  const [activeTemplate, setActiveTemplate] = useState(checklistTemplates[0]?.id || null);
+  const [activeTemplate, setActiveTemplate] = useState(
+    checklistTemplates[0]?.id || null,
+  );
 
   const items = trip.checklist || [];
   const done = items.filter((item) => item.done).length;
@@ -59,7 +67,9 @@ export default function Checklist() {
 
   const seed = (template) => {
     applyChecklistTemplate(template.items);
-    toast(`${template.label} list added. Anything you already had was left alone.`);
+    toast(
+      `${template.label} list added. Anything you already had was left alone.`,
+    );
   };
 
   return (
@@ -69,7 +79,11 @@ export default function Checklist() {
         title="Leave nothing"
         accent="behind."
         description="Templates are starting points you can edit; every item is saved with this trip and synced when you are signed in. Nothing is added unless you choose it."
-        breadcrumb={[{ label: "Home", to: "/" }, { label: "Command centre", to: "/command" }, { label: "Checklist" }]}
+        breadcrumb={[
+          { label: "Home", to: "/" },
+          { label: "Command centre", to: "/command" },
+          { label: "Checklist" },
+        ]}
         action={
           <Button to="/command" variant="secondary" size="sm">
             <ListChecks size={13} /> Command centre
@@ -85,14 +99,24 @@ export default function Checklist() {
                 <div>
                   <p className="eyebrow mb-1">Progress</p>
                   <p className="text-[26px] leading-none font-bold tracking-[-0.02em] text-ink">
-                    {done} <span className="text-[13px] font-semibold text-muted">of {items.length} packed</span>
+                    {done}{" "}
+                    <span className="text-[13px] font-semibold text-muted">
+                      of {items.length} packed
+                    </span>
                   </p>
                 </div>
-                <Badge tone={percent === 100 && items.length ? "forest" : "neutral"}>{percent}%</Badge>
+                <Badge
+                  tone={percent === 100 && items.length ? "forest" : "neutral"}
+                >
+                  {percent}%
+                </Badge>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-line/60">
                 <div
-                  className={cx("h-full rounded-full transition-[width] duration-500", percent === 100 ? "bg-forest" : "bg-sage-strong")}
+                  className={cx(
+                    "h-full rounded-full transition-[width] duration-500",
+                    percent === 100 ? "bg-forest" : "bg-sage-strong",
+                  )}
                   style={{ width: `${percent}%` }}
                 />
               </div>
@@ -116,7 +140,9 @@ export default function Checklist() {
                   aria-label="Item category"
                 >
                   {Object.keys(CATEGORY_TONE).map((key) => (
-                    <option key={key} value={key}>{key}</option>
+                    <option key={key} value={key}>
+                      {key}
+                    </option>
                   ))}
                 </select>
                 <Button size="sm" onClick={add} disabled={!label.trim()}>
@@ -128,24 +154,38 @@ export default function Checklist() {
             {items.length ? (
               <div className="space-y-3">
                 {grouped.map(([group, list]) => (
-                  <section key={group} className="overflow-hidden rounded-[12px] border border-line bg-surface">
+                  <section
+                    key={group}
+                    className="overflow-hidden rounded-[12px] border border-line bg-surface"
+                  >
                     <div className="flex items-center justify-between gap-2 border-b border-line bg-cream/50 px-3.5 py-2">
-                      <h2 className="text-[12px] font-bold text-ink">{group}</h2>
+                      <h2 className="text-[12px] font-bold text-ink">
+                        {group}
+                      </h2>
                       <span className="text-[10px] text-muted">
                         {list.filter((item) => item.done).length}/{list.length}
                       </span>
                     </div>
                     <ul className="divide-y divide-line">
                       {list.map((item) => (
-                        <li key={item.id} className="flex items-center gap-2.5 px-3.5 py-2">
+                        <li
+                          key={item.id}
+                          className="flex items-center gap-2.5 px-3.5 py-2"
+                        >
                           <button
                             type="button"
                             onClick={() => toggleChecklistItem(item.id)}
                             aria-pressed={item.done}
-                            aria-label={item.done ? `Uncheck ${item.label}` : `Check ${item.label}`}
+                            aria-label={
+                              item.done
+                                ? `Uncheck ${item.label}`
+                                : `Check ${item.label}`
+                            }
                             className={cx(
                               "flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
-                              item.done ? "border-forest bg-forest text-cream" : "border-line-strong bg-surface hover:border-sage",
+                              item.done
+                                ? "border-forest bg-forest text-cream"
+                                : "border-line-strong bg-surface hover:border-sage",
                             )}
                           >
                             {item.done ? <Check size={12} /> : null}
@@ -153,12 +193,19 @@ export default function Checklist() {
                           <span
                             className={cx(
                               "min-w-0 flex-1 text-[12px] leading-snug",
-                              item.done ? "text-muted line-through" : "text-ink",
+                              item.done
+                                ? "text-muted line-through"
+                                : "text-ink",
                             )}
                           >
                             {item.label}
                           </span>
-                          <Badge tone={CATEGORY_TONE[group] || "neutral"} className="hidden sm:inline-flex">{group}</Badge>
+                          <Badge
+                            tone={CATEGORY_TONE[group] || "neutral"}
+                            className="hidden sm:inline-flex"
+                          >
+                            {group}
+                          </Badge>
                           <button
                             type="button"
                             onClick={() => removeChecklistItem(item.id)}
@@ -177,9 +224,14 @@ export default function Checklist() {
               <EmptyState
                 icon={ListChecks}
                 title="Your checklist is empty"
-                action={<Button size="sm" onClick={() => seed(checklistTemplates[0])}>Add the general list</Button>}
+                action={
+                  <Button size="sm" onClick={() => seed(checklistTemplates[0])}>
+                    Add the general list
+                  </Button>
+                }
               >
-                Pick a template on the right, or type your first item above. Everything stays editable.
+                Pick a template on the right, or type your first item above.
+                Everything stays editable.
               </EmptyState>
             )}
           </div>
@@ -200,7 +252,9 @@ export default function Checklist() {
                       key={template.id}
                       className={cx(
                         "rounded-[8px] border p-2.5 transition-colors",
-                        active ? "border-sage/70 bg-sage-soft/40" : "border-line bg-cream/40",
+                        active
+                          ? "border-sage/70 bg-sage-soft/40"
+                          : "border-line bg-cream/40",
                       )}
                     >
                       <button
@@ -209,12 +263,22 @@ export default function Checklist() {
                         className="block w-full text-left"
                         aria-pressed={active}
                       >
-                        <span className="block text-[11.5px] font-semibold text-ink">{template.label}</span>
-                        <span className="mt-0.5 block text-[10px] leading-snug text-muted">{template.description}</span>
+                        <span className="block text-[11.5px] font-semibold text-ink">
+                          {template.label}
+                        </span>
+                        <span className="mt-0.5 block text-[10px] leading-snug text-muted">
+                          {template.description}
+                        </span>
                       </button>
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className="text-[9.5px] text-muted">{template.items.length} items</span>
-                        <Button size="xs" variant={active ? "primary" : "secondary"} onClick={() => seed(template)}>
+                        <span className="text-[9.5px] text-muted">
+                          {template.items.length} items
+                        </span>
+                        <Button
+                          size="xs"
+                          variant={active ? "primary" : "secondary"}
+                          onClick={() => seed(template)}
+                        >
                           Add list
                         </Button>
                       </div>
@@ -225,16 +289,17 @@ export default function Checklist() {
             </section>
 
             <section className="rounded-[12px] border border-line bg-forest-deep p-4 text-cream">
-              <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-cream/60 uppercase">
-                <CheckCircle2 size={12} /> Saved with the trip
-              </p>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-cream/85">
-                Ticking an item updates the trip immediately. Your checklist is included in the offline snapshot so
-                it still opens without a connection.
-              </p>
-              <Button to="/offline" variant="soft" size="sm" className="mt-3">
-                <RotateCcw size={12} /> Offline copy
-              </Button>
+                <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-cream/60 uppercase">
+                  <CheckCircle2 size={12} /> Saved with the trip
+                </p>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-cream/85">
+                  Ticking an item updates the trip immediately. Your checklist
+                  is included in the offline snapshot so it still opens without
+                  a connection.
+                </p>
+                <Button to="/offline" variant="soft" size="sm" className="mt-3">
+                  <RotateCcw size={12} /> Offline copy
+                </Button>
             </section>
           </aside>
         </div>

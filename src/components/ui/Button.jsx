@@ -3,7 +3,7 @@ import cx from "../../lib/cx";
 
 const variants = {
   primary:
-    "bg-forest text-cream hover:bg-forest-deep active:translate-y-px shadow-[0_1px_0_rgba(23,54,42,0.18)]",
+    "bg-forest text-cream shadow-[0_1px_0_rgba(23,54,42,0.18)] hover:bg-forest-deep hover:shadow-soft active:translate-y-px",
   secondary:
     "border border-line-strong bg-surface text-ink hover:border-forest hover:text-forest",
   soft: "bg-sage-soft text-forest hover:bg-[#dfe9da]",
@@ -30,7 +30,7 @@ export default function Button({
   ...props
 }) {
   const classes = cx(
-    "inline-flex shrink-0 items-center justify-center rounded-[9px] font-semibold transition-[background-color,border-color,color,transform] duration-200 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
+    "inline-flex shrink-0 items-center justify-center rounded-[10px] font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-200 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
     variants[variant],
     sizes[size],
     variant === "link" && "h-auto p-0",

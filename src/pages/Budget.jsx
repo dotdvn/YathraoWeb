@@ -16,6 +16,7 @@ import PageHeader from "../components/ui/PageHeader";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
 import QuickExpense from "../components/budget/QuickExpense";
+import BudgetStudio from "../components/budget/BudgetStudio";
 import { budgetCategories, calculateBudget } from "../data/budget";
 import { inr, nightsBetween, todayISO } from "../lib/format";
 import { useTrip } from "../context/TripContext";
@@ -193,7 +194,18 @@ export default function Budget() {
           ))}
         </div>
 
-        <div className="surface mt-4 p-4">
+        <div className="mt-5">
+          <BudgetStudio
+            plan={plan}
+            budgetCap={budgetCap}
+            travellers={travellers}
+            days={nights + 1}
+            entries={trip.expenseEntries || []}
+            actualExpenses={trip.actualExpenses || {}}
+          />
+        </div>
+
+        <div className="surface mt-5 p-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <p className="label mb-0">Budget used</p>

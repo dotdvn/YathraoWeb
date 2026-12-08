@@ -7,7 +7,11 @@ import { AuthProvider } from "./context/AuthContext";
 import { CompareProvider } from "./context/CompareContext";
 import { TripProvider } from "./context/TripContext";
 import { ToastProvider } from "./context/ToastContext";
+import { applyTheme, getThemePreference, watchSystemTheme } from "./lib/theme";
 import "./index.css";
+
+applyTheme(getThemePreference());
+watchSystemTheme();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

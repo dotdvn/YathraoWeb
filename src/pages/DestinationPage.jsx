@@ -1,6 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, BedDouble, CalendarDays, Clock, Compass, IndianRupee, Plane, TrainFront } from "lucide-react";
+import {
+  ArrowRight,
+  BedDouble,
+  CalendarDays,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Compass,
+  IndianRupee,
+  MapPin,
+  Plane,
+  TrainFront,
+  X,
+} from "lucide-react";
 import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
@@ -22,6 +36,7 @@ export default function DestinationPage() {
   const toast = useToast();
   const [selectedStay, setSelectedStay] = useState(null);
   const [liveStays, setLiveStays] = useState({ status: "loading", items: [] });
+  const [lightbox, setLightbox] = useState(null);
 
   const destination = destinationBySlug(slug);
   const nights = destination?.idealNights || 3;
@@ -29,6 +44,19 @@ export default function DestinationPage() {
   useEffect(() => {
     if (slug) rememberDestination(slug);
   }, [slug]);
+
+  // Escape closes the photograph viewer; the page behind stays scrollable.
+  useEffect(() => {
+    if (lightbox == null) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setLightbox(null);
+      if (event.key === "ArrowRight") setLightbox((value) => (value + 1) % (destination?.gallery?.length || 1));
+      if (event.key === "ArrowLeft")
+        setLightbox((value) => (value - 1 + (destination?.gallery?.length || 1)) % (destination?.gallery?.length || 1));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [lightbox, destination]);
 
   // Real rooms for this destination and the suggested stay length.
   useEffect(() => {
@@ -95,63 +123,156 @@ export default function DestinationPage() {
       </section>
 
       <section className="mx-auto max-w-[1560px] px-5 lg:px-8">
-        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
-          <div>
-            <p className="eyebrow mb-2.5">
-              {destination.state} · {destination.region}
+        <figure className="photo-zoom relative overflow-hidden rounded-[16px] border border-line bg-shell">
+          <img
+            src={destination.image}
+            alt={destination.imageAlt}
+            className="h-[340px] w-full object-cover sm:h-[440px] lg:h-[520px]"
+            fetchPriority="high"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#0f231a]/92 via-[#0f231a]/35 to-transparent"
+          />
+
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-4 sm:p-5">
+            <span className="rounded-full bg-cream/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] text-cream uppercase backdrop-blur">
+              {destination.region} field guide
+            </span>
+            <span className="flex items-center gap-1.5 rounded-full bg-cream/15 px-2.5 py-1 text-[9.5px] font-semibold text-cream backdrop-blur">
+              <MapPin size={10} /> {destination.lat.toFixed(3)}° N · {destination.lng.toFixed(3)}° E
+            </span>
+          </div>
+
+          <div className="absolute inset-x-0 bottom-0 p-5 text-cream sm:p-8">
+            <p className="text-[9.5px] font-bold tracking-[0.22em] text-cream/70 uppercase">
+              {destination.state} · {destination.tags.join(" · ")}
             </p>
-            <h1 className="display text-[34px] leading-[1.05] text-ink sm:text-[44px]">
+            <h1 className="mt-1.5 font-serif text-[42px] leading-[0.95] tracking-[-0.025em] sm:text-[62px] lg:text-[74px]">
               {destination.name}
             </h1>
-            <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink/80 text-pretty">
+            <p className="mt-2.5 max-w-[54ch] text-[13px] leading-relaxed text-cream/85 text-pretty sm:text-[14px]">
               {destination.blurb}
             </p>
 
-            <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-y border-line py-4 sm:grid-cols-3">
+            <dl className="mt-5 flex flex-wrap items-end gap-x-7 gap-y-3 border-t border-cream/20 pt-4">
               <div>
-                <dt className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
+                <dt className="flex items-center gap-1.5 text-[9px] font-bold tracking-[0.14em] text-cream/60 uppercase">
                   <CalendarDays size={11} /> Best time
                 </dt>
-                <dd className="mt-1 text-[13px] font-bold text-ink">{destination.season}</dd>
+                <dd className="mt-0.5 text-[13px] font-bold">{destination.season}</dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
+                <dt className="flex items-center gap-1.5 text-[9px] font-bold tracking-[0.14em] text-cream/60 uppercase">
                   <Clock size={11} /> Stay for
                 </dt>
-                <dd className="mt-1 text-[13px] font-bold text-ink">
-                  {nights} nights
-                </dd>
+                <dd className="mt-0.5 text-[13px] font-bold">{nights} nights</dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
+                <dt className="flex items-center gap-1.5 text-[9px] font-bold tracking-[0.14em] text-cream/60 uppercase">
                   <IndianRupee size={11} /> Stays from
                 </dt>
-                <dd className="mt-1 text-[13px] font-bold text-ink">{inr(destination.fromPrice)}/night*</dd>
+                <dd className="mt-0.5 text-[13px] font-bold">{inr(destination.fromPrice)}/night*</dd>
               </div>
             </dl>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button onClick={() => navigate(`/stays?dest=${encodeURIComponent(destination.name)}`)} size="md">
-                <BedDouble size={15} /> Find stays here
-              </Button>
-              <Button to={planHref} variant="secondary" size="md">
-                <Compass size={15} /> Plan this trip
-              </Button>
-            </div>
           </div>
+        </figure>
 
-          <figure>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => navigate(`/stays?dest=${encodeURIComponent(destination.name)}`)} size="md">
+              <BedDouble size={15} /> Find stays here
+            </Button>
+            <Button to={planHref} variant="secondary" size="md">
+              <Compass size={15} /> Plan this trip
+            </Button>
+          </div>
+          <p className="text-[10.5px] text-muted">
+            Photograph from Pexels · prices are labelled estimates until a provider confirms them.
+          </p>
+        </div>
+
+        {destination.gallery?.length ? (
+          <div className="mt-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-[10.5px] font-bold tracking-[0.16em] text-muted uppercase">
+                <Camera size={12} /> {destination.name} in pictures
+              </h2>
+              <p className="text-[10px] text-muted">{destination.gallery.length} photographs</p>
+            </div>
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+              {destination.gallery.map((photo, index) => (
+                <button
+                  key={photo.src}
+                  type="button"
+                  onClick={() => setLightbox(index)}
+                  className={`group relative overflow-hidden rounded-[10px] border border-line ${index === 0 ? "sm:row-span-2" : ""}`}
+                >
+                  <img
+                    src={photo.src}
+                    alt={photo.caption}
+                    loading="lazy"
+                    className={`w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${index === 0 ? "h-[220px] sm:h-full sm:min-h-[320px]" : "h-[130px] sm:h-[156px]"}`}
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0f231a]/80 to-transparent px-2.5 pt-6 pb-1.5 text-left text-[9.5px] font-semibold text-cream opacity-0 transition-opacity group-hover:opacity-100">
+                    {photo.caption}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[9.5px] text-muted">Tap a photograph to open it larger.</p>
+          </div>
+        ) : null}
+      </section>
+
+      {lightbox != null && destination.gallery?.[lightbox] ? (
+        <div
+          className="fixed inset-0 z-[96] flex flex-col bg-[#0b1510]/95 p-4 backdrop-blur"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${destination.name} photograph`}
+        >
+          <div className="flex items-center justify-between gap-3 text-cream">
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase">
+              {lightbox + 1} / {destination.gallery.length} · {destination.name}
+            </p>
+            <button
+              type="button"
+              onClick={() => setLightbox(null)}
+              className="rounded-full border border-cream/25 p-2 text-cream transition-colors hover:bg-cream/10"
+              aria-label="Close photograph"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <figure className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
             <img
-              src={destination.image}
-              alt={destination.imageAlt}
-              className="aspect-[4/3] w-full rounded-[14px] border border-line object-cover"
+              src={destination.gallery[lightbox].src}
+              alt={destination.gallery[lightbox].caption}
+              className="max-h-[76vh] w-auto max-w-full rounded-[10px] object-contain"
             />
-            <figcaption className="mt-2 text-[11px] text-muted">
-              {destination.name}, {destination.state} · photograph from Pexels
+            <figcaption className="text-center text-[11.5px] text-cream/75">
+              {destination.gallery[lightbox].caption}
             </figcaption>
           </figure>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLightbox((value) => (value - 1 + destination.gallery.length) % destination.gallery.length)}
+              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-cream/10"
+            >
+              <ChevronLeft size={14} /> Previous
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightbox((value) => (value + 1) % destination.gallery.length)}
+              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-cream/10"
+            >
+              Next <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
-      </section>
+      ) : null}
 
       <section className="mx-auto mt-12 max-w-[1560px] px-5 lg:mt-16 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12">

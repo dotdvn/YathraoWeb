@@ -18,10 +18,17 @@ import Badge from "../components/ui/Badge";
 import { useAuth } from "../context/AuthContext";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
-import { makeShareToken, publishShare, revokeShare, shareUrl, sanitizeSharedTrip } from "../lib/share";
+import {
+  makeShareToken,
+  publishShare,
+  revokeShare,
+  shareUrl,
+  sanitizeSharedTrip,
+} from "../lib/share";
 import { dateLabel, inr } from "../lib/format";
 
-const rowCount = (trip) => (trip.days || []).reduce((sum, day) => sum + (day.stops || []).length, 0);
+const rowCount = (trip) =>
+  (trip.days || []).reduce((sum, day) => sum + (day.stops || []).length, 0);
 
 export default function Share() {
   const { user, openAuth, mode } = useAuth();
@@ -83,7 +90,9 @@ export default function Share() {
       toast("Link copied.");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Clipboard access was blocked. Select and copy the link manually.");
+      setError(
+        "Clipboard access was blocked. Select and copy the link manually.",
+      );
     }
   };
 
@@ -94,7 +103,11 @@ export default function Share() {
         title="A plan worth"
         accent="sending."
         description="Create an unguessable read-only link to the itinerary. The public snapshot deliberately excludes documents, booking references, notes, expenses and personal events."
-        breadcrumb={[{ label: "Home", to: "/" }, { label: "Command centre", to: "/command" }, { label: "Share" }]}
+        breadcrumb={[
+          { label: "Home", to: "/" },
+          { label: "Command centre", to: "/command" },
+          { label: "Share" },
+        ]}
         action={
           <Button to="/cover" variant="secondary" size="sm">
             <Share2 size={13} /> Cover designer
@@ -109,10 +122,21 @@ export default function Share() {
               <div>
                 <p className="eyebrow mb-1">Current status</p>
                 <h2 className="flex items-center gap-2 text-[18px] font-bold tracking-[-0.01em] text-ink">
-                  {isPublic ? <><Link2 size={16} className="text-forest" /> Read-only link is live</> : <><Lock size={16} className="text-muted" /> Private to you</>}
+                  {isPublic ? (
+                    <>
+                      <Link2 size={16} className="text-forest" /> Read-only link
+                      is live
+                    </>
+                  ) : (
+                    <>
+                      <Lock size={16} className="text-muted" /> Private to you
+                    </>
+                  )}
                 </h2>
               </div>
-              <Badge tone={isPublic ? "forest" : "neutral"}>{isPublic ? "Published" : "Private"}</Badge>
+              <Badge tone={isPublic ? "forest" : "neutral"}>
+                {isPublic ? "Published" : "Private"}
+              </Badge>
             </div>
 
             <p className="mt-2 max-w-lg text-[12px] leading-relaxed text-muted">
@@ -123,47 +147,96 @@ export default function Share() {
 
             {mode !== "firebase" ? (
               <p className="mt-3 rounded-[8px] border border-[#c9a227]/35 bg-[#fbf4dc]/70 px-3 py-2.5 text-[11px] leading-relaxed text-[#6d5a10]">
-                Sharing needs Firebase authentication and Firestore. This build is running in local mode, so links
-                cannot be published here. Add the VITE_FIREBASE_* variables to enable it.
+                Sharing needs Firebase authentication and Firestore. This build
+                is running in local mode, so links cannot be published here. Add
+                the VITE_FIREBASE_* variables to enable it.
               </p>
             ) : null}
 
             {isPublic ? (
               <div className="mt-4">
-                <label className="label" htmlFor="share-url">Public link</label>
+                <label className="label" htmlFor="share-url">
+                  Public link
+                </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <input id="share-url" className="input flex-1 text-[11.5px]" value={url} readOnly onFocus={(event) => event.target.select()} />
+                  <input
+                    id="share-url"
+                    className="input flex-1 text-[11.5px]"
+                    value={url}
+                    readOnly
+                    onFocus={(event) => event.target.select()}
+                  />
                   <div className="flex gap-2">
                     <Button variant="secondary" size="sm" onClick={copy}>
-                      {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
+                      {copied ? <Check size={13} /> : <Copy size={13} />}{" "}
+                      {copied ? "Copied" : "Copy"}
                     </Button>
-                    <Button href={url} target="_blank" rel="noreferrer" size="sm">
+                    <Button
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      size="sm"
+                    >
                       <ExternalLink size={13} /> Open
                     </Button>
                   </div>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-muted">
                   <span>Token: {token}</span>
-                  {trip.share?.updatedAt ? <span>· saved {new Date(trip.share.updatedAt).toLocaleString("en-IN")}</span> : null}
+                  {trip.share?.updatedAt ? (
+                    <span>
+                      · saved{" "}
+                      {new Date(trip.share.updatedAt).toLocaleString("en-IN")}
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button size="sm" onClick={publish} disabled={busy || mode !== "firebase"}>
-                    {busy ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Publish latest changes
+                  <Button
+                    size="sm"
+                    onClick={publish}
+                    disabled={busy || mode !== "firebase"}
+                  >
+                    {busy ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <RefreshCw size={13} />
+                    )}{" "}
+                    Publish latest changes
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={revoke} disabled={busy || mode !== "firebase"}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={revoke}
+                    disabled={busy || mode !== "firebase"}
+                  >
                     <Trash2 size={13} /> Revoke link
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="mt-4">
-                <Button size="sm" onClick={publish} disabled={busy || mode !== "firebase" || !user}>
-                  {busy ? <Loader2 size={13} className="animate-spin" /> : <Link2 size={13} />} Create read-only link
+                <Button
+                  size="sm"
+                  onClick={publish}
+                  disabled={busy || mode !== "firebase" || !user}
+                >
+                  {busy ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <Link2 size={13} />
+                  )}{" "}
+                  Create read-only link
                 </Button>
                 {!user ? (
                   <p className="mt-2 text-[10.5px] text-muted">
-                    <button type="button" onClick={openAuth} className="font-semibold text-forest underline-offset-2 hover:underline">Sign in</button>{" "}
+                    <button
+                      type="button"
+                      onClick={openAuth}
+                      className="font-semibold text-forest underline-offset-2 hover:underline"
+                    >
+                      Sign in
+                    </button>{" "}
                     to create a link for this trip.
                   </p>
                 ) : null}
@@ -171,12 +244,15 @@ export default function Share() {
             )}
 
             {error ? (
-              <p className="mt-3 rounded-[8px] border border-terra/30 bg-terra-soft/40 px-3 py-2 text-[11px] text-[#8a4a28]">{error}</p>
+              <p className="mt-3 rounded-[8px] border border-terra/30 bg-terra-soft/40 px-3 py-2 text-[11px] text-[#8a4a28]">
+                {error}
+              </p>
             ) : null}
 
             <div className="mt-5 rounded-[9px] border border-line bg-cream/50 p-3">
               <p className="flex items-center gap-1.5 text-[11px] font-bold text-ink">
-                <ShieldCheck size={12} className="text-sage-strong" /> What the snapshot contains
+                <ShieldCheck size={12} className="text-sage-strong" /> What the
+                snapshot contains
               </p>
               <ul className="mt-2 grid gap-1 text-[10.5px] text-muted sm:grid-cols-2">
                 <li>· Trip name, destination and dates</li>
@@ -203,25 +279,38 @@ export default function Share() {
                 <li>· Your email, account or sign-in details</li>
               </ul>
               <p className="mt-2 text-[10px] leading-relaxed text-muted">
-                The share document is built from an allow-list, not by hiding fields after copying the whole trip.
+                The share document is built from an allow-list, not by hiding
+                fields after copying the whole trip.
               </p>
             </section>
 
             <section className="rounded-[12px] border border-line bg-forest-deep p-4 text-cream">
-              <p className="text-[10px] font-bold tracking-[0.14em] text-cream/60 uppercase">Preview</p>
-              <p className="mt-1.5 font-serif text-[22px] leading-tight">{preview.name}</p>
+              <p className="text-[10px] font-bold tracking-[0.14em] text-cream/60 uppercase">
+                Preview
+              </p>
+              <p className="mt-1.5 font-serif text-[22px] leading-tight">
+                {preview.name}
+              </p>
               <p className="mt-1 text-[11px] text-cream/70">
                 {preview.destination || "Destination not set"}
-                {preview.startDate ? ` · ${dateLabel(preview.startDate)} – ${dateLabel(preview.endDate)}` : ""}
+                {preview.startDate
+                  ? ` · ${dateLabel(preview.startDate)} – ${dateLabel(preview.endDate)}`
+                  : ""}
               </p>
               <p className="mt-2 text-[10.5px] text-cream/75">
-                {preview.days.length} days · {rowCount(trip)} stops · {preview.travellers} traveller
+                {preview.days.length} days · {rowCount(trip)} stops ·{" "}
+                {preview.travellers} traveller
                 {preview.travellers === 1 ? "" : "s"}
               </p>
-              {preview.stay?.name ? <p className="mt-1 text-[10.5px] text-cream/70">Staying at {preview.stay.name}</p> : null}
+              {preview.stay?.name ? (
+                <p className="mt-1 text-[10.5px] text-cream/70">
+                  Staying at {preview.stay.name}
+                </p>
+              ) : null}
               {trip.budget ? (
                 <p className="mt-2 text-[10px] text-cream/50">
-                  Budget ceiling ({inr(trip.budget)}) is not part of the public snapshot.
+                  Budget ceiling ({inr(trip.budget)}) is not part of the public
+                  snapshot.
                 </p>
               ) : null}
             </section>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
+import PageHeaderMarks from "../components/ui/PageHeaderMarks";
 
 const sections = [
   {
@@ -64,8 +65,9 @@ const short = [
 export default function Legal() {
   return (
     <>
-      <section className="border-b border-line bg-shell/50">
-        <div className="mx-auto max-w-[1560px] px-5 py-9 lg:px-8 lg:py-12">
+      <section className="relative overflow-hidden border-b border-line bg-shell/50">
+        <PageHeaderMarks />
+        <div className="relative mx-auto max-w-[1560px] px-5 pt-9 pb-12 lg:px-8 lg:pt-12 lg:pb-14">
           <p className="eyebrow mb-2.5">Legal</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -73,8 +75,8 @@ export default function Legal() {
                 Privacy and terms
               </h1>
               <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-                Written to be read. If something here is unclear, that is a fault in the writing, not in you —
-                tell us and we will fix it.
+                Written to be read. If something here is unclear, that is a
+                fault in the writing, not in you — tell us and we will fix it.
               </p>
             </div>
             <p className="flex items-center gap-2 text-[11px] font-semibold text-muted">
@@ -89,8 +91,13 @@ export default function Legal() {
         <div className="grid gap-10 lg:grid-cols-[190px_minmax(0,820px)] 2xl:grid-cols-[210px_minmax(0,760px)_minmax(0,1fr)] 2xl:gap-16">
           <aside className="hidden lg:block">
             <div className="sticky top-[92px]">
-              <p className="text-[10.5px] font-bold tracking-[0.14em] text-muted uppercase">Contents</p>
-              <nav aria-label="Document contents" className="mt-3 border-l border-line">
+              <p className="text-[10.5px] font-bold tracking-[0.14em] text-muted uppercase">
+                Contents
+              </p>
+              <nav
+                aria-label="Document contents"
+                className="mt-3 border-l border-line"
+              >
                 {sections.map((section) => (
                   <a
                     key={section.id}
@@ -108,7 +115,10 @@ export default function Legal() {
           </aside>
 
           <div className="min-w-0">
-            <nav aria-label="On this page" className="flex gap-2 border-y border-line py-3 lg:hidden">
+            <nav
+              aria-label="On this page"
+              className="flex gap-2 border-y border-line py-3 lg:hidden"
+            >
               {sections.map((section) => (
                 <a key={section.id} href={`#${section.id}`} className="chip">
                   {section.title}
@@ -118,14 +128,26 @@ export default function Legal() {
 
             <div className="mt-8 space-y-10">
               {sections.map((section) => (
-                <section key={section.id} id={section.id} className="scroll-mt-24">
-                  <h2 className="display text-[24px] text-ink">{section.title}</h2>
-                  <p className="mt-1 text-[11px] text-muted">{section.updated}</p>
+                <section
+                  key={section.id}
+                  id={section.id}
+                  className="scroll-mt-24"
+                >
+                  <h2 className="display text-[24px] text-ink">
+                    {section.title}
+                  </h2>
+                  <p className="mt-1 text-[11px] text-muted">
+                    {section.updated}
+                  </p>
                   <div className="mt-5 space-y-5">
                     {section.body.map((block) => (
                       <div key={block.h}>
-                        <h3 className="text-[13px] font-bold text-ink">{block.h}</h3>
-                        <p className="mt-1.5 text-[13px] leading-relaxed text-muted text-pretty">{block.p}</p>
+                        <h3 className="text-[13px] font-bold text-ink">
+                          {block.h}
+                        </h3>
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-muted text-pretty">
+                          {block.p}
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -135,11 +157,17 @@ export default function Legal() {
 
             <p className="mt-10 border-t border-line pt-4 text-[11.5px] text-muted">
               Back to{" "}
-              <Link to="/" className="font-semibold text-forest hover:underline">
+              <Link
+                to="/"
+                className="font-semibold text-forest hover:underline"
+              >
                 the homepage
               </Link>{" "}
               or{" "}
-              <Link to="/contact" className="font-semibold text-forest hover:underline">
+              <Link
+                to="/contact"
+                className="font-semibold text-forest hover:underline"
+              >
                 contact us
               </Link>
               .
@@ -154,7 +182,10 @@ export default function Legal() {
                 </p>
                 <ul className="mt-3 space-y-2.5">
                   {short.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-muted">
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-[11.5px] leading-relaxed text-muted"
+                    >
                       <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sage" />
                       {item}
                     </li>
@@ -164,7 +195,8 @@ export default function Legal() {
 
               <div className="rounded-[12px] border border-line bg-cream/70 p-4">
                 <p className="text-[11.5px] leading-relaxed text-muted">
-                  Something here wrong, out of date, or harder to read than it needs to be?
+                  Something here wrong, out of date, or harder to read than it
+                  needs to be?
                 </p>
                 <Link
                   to="/contact"

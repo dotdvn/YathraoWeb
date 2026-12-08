@@ -2,7 +2,15 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import cx from "../../lib/cx";
 
-export default function SectionHeading({ eyebrow, title, description, action, className, align = "left" }) {
+export default function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  action,
+  index,
+  className,
+  align = "left",
+}) {
   return (
     <div
       className={cx(
@@ -11,21 +19,26 @@ export default function SectionHeading({ eyebrow, title, description, action, cl
         className,
       )}
     >
-      <div className="max-w-xl">
-        {eyebrow && <p className="eyebrow mb-2.5">{eyebrow}</p>}
-        <h2 className="text-[25px] leading-[1.2] font-bold tracking-[-0.025em] text-ink sm:text-[29px]">
-          {title}
-        </h2>
-        {description && (
-          <p className="mt-2.5 max-w-lg text-[13.5px] leading-relaxed text-muted text-pretty">{description}</p>
-        )}
+      <div className="max-w-2xl">
+        {eyebrow ? (
+          <p className={cx("geo-label mb-3", align === "center" && "justify-center")}>
+            {index ? <span className="section-no mr-2 not-italic">{index}</span> : null}
+            {eyebrow}
+          </p>
+        ) : null}
+        <h2 className="h-section text-ink">{title}</h2>
+        {description ? (
+          <p className={cx("lede mt-3 max-w-xl", align === "center" && "mx-auto")}>{description}</p>
+        ) : null}
       </div>
       {action?.to && (
         <Link
           to={action.to}
           className="group inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-forest"
         >
-          {action.label}
+          <span className="border-b border-transparent pb-0.5 transition-colors group-hover:border-forest/40">
+            {action.label}
+          </span>
           <ArrowUpRight
             size={15}
             className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

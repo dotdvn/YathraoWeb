@@ -101,6 +101,7 @@ function sampleTrip() {
     cover: null,
     expenseEntries: [],
     personalEvents: [],
+    journal: [],
     share: { ...DEFAULT_SHARE },
     updatedAt: new Date().toISOString(),
   };
@@ -125,6 +126,7 @@ function emptyTrip() {
     cover: null,
     expenseEntries: [],
     personalEvents: [],
+    journal: [],
     share: { ...DEFAULT_SHARE },
     updatedAt: new Date().toISOString(),
   };
@@ -181,6 +183,7 @@ function fromServer(serverTrip) {
     cover: serverTrip.cover && typeof serverTrip.cover === "object" ? serverTrip.cover : null,
     expenseEntries: Array.isArray(serverTrip.expenseEntries) ? serverTrip.expenseEntries : [],
     personalEvents: Array.isArray(serverTrip.personalEvents) ? serverTrip.personalEvents : [],
+    journal: Array.isArray(serverTrip.journal) ? serverTrip.journal : [],
     share:
       serverTrip.share && typeof serverTrip.share === "object"
         ? { ...DEFAULT_SHARE, ...serverTrip.share }
@@ -217,7 +220,13 @@ export function TripProvider({ children }) {
     const startDate = stored.startDate || todayISO(14);
     const endDate =
       stored.endDate || addDays(startDate, Math.max(0, (stored.days?.length || 1) - 1));
-    return { ...stored, startDate, endDate, expenses: migrateExpenses(stored.expenses) };
+    return {
+      ...stored,
+      startDate,
+      endDate,
+      expenses: migrateExpenses(stored.expenses),
+      journal: Array.isArray(stored.journal) ? stored.journal : [],
+    };
   });
   const [savedTrips, setSavedTrips] = useState(() => readStore("savedTrips", []));
   const [serverId, setServerId] = useState(null);
@@ -371,6 +380,42 @@ export function TripProvider({ children }) {
         return { ...d, stops: next };
       }),
     }));
+  }, []);
+
+  /** Move a stop to another day, appending it and giving it a workable time. */
+  const moveStopToDay = useCallback((fromDayId, stopId, toDayId) => {
+    if (!fromDayId || !toDayId || fromDayId === toDayId) return;
+    setTrip((prev) => {
+      const from = prev.days.find((day) => day.id === fromDayId);
+      const to = prev.days.find((day) => day.id === toDayId);
+      const stop = from?.stops.find((row) => row.id === stopId);
+      if (!from || !to || !stop) return prev;
+      const last = to.stops[to.stops.length - 1];
+      const time = last
+        ? (() => {
+            const [h, m] = (last.time || "10:00").split(":").map(Number);
+            const total = h * 60 + (m || 0) + (last.duration || 60) + 30;
+            if (total >= 24 * 60) return "10:00";
+            return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+          })()
+        : "10:00";
+      return {
+        ...prev,
+        days: prev.days.map((day) => {
+          if (day.id === fromDayId) {
+            return { ...day, stops: day.stops.filter((row) => row.id !== stopId) };
+          }
+          if (day.id === toDayId) {
+            return {
+              ...day,
+              stops: [...day.stops, { ...stop, time, selectedByUser: true }],
+            };
+          }
+          return day;
+        }),
+        updatedAt: new Date().toISOString(),
+      };
+    });
   }, []);
 
   const setDateRange = useCallback((startDate, endDate) => {
@@ -605,6 +650,47 @@ export function TripProvider({ children }) {
     });
   }, []);
 
+  /* ------------------------------------------------------- travel journal */
+
+  const addJournalEntry = useCallback((entry) => {
+    if (!entry) return;
+    const hasWords = Boolean(String(entry.title || entry.body || entry.place || "").trim());
+    if (!hasWords && !entry.photo) return;
+    setTrip((prev) => ({
+      ...prev,
+      journal: [
+        ...(prev.journal || []),
+        {
+          id: uid("page"),
+          date: entry.date || todayISO(),
+          title: String(entry.title || "A page from the road").slice(0, 120),
+          body: String(entry.body || "").slice(0, 4000),
+          place: String(entry.place || "").slice(0, 120),
+          mood: String(entry.mood || "").slice(0, 40),
+          stopId: entry.stopId || null,
+          photo: entry.photo || null,
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    }));
+  }, []);
+
+  const updateJournalEntry = useCallback((id, changes) => {
+    setTrip((prev) => ({
+      ...prev,
+      journal: (prev.journal || []).map((entry) =>
+        entry.id === id ? { ...entry, ...changes, updatedAt: new Date().toISOString() } : entry,
+      ),
+    }));
+  }, []);
+
+  const removeJournalEntry = useCallback((id) => {
+    setTrip((prev) => ({
+      ...prev,
+      journal: (prev.journal || []).filter((entry) => entry.id !== id),
+    }));
+  }, []);
+
   const addPersonalEvent = useCallback((event) => {
     if (!event?.title?.trim() || !event.date) return;
     setTrip((prev) => ({
@@ -766,6 +852,7 @@ export function TripProvider({ children }) {
       removeStop,
       updateStop,
       moveStop,
+      moveStopToDay,
       addDay,
       removeDay,
       setDateRange,
@@ -782,6 +869,9 @@ export function TripProvider({ children }) {
       setCover,
       addExpenseEntry,
       removeExpenseEntry,
+      addJournalEntry,
+      updateJournalEntry,
+      removeJournalEntry,
       addPersonalEvent,
       removePersonalEvent,
       setShare,
@@ -806,6 +896,7 @@ export function TripProvider({ children }) {
       removeStop,
       updateStop,
       moveStop,
+      moveStopToDay,
       addDay,
       removeDay,
       setDateRange,
@@ -822,6 +913,9 @@ export function TripProvider({ children }) {
       setCover,
       addExpenseEntry,
       removeExpenseEntry,
+      addJournalEntry,
+      updateJournalEntry,
+      removeJournalEntry,
       addPersonalEvent,
       removePersonalEvent,
       setShare,
