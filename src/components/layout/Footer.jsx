@@ -17,7 +17,6 @@ const planLinks = [
 
 const companyLinks = [
   { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
   { label: "Privacy policy", to: "/legal#privacy" },
   { label: "Terms", to: "/legal#terms" },
 ];
@@ -47,10 +46,10 @@ export default function Footer() {
 
             <div className="mt-6 flex items-center gap-2">
               <a
-                href="https://www.instagram.com/"
+                href="https://www.instagram.com/dotdvn.js"
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label="Yatrao on Instagram"
+                aria-label="Instagram @dotdvn.js"
                 className="rounded-full border border-cream/20 p-2 text-cream/70 transition-colors hover:border-cream/50 hover:text-cream"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -60,24 +59,11 @@ export default function Footer() {
                 </svg>
               </a>
               <a
-                href="https://www.youtube.com/"
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label="Yatrao on YouTube"
+                href="mailto:support@dotdvn.me"
+                aria-label="Email support@dotdvn.me"
                 className="rounded-full border border-cream/20 p-2 text-cream/70 transition-colors hover:border-cream/50 hover:text-cream"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="2" y="5" width="20" height="14" rx="4" />
-                  <path d="M10.5 9.2l5 2.8-5 2.8z" fill="currentColor" stroke="none" />
-                </svg>
-              </a>
-              <a
-                href="mailto:hello@yatrao.in"
-                aria-label="Email Yatrao"
-                className="rounded-full border border-cream/20 p-2 text-cream/70 transition-colors hover:border-cream/50 hover:text-cream"
-              >
-                <Mail size={15} />
-              </a>
+                <Mail size={15} /> support@dotdvn.me</a>
             </div>
           </div>
 

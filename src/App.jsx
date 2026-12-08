@@ -14,7 +14,6 @@ const Stays = lazy(() => import("./pages/Stays"));
 const Planner = lazy(() => import("./pages/Planner"));
 const Trips = lazy(() => import("./pages/Trips"));
 const About = lazy(() => import("./pages/About"));
-const Contact = lazy(() => import("./pages/Contact"));
 const Legal = lazy(() => import("./pages/Legal"));
 const NewTrip = lazy(() => import("./pages/NewTrip"));
 const Eat = lazy(() => import("./pages/Eat"));
@@ -87,7 +86,6 @@ export default function App() {
         <Route path="journal" element={<RequireAuth>{page(Journal)}</RequireAuth>} />
         {/* Browsing is free */}
         <Route path="about" element={page(About)} />
-        <Route path="contact" element={page(Contact)} />
         <Route path="legal" element={page(Legal)} />
         <Route path="*" element={page(NotFound)} />
       </Route>
