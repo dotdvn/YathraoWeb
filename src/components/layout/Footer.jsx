@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUp, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import Logo from "../brand/Logo";
+import { useAuth } from "../../context/AuthContext";
 import { destinations } from "../../data/destinations";
 
 const planLinks = [
@@ -22,6 +23,7 @@ const companyLinks = [
 ];
 
 export default function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="relative mt-24 overflow-hidden bg-forest text-cream/80">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -148,6 +150,37 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-cream/15 pt-6 text-[11.5px] text-cream/65 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Yatrao. Every journey, made easier.</p>
+          {user.instagram && (
+            <p className="flex items-center gap-1.5 text-cream/75">
+              <a
+                href={`https://www.instagram.com/${user.instagram}`}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="hover:text-cream transition-colors"
+              >
+                @{user.instagram}
+              </a>
+            </p>
+          )}
+          {user.website && (
+            <p className="flex items-center gap-1.5 text-cream/75">
+              <a
+                href={user.website}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="hover:text-cream transition-colors"
+              >{user.website}</a>
+            </p>
+          )}
+          {user.supportEmail && (
+            <p className="flex items-center gap-1.5 text-cream/75">
+              <a
+                href={`mailto:${user.supportEmail}`}
+                className="hover:text-cream transition-colors"
+              >
+                <Mail size={12} /> {user.supportEmail}</a>
+            </p>
+          )}
           <p className="flex items-center gap-1.5">
             <MapPin size={12} /> Made in Thiruvalla · 9.38° N, 76.57° E
           </p>
