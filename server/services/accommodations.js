@@ -17,7 +17,7 @@
 import { env } from "../env.js";
 import * as overpass from "../providers/overpass.js";
 import { osmAmenities } from "../providers/categories.js";
-import { searchAll, hotelProviderStatus } from "../providers/hotels/index.js";
+import { searchAll, hotelProviderStatus, detailsFor } from "../providers/hotels/index.js";
 import { resolveDestination, haversine, sanitizeId } from "./places.js";
 import { ProviderError } from "../lib/http.js";
 import { adminDb } from "../lib/firebase.js";
@@ -38,6 +38,28 @@ const parseJson = (value, fallback) => {
 };
 
 const normalizeAmenity = (a) => String(a).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+
+/**
+ * Provider amenity names that mean the same thing to a traveller, so one
+ * filter slug matches every source and every card shows one wording.
+ */
+const AMENITY_ALIASES = {
+  free_wi_fi: "wifi",
+  wi_fi: "wifi",
+  private_bathroom: "attached_bathroom",
+  en_suite: "attached_bathroom",
+  free_breakfast: "breakfast",
+  kid_friendly: "family",
+  child_friendly: "family",
+  pet_friendly: "pets",
+  air_conditioning: "ac",
+  rooms_air_conditioning: "ac",
+};
+
+const canonicalAmenity = (a) => {
+  const slug = normalizeAmenity(a);
+  return AMENITY_ALIASES[slug] || slug;
+};
 
 const AMENITY_SLUGS = {
   AC: "ac",
@@ -156,10 +178,14 @@ function toOfferRow(offer, query) {
     taxes_minor: offer.taxesMinor ?? null,
     fees_minor: offer.feesMinor ?? null,
     cancellation_policy: offer.cancellationPolicy || null,
+    free_cancellation: offer.freeCancellation ?? null,
     availability: offer.availability || "unknown",
     price_status: offer.priceStatus || "live",
     deep_link: offer.deepLink || null,
     room_type: offer.roomType || null,
+    source_label: offer.sourceLabel || null,
+    logo: offer.logo || null,
+    num_guests: offer.numGuests ?? null,
     fetched_at: offer.fetchedAt || new Date().toISOString(),
     expires_at: new Date(Date.now() + LIVE_WINDOW_MS).toISOString(),
   };
@@ -180,10 +206,13 @@ function providerRow(hotel, query) {
     lng: property.lng,
     rating: property.rating ?? null,
     review_count: property.reviewCount ?? null,
-    amenities: JSON.stringify((property.amenities || []).map(normalizeAmenity)),
+    amenities: JSON.stringify((property.amenities || []).map(canonicalAmenity)),
     images: JSON.stringify(property.photos || property.images || []),
     source,
     source_id: `${source}:${property.providerId || property.name}`,
+    provider_id: property.providerId || null,
+    hotel_class: property.hotelClass ?? null,
+    category: property.category || null,
     is_curated: 0,
     website: property.bookingUrl || null,
     booking_url: property.bookingUrl || null,
@@ -205,7 +234,7 @@ function osmRow(acc) {
     lng: acc.lng,
     rating: null,
     review_count: null,
-    amenities: JSON.stringify(acc.amenities || osmAmenities(acc.tags || {})),
+    amenities: JSON.stringify((acc.amenities || osmAmenities(acc.tags || {})).map(canonicalAmenity)),
     images: JSON.stringify(acc.photos || []),
     source: "osm",
     source_id: acc.sourceId,
@@ -317,9 +346,16 @@ function shapeOffer(offer) {
     currency: offer.currency || "INR",
     availability: offer.availability || "unknown",
     cancellationPolicy: offer.cancellation_policy,
+    freeCancellation: offer.free_cancellation ?? null,
     roomType: offer.room_type || null,
     deepLink: offer.deep_link,
+    logo: offer.logo || null,
+    sourceLabel: offer.source_label || null,
+    numGuests: offer.num_guests ?? null,
     fetchedAt: offer.fetched_at,
+    ageSeconds: offer.fetched_at
+      ? Math.max(0, Math.round((Date.now() - new Date(offer.fetched_at).getTime()) / 1000))
+      : null,
   };
 }
 
@@ -519,6 +555,10 @@ export async function searchAccommodations(query) {
         name: row.name,
         type: row.property_type || "Stay",
         propertyType: row.property_type || "hotel",
+        providerToken: row.provider_id || null,
+        category: row.category || null,
+        hotelClass: row.hotel_class ?? null,
+        freeCancellation: live[0]?.freeCancellation ?? null,
         location: row.address || row.area || "",
         area: row.area,
         city: destination?.name || null,
@@ -597,6 +637,8 @@ export async function searchAccommodations(query) {
       providers: hotelProviderStatus(),
       providersUsed: providerResults.providersUsed,
       providerErrors: providerResults.errors,
+      plannedProviders: providerResults.planned || [],
+      cache: providerResults.cache || {},
       unconfiguredProvides: providerResults.unconfigured,
       hiddenForUnknownPrice,
       osmNotice: osmNotes,
@@ -654,27 +696,172 @@ async function offersForHotel(id, row, query) {
   return offers.map(shapeOffer);
 }
 
+/** Offer rows returned by a property-token details request. */
+function shapeDetailOffer(offer) {
+  // The provider sometimes states only the stay total. Divide by the nights
+  // the offer was priced for; label it so it is not mistaken for a quoted rate.
+  const derivedPerNight =
+    offer.pricePerNightMinor == null && offer.totalMinor != null && offer.nights
+      ? Math.round(offer.totalMinor / offer.nights)
+      : null;
+  const perNightMinor = offer.pricePerNightMinor ?? derivedPerNight;
+
+  return {
+    provider: "serpapi",
+    providerLabel: offer.sourceLabel || "Google Hotels",
+    priceStatus: offer.priceStatus || "live",
+    pricePerNightMinor: perNightMinor,
+    pricePerNight: rupees(perNightMinor),
+    perNightDerived: offer.pricePerNightMinor == null && derivedPerNight != null,
+    totalMinor: offer.totalMinor ?? null,
+    total: rupees(offer.totalMinor),
+    taxesMinor: null,
+    taxes: null,
+    feesMinor: null,
+    fees: null,
+    taxesIncluded: null,
+    breakfast: null,
+    currency: offer.currency || "INR",
+    availability: "unknown",
+    cancellationPolicy: offer.cancellationPolicy || null,
+    freeCancellation: offer.freeCancellation ?? null,
+    cancellationUntil: offer.freeCancellationUntil || null,
+    roomType: null,
+    numGuests: offer.numGuests ?? null,
+    deepLink: offer.deepLink || null,
+    logo: offer.logo || null,
+    nights: offer.nights ?? null,
+    fetchedAt: offer.fetchedAt || null,
+    ageSeconds: offer.fetchedAt
+      ? Math.max(0, Math.round((Date.now() - new Date(offer.fetchedAt).getTime()) / 1000))
+      : null,
+  };
+}
+
+function normalizeImages(list, name) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((item) => {
+      if (!item) return null;
+      if (typeof item === "string") return { url: item, alt: name };
+      const url = item.url || item.original_image || item.thumbnail || null;
+      if (!url) return null;
+      return { url, thumb: item.thumb || item.thumbnail || url, alt: item.alt || name };
+    })
+    .filter(Boolean);
+}
+
+/**
+ * One property, with every booking source Google Hotels published for the
+ * requested dates. Details are cached by property token + dates + occupancy, so
+ * opening the same card again does not spend a provider search.
+ *
+ * If the details request fails the stored search offers are still returned and
+ * labelled; no price is invented.
+ */
 export async function getAccommodation(id, query = {}) {
   const row = await fetchHotelRow(sanitizeId(id));
   if (!row) return null;
-  const offers = await offersForHotel(sanitizeId(id), row, query);
+
+  const nights = nightsBetween(query.checkIn, query.checkOut);
+  const guests = {
+    adults: Number(query.adults ?? 2),
+    children: Number(query.children ?? 0),
+    rooms: Number(query.rooms ?? 1),
+  };
+
+  const source =
+    row.source ||
+    row.offers?.[0]?.provider ||
+    (String(row.source_id || "").startsWith("serpapi:") ? "serpapi" : null);
+  const propertyToken =
+    row.provider_id ||
+    (String(row.source_id || "").startsWith("serpapi:")
+      ? String(row.source_id).slice("serpapi:".length)
+      : null);
+
+  let details = null;
+  let detailsError = null;
+
+  if (source === "serpapi" && propertyToken && query.checkIn && query.checkOut) {
+    try {
+      details = await detailsFor("serpapi", {
+        propertyToken,
+        q: query.destination || row.area || "India",
+        checkIn: query.checkIn,
+        checkOut: query.checkOut,
+        adults: guests.adults,
+        children: guests.children,
+        currency: "INR",
+      });
+    } catch (err) {
+      detailsError = {
+        code: err.code || "provider_error",
+        message: err.message || "The hotel provider did not answer.",
+        retryable: Boolean(err.retryable),
+      };
+      if (env.nodeEnv !== "test") console.error("[stays] details failed", err.message);
+    }
+  }
+
+  const storedOffers = await offersForHotel(sanitizeId(id), row, query);
+  const offers = details?.offers?.length
+    ? details.offers.map(shapeDetailOffer)
+    : storedOffers;
+
+  const storedImages = parseJson(row.images, []);
+  const images = details?.images?.length
+    ? normalizeImages(details.images, row.name)
+    : normalizeImages(storedImages, row.name);
+
   return {
     id: row.id,
-    name: row.name,
+    name: details?.name || row.name,
     type: row.property_type,
-    address: row.address,
+    propertyType: row.property_type || "hotel",
+    category: details?.category || row.category || row.hotel_class || null,
+    hotelClass: details?.hotelClass ?? row.hotel_class ?? null,
+    description: details?.description || null,
+    address: details?.address || row.address,
     area: row.area,
-    lat: row.lat,
-    lng: row.lng,
+    lat: Number.isFinite(Number(details?.lat)) ? Number(details.lat) : row.lat,
+    lng: Number.isFinite(Number(details?.lng)) ? Number(details.lng) : row.lng,
     rating: row.rating,
     reviews: row.review_count,
-    amenities: parseJson(row.amenities, []),
-    images: parseJson(row.images, []),
+    amenities: details?.amenities?.length ? details.amenities : parseJson(row.amenities, []),
+    images,
+    nearby: details?.nearby || [],
+    checkInTime: details?.checkInTime || null,
+    checkOutTime: details?.checkOutTime || null,
+    typicalPriceRange: details?.typicalPriceRange || null,
     isCurated: Boolean(Number(row.is_curated)),
     priceNote: row.price_note,
     estimatedPricePerNight: rupees(row.estimated_price_per_night_minor),
     offers,
-    bookingUrl: row.website || row.booking_url,
+    offersStatus: details?.offers?.length
+      ? "live"
+      : storedOffers.length
+        ? "stored"
+        : "none",
+    offersFetchedAt: details?.fetchedAt || null,
+    detailsError,
+    cache: details?.cache
+      ? {
+          hit: Boolean(details.cache.hit),
+          stale: Boolean(details.cache.stale),
+          fetchedAt: details.cache.fetchedAt,
+          ageSeconds: details.cache.fetchedAt
+            ? Math.max(0, Math.round((Date.now() - new Date(details.cache.fetchedAt).getTime()) / 1000))
+            : null,
+        }
+      : null,
+    dates: {
+      checkIn: query.checkIn || null,
+      checkOut: query.checkOut || null,
+      nights,
+    },
+    guests,
+    bookingUrl: details?.bookingUrl || row.website || row.booking_url,
   };
 }
 

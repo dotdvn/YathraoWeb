@@ -72,7 +72,8 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
-      <Footer />
+      {/* The stays finder is a full-height split view; a footer would only add a second scroll. */}
+      {pathname === "/stays" ? null : <Footer />}
       <div aria-hidden="true" className="h-[60px] lg:hidden" />
       <MobileTabBar />
       <CompareDrawer />

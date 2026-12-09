@@ -11,6 +11,12 @@ export default function Modal({ open, onClose, title, description, children, foo
   const titleId = useId();
   const descId = useId();
 
+  // Keep the latest close handler in a ref. Depending on `onClose` directly
+  // would re-run the effect on every parent render (most pass an inline
+  // function), which resets focus and steals it while the user is typing.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement;
@@ -21,7 +27,7 @@ export default function Modal({ open, onClose, title, description, children, foo
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current();
       }
       if (event.key === "Tab" && panel) {
         const nodes = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
@@ -46,7 +52,7 @@ export default function Modal({ open, onClose, title, description, children, foo
       document.body.style.overflow = prevOverflow;
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -68,7 +74,13 @@ export default function Modal({ open, onClose, title, description, children, foo
         className={cx(
           "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[16px] border border-line bg-surface shadow-lift animate-rise sm:rounded-[14px]",
           panel && "sm:flex-row",
-          size === "lg" ? "sm:max-w-2xl" : size === "sm" ? "sm:max-w-md" : "sm:max-w-lg",
+          size === "xl"
+            ? "sm:max-w-[1040px]"
+            : size === "lg"
+              ? "sm:max-w-2xl"
+              : size === "sm"
+                ? "sm:max-w-md"
+                : "sm:max-w-lg",
           panel && size === "lg" && "sm:max-w-[880px]",
         )}
       >

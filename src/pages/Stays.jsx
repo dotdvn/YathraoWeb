@@ -5,7 +5,6 @@ import {
   BedDouble,
   CalendarDays,
   Loader2,
-  Map as MapIcon,
   MapPin,
   RotateCcw,
   Search,
@@ -19,50 +18,71 @@ import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
 import StayCard from "../components/stays/StayCard";
 import StayDetail from "../components/stays/StayDetail";
-import TravelMap from "../components/map/TravelMap";
+import StaysMap from "../components/map/StaysMap";
 import { toStayView } from "../components/stays/stayView";
 import { cities } from "../data/cities";
-import {
-  haversineKm,
-  inr,
-  nightsBetween,
-  plural,
-  todayISO,
-} from "../lib/format";
+import { haversineKm, inr, nightsBetween, plural, todayISO } from "../lib/format";
 import { readStore, writeStore } from "../lib/storage";
 import { apiGet } from "../lib/api";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
 import cx from "../lib/cx";
-import PageHeaderMarks from "../components/ui/PageHeaderMarks";
 
 const FILTERS = [
   { slug: "ac", label: "AC" },
   { slug: "attached_bathroom", label: "Attached bathroom" },
   { slug: "wifi", label: "Wi-Fi" },
+  { slug: "breakfast", label: "Breakfast" },
   { slug: "family", label: "Family friendly" },
 ];
 
 const MAX_SLIDER = 20000;
 
+const RATINGS = [
+  { value: "", label: "Any rating" },
+  { value: "3", label: "3.0 +" },
+  { value: "4", label: "4.0 +" },
+  { value: "4.5", label: "4.5 +" },
+];
+
+const DISTANCES = [
+  { value: "", label: "Any distance" },
+  { value: "1", label: "Within 1 km" },
+  { value: "2", label: "Within 2 km" },
+  { value: "5", label: "Within 5 km" },
+];
+
+const defaultForm = () => ({
+  location: "Fort Kochi",
+  checkIn: todayISO(21),
+  checkOut: todayISO(24),
+  adults: 2,
+  children: 0,
+  rooms: 1,
+  maxPrice: MAX_SLIDER,
+  amenities: [],
+  propertyType: "any",
+  minRating: "",
+  maxDistanceKm: "",
+  freeCancellation: false,
+  sort: "price",
+});
+
 export default function Stays() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { trip, setStay } = useTrip();
   const toast = useToast();
-  const mapRef = useRef(null);
+  const initialStayId = useRef(searchParams.get("stay"));
+  const listRef = useRef(null);
 
   const initial = useMemo(
     () => ({
+      ...defaultForm(),
       location: searchParams.get("dest") || "Fort Kochi",
       checkIn: searchParams.get("checkIn") || todayISO(21),
       checkOut: searchParams.get("checkOut") || todayISO(24),
       adults: Number(searchParams.get("guests")) || 2,
-      children: 0,
-      rooms: 1,
-      maxPrice: MAX_SLIDER,
-      amenities: [],
-      propertyType: "any",
-      sort: "price",
+      rooms: Number(searchParams.get("rooms")) || 1,
     }),
     // Read the URL once on mount; later changes go through the form state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,9 +96,11 @@ export default function Stays() {
   const [meta, setMeta] = useState(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
-  const [highlighted, setHighlighted] = useState(null);
-  const [mapOpen, setMapOpen] = useState(false);
-  const [nearbyPlaces, setNearbyPlaces] = useState([]);
+  const [hovered, setHovered] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
+  const [mobileView, setMobileView] = useState("hotels");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [area, setArea] = useState(null);
   const [shortlist, setShortlist] = useState(() => readStore("savedStays", []));
 
   const nights = nightsBetween(applied.checkIn, applied.checkOut);
@@ -88,8 +110,7 @@ export default function Stays() {
     return trip.days
       .flatMap((day) => day.stops || [])
       .filter(
-        (stop) =>
-          stop.lat != null && stop.lng != null && !stop.isMeal && !stop.isRest,
+        (stop) => stop.lat != null && stop.lng != null && !stop.isMeal && !stop.isRest,
       )
       .filter((stop) => {
         const key = `${stop.name}-${stop.lat}`;
@@ -100,11 +121,9 @@ export default function Stays() {
   }, [trip.days]);
 
   const fitFor = (stay) => {
-    if (!itineraryStops.length || stay.lat == null || stay.lng == null)
-      return null;
+    if (!itineraryStops.length || stay.lat == null || stay.lng == null) return null;
     const distances = itineraryStops.map((stop) => haversineKm(stay, stop));
-    const avg =
-      distances.reduce((sum, value) => sum + value, 0) / distances.length;
+    const avg = distances.reduce((sum, value) => sum + value, 0) / distances.length;
     const near = distances.filter((value) => value <= 2).length;
     const score = Math.max(
       20,
@@ -136,46 +155,6 @@ export default function Stays() {
     );
   };
 
-  // When the map is open, plot the attractions around the same centre so a
-  // traveller can see what a stay is actually near (Leaflet + OSM only).
-  useEffect(() => {
-    const centre = meta?.centre;
-    if (!mapOpen || !centre) return undefined;
-    const controller = new AbortController();
-    let retry;
-    const load = (attempt) => {
-      apiGet(
-        "/places/nearby",
-        {
-          lat: centre.lat,
-          lng: centre.lng,
-          radius: 3000,
-          categories: "attraction,museum,historic,beach,park",
-          limit: 40,
-        },
-        controller.signal,
-      )
-        .then((data) => {
-          const places = data.places || [];
-          setNearbyPlaces(places);
-          // Overpass occasionally answers slowly on a cold mirror; one retry
-          // is enough to avoid an empty layer on first open.
-          if (!places.length && attempt < 1)
-            retry = setTimeout(() => load(attempt + 1), 1500);
-        })
-        .catch((err) => {
-          if (err.name === "AbortError") return;
-          if (attempt < 1) retry = setTimeout(() => load(attempt + 1), 1500);
-          else setNearbyPlaces([]);
-        });
-    };
-    load(0);
-    return () => {
-      controller.abort();
-      clearTimeout(retry);
-    };
-  }, [mapOpen, meta]);
-
   useEffect(() => {
     const controller = new AbortController();
     setStatus("loading");
@@ -193,6 +172,8 @@ export default function Stays() {
         amenities: applied.amenities,
         propertyType:
           applied.propertyType !== "any" ? applied.propertyType : undefined,
+        minRating: applied.minRating || undefined,
+        maxDistanceKm: applied.maxDistanceKm || undefined,
         sort: applied.sort,
         radiusKm: 10,
       },
@@ -210,6 +191,18 @@ export default function Stays() {
       });
     return () => controller.abort();
   }, [applied]);
+
+  // A shared link (?stay=<id>) opens that hotel once its list row is loaded.
+  useEffect(() => {
+    const wanted = initialStayId.current;
+    if (!wanted || status !== "ready" || selected) return;
+    initialStayId.current = null;
+    const found = results.find((item) => item.id === wanted);
+    if (found) {
+      setSelected(found);
+      setPreviewId(found.id);
+    }
+  }, [status, results, selected]);
 
   const update = (key) => (event) => {
     const numeric = ["maxPrice", "adults", "children", "rooms"];
@@ -229,6 +222,10 @@ export default function Stays() {
     }));
   };
 
+  const toggleFreeCancellation = () => {
+    setForm((prev) => ({ ...prev, freeCancellation: !prev.freeCancellation }));
+  };
+
   const apply = (event) => {
     event?.preventDefault();
     if (nightsBetween(form.checkIn, form.checkOut) < 1) {
@@ -239,16 +236,18 @@ export default function Stays() {
       setError("Choose a destination — any Indian town or city works.");
       return;
     }
+    setArea(null);
+    setPreviewId(null);
+    setFiltersOpen(false);
     setApplied(form);
-    setSearchParams(
-      {
-        dest: form.location,
-        checkIn: form.checkIn,
-        checkOut: form.checkOut,
-        guests: String(form.adults),
-      },
-      { replace: true },
-    );
+    const next = new URLSearchParams({
+      dest: form.location,
+      checkIn: form.checkIn,
+      checkOut: form.checkOut,
+      guests: String(form.adults),
+    });
+    if (form.rooms > 1) next.set("rooms", String(form.rooms));
+    setSearchParams(next, { replace: true });
   };
 
   const changeSort = (event) => {
@@ -258,629 +257,733 @@ export default function Stays() {
   };
 
   const reset = () => {
-    const fresh = {
-      location: "Fort Kochi",
-      checkIn: todayISO(21),
-      checkOut: todayISO(24),
-      adults: 2,
-      children: 0,
-      rooms: 1,
-      maxPrice: MAX_SLIDER,
-      amenities: [],
-      propertyType: "any",
-      sort: "price",
-    };
+    const fresh = defaultForm();
     setForm(fresh);
     setApplied(fresh);
     setSearchParams({}, { replace: true });
     setError("");
-    setHighlighted(null);
+    setHovered(null);
+    setPreviewId(null);
+    setSelected(null);
+    setArea(null);
+  };
+
+  const openStay = (stay) => {
+    if (!stay) return;
+    setSelected(stay);
+    setPreviewId(stay.id);
+    const next = new URLSearchParams({
+      dest: applied.location,
+      checkIn: applied.checkIn,
+      checkOut: applied.checkOut,
+      guests: String(applied.adults),
+    });
+    if (applied.rooms > 1) next.set("rooms", String(applied.rooms));
+    next.set("stay", stay.id);
+    setSearchParams(next, { replace: true });
+  };
+
+  const closeStay = () => {
+    initialStayId.current = null;
+    setSelected(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete("stay");
+    setSearchParams(next, { replace: true });
   };
 
   const addToTrip = (stay) => {
     setStay(stay);
     toast(
       stay.pricePerNight
-        ? `${stay.name} added. ${stay.priceStatus === "estimated" ? "This is a curated estimate —" : ""} open the planner to see the budget.`
+        ? `${stay.name} added.${stay.priceStatus === "estimated" ? " This is a curated estimate —" : ""} Open the planner to see the budget.`
         : `${stay.name} added to your itinerary. No rate was published, so your budget is unchanged.`,
     );
   };
 
-  const locate = (stay) => {
-    setMapOpen(true);
-    setHighlighted(stay.id);
-    setTimeout(
-      () =>
-        mapRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        }),
-      60,
-    );
+  const previewFromMap = (stay) => {
+    if (!stay) {
+      setPreviewId(null);
+      return;
+    }
+    setPreviewId(stay.id);
+    const node = document.getElementById(`stay-${stay.id}`);
+    node?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
-  const pricedCount = results.filter((r) => r.pricePerNight).length;
-  const unknownCount = results.length - pricedCount;
+  const locate = (stay) => {
+    setPreviewId(stay.id);
+    setMobileView("map");
+  };
+
+  const visibleResults = useMemo(() => {
+    let list = results;
+    if (applied.freeCancellation) {
+      list = list.filter(
+        (stay) =>
+          stay.offerCount > 0 &&
+          (stay.offers || []).some((offer) => offer.freeCancellation === true),
+      );
+    }
+    if (area) {
+      list = list.filter(
+        (stay) =>
+          Number.isFinite(Number(stay.lat)) &&
+          Number.isFinite(Number(stay.lng)) &&
+          Number(stay.lat) >= area.south &&
+          Number(stay.lat) <= area.north &&
+          Number(stay.lng) >= area.west &&
+          Number(stay.lng) <= area.east,
+      );
+    }
+    return list;
+  }, [results, applied.freeCancellation, area]);
+
+  const previewStay = useMemo(
+    () => visibleResults.find((stay) => stay.id === previewId) || null,
+    [visibleResults, previewId],
+  );
+
+  const pricedCount = visibleResults.filter((r) => r.pricePerNight).length;
+  const unknownCount = visibleResults.length - pricedCount;
+  const place = meta?.destination?.name || applied.location || "India";
+  const detailsQuery = {
+    destination: applied.location,
+    checkIn: applied.checkIn,
+    checkOut: applied.checkOut,
+    adults: applied.adults,
+    children: applied.children,
+    rooms: applied.rooms,
+  };
+  const mapFitKey = `${applied.location}|${applied.checkIn}|${applied.checkOut}|${applied.adults}|${applied.children}|${applied.rooms}`;
+  const activeFilterCount =
+    applied.amenities.length +
+    (applied.propertyType !== "any" ? 1 : 0) +
+    (applied.minRating ? 1 : 0) +
+    (applied.maxDistanceKm ? 1 : 0) +
+    (applied.freeCancellation ? 1 : 0) +
+    (form.maxPrice < MAX_SLIDER ? 1 : 0);
+
+  const editingFilterCount =
+    form.amenities.length +
+    (form.propertyType !== "any" ? 1 : 0) +
+    (form.minRating ? 1 : 0) +
+    (form.maxDistanceKm ? 1 : 0) +
+    (form.freeCancellation ? 1 : 0) +
+    (form.maxPrice < MAX_SLIDER ? 1 : 0);
+
+  const mapPanel = (
+    <StaysMap
+      stays={visibleResults}
+      hoveredId={hovered}
+      onHover={setHovered}
+      preview={previewStay}
+      onPreview={previewFromMap}
+      onOpen={openStay}
+      areaActive={Boolean(area)}
+      onSearchArea={(bounds) => {
+        setArea(bounds);
+        setHovered(null);
+        toast("Showing stays inside the map area.", "info");
+      }}
+      onClearArea={() => setArea(null)}
+      fitKey={mapFitKey}
+      height="100%"
+      emptyLabel={
+        status === "loading"
+          ? "Finding stays…"
+          : "No published coordinates match these filters."
+      }
+    />
+  );
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-shell/50">
-        <PageHeaderMarks />
-        <div className="relative mx-auto max-w-[1560px] px-5 pt-9 pb-12 lg:px-8 lg:pt-12 lg:pb-14">
-          <p className="eyebrow mb-2.5">Accommodation finder</p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="max-w-[22ch] text-[30px] leading-[1.08] font-extrabold tracking-[-0.035em] text-ink sm:text-[38px]">
-                A good room, at a price you can see.
-              </h1>
-              <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-                Real properties from OpenStreetMap, plus curated shortlists.
-                Every card tells you whether a rate is live, cached, estimated
-                or not published at all.
-              </p>
-            </div>
-            <Badge tone="demo" className="self-start sm:self-auto">
-              {meta?.providersUsed?.length
-                ? `${meta.providersUsed.length} live provider`
-                : "No booking API connected"}
-            </Badge>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
-        <form
-          onSubmit={apply}
-          className="rounded-[12px] border border-line bg-surface p-4 shadow-soft"
-        >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_0.8fr_0.7fr_0.7fr]">
-            <div>
-              <label
-                className="label flex items-center gap-1.5"
-                htmlFor="stay-location"
-              >
-                <MapPin size={11} className="text-sage" /> Where
-              </label>
-              <input
-                id="stay-location"
-                className="input"
-                list="stay-cities"
-                placeholder="Any town or city in India"
-                value={form.location}
-                onChange={update("location")}
-              />
-              <datalist id="stay-cities">
-                {cities.map((city) => (
-                  <option key={city} value={city} />
-                ))}
-              </datalist>
-            </div>
-            <div>
-              <label
-                className="label flex items-center gap-1.5"
-                htmlFor="stay-checkin"
-              >
-                <CalendarDays size={11} className="text-sage" /> Check-in
-              </label>
-              <input
-                id="stay-checkin"
-                type="date"
-                className="input"
-                min={todayISO()}
-                value={form.checkIn}
-                onChange={update("checkIn")}
-              />
-            </div>
-            <div>
-              <label
-                className="label flex items-center gap-1.5"
-                htmlFor="stay-checkout"
-              >
-                <CalendarDays size={11} className="text-sage" /> Check-out
-              </label>
-              <input
-                id="stay-checkout"
-                type="date"
-                className="input"
-                min={form.checkIn}
-                value={form.checkOut}
-                onChange={update("checkOut")}
-              />
-            </div>
-            <div>
-              <label
-                className="label flex items-center gap-1.5"
-                htmlFor="stay-guests"
-              >
-                <Users size={11} className="text-sage" /> Adults
-              </label>
-              <select
-                id="stay-guests"
-                className="input"
-                value={form.adults}
-                onChange={update("adults")}
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="stay-children">
-                Children
-              </label>
-              <select
-                id="stay-children"
-                className="input"
-                value={form.children}
-                onChange={update("children")}
-              >
-                {[0, 1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="stay-rooms">
-                Rooms
-              </label>
-              <select
-                id="stay-rooms"
-                className="input"
-                value={form.rooms}
-                onChange={update("rooms")}
-              >
-                {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-[1.1fr_1.3fr_auto] lg:items-end">
-            <div>
-              <div className="mb-1.5 flex items-baseline justify-between">
-                <label className="label mb-0" htmlFor="stay-price">
-                  Max per night
-                </label>
-                <span className="text-[12px] font-bold text-forest">
-                  {form.maxPrice >= MAX_SLIDER ? "Any" : inr(form.maxPrice)}
-                </span>
-              </div>
-              <input
-                id="stay-price"
-                type="range"
-                min="1000"
-                max={MAX_SLIDER}
-                step="500"
-                value={form.maxPrice}
-                onChange={update("maxPrice")}
-                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-forest"
-                aria-valuetext={
-                  form.maxPrice >= MAX_SLIDER
-                    ? "Any price"
-                    : `Up to ${inr(form.maxPrice)} a night`
-                }
-              />
-              <div className="mt-1 flex justify-between text-[10px] text-muted">
-                <span>₹1,000</span>
-                <span>Any price</span>
-              </div>
-              <p className="mt-1 text-[10px] text-muted">
-                Applies to published rates only. Properties without a published
-                rate are hidden when a limit is set.
-              </p>
-            </div>
-
-            <fieldset>
-              <legend className="label mb-1.5 flex items-center gap-1.5">
-                <SlidersHorizontal size={11} className="text-sage" /> Must have
-              </legend>
-              <div className="flex flex-wrap gap-1.5">
-                {FILTERS.map((f) => {
-                  const active = form.amenities.includes(f.slug);
-                  return (
-                    <button
-                      key={f.slug}
-                      type="button"
-                      onClick={() => toggleAmenity(f.slug)}
-                      aria-pressed={active}
-                      className={cx("chip", active && "chip-active")}
-                    >
-                      {f.label}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-1 text-[10px] text-muted">
-                Only properties whose source actually lists the amenity will
-                match.
-              </p>
-              <div className="mt-2.5">
-                <label className="label mb-1" htmlFor="stay-type">
-                  Property type
-                </label>
-                <select
-                  id="stay-type"
-                  className="input input-sm"
-                  value={form.propertyType}
-                  onChange={update("propertyType")}
-                >
-                  <option value="any">Any type</option>
-                  <option value="hotel">Hotel</option>
-                  <option value="homestay">Homestay</option>
-                  <option value="guesthouse">Guesthouse</option>
-                  <option value="hostel">Hostel</option>
-                  <option value="resort">Resort</option>
-                </select>
-              </div>
-            </fieldset>
-
-            <div className="flex items-center gap-2">
-              <Button type="submit" size="md" className="flex-1 lg:flex-none">
-                <Search size={15} />
-                Search stays
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="md"
-                onClick={reset}
-                aria-label="Reset filters"
-              >
-                <RotateCcw size={15} />
-              </Button>
-            </div>
-          </div>
-
-          {error && (
-            <p
-              className="mt-3 text-[12px] font-semibold text-[#a4471f]"
-              role="alert"
-            >
-              {error}
-            </p>
-          )}
-        </form>
-
-        <div className="mt-7 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-[16px] font-bold text-ink">
-              {status === "ready" ? (
-                <>
-                  {meta?.total ?? results.length}{" "}
-                  {(meta?.total ?? results.length) === 1 ? "stay" : "stays"}
-                  {meta?.destination
-                    ? ` near ${meta.destination.name}`
-                    : applied.location
-                      ? ` near ${applied.location}`
-                      : " across India"}
-                </>
-              ) : status === "error" ? (
-                "Could not load stays"
-              ) : (
-                "Finding stays…"
-              )}
-            </h2>
-            <p className="mt-1 text-[12px] text-muted">
-              {nights > 0
-                ? `${nights} ${plural(nights, "night")}`
-                : "No dates selected"}{" "}
-              · {applied.adults + applied.children}{" "}
-              {plural(applied.adults + applied.children, "guest")} ·{" "}
-              {applied.rooms} {plural(applied.rooms, "room")}
-              {meta?.hiddenForUnknownPrice
-                ? ` · ${meta.hiddenForUnknownPrice} hidden (no published rate)`
-                : ""}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant={mapOpen ? "soft" : "secondary"}
-              size="sm"
-              onClick={() => setMapOpen((v) => !v)}
-              aria-pressed={mapOpen}
-            >
-              <MapIcon size={13} /> Map
-            </Button>
-            <label
-              htmlFor="stay-sort"
-              className="text-[11.5px] font-semibold text-muted"
-            >
-              Sort by
-            </label>
-            <select
-              id="stay-sort"
-              className="input input-sm w-auto py-1.5"
-              value={form.sort}
-              onChange={changeSort}
-            >
-              <option value="price">Lowest price</option>
-              <option value="rating">Highest rating</option>
-              <option value="distance">Closest to centre</option>
-            </select>
-          </div>
-        </div>
-
-        {mapOpen && (
-          <div ref={mapRef} className="mt-4">
-            <TravelMap
-              points={[
-                ...results.map((s) => ({
-                  id: s.id,
-                  name: s.name,
-                  category: s.isCurated ? "guesthouse" : "hotel",
-                  lat: s.lat,
-                  lng: s.lng,
-                  distanceM: Math.round(s.distanceKm * 1000),
-                })),
-                ...nearbyPlaces.map((p) => ({
-                  id: `place-${p.id}`,
-                  name: p.name,
-                  category: p.category || "attraction",
-                  lat: p.lat,
-                  lng: p.lng,
-                  distanceM: p.distanceM ?? null,
-                })),
-              ]}
-              selectedId={highlighted}
-              onSelect={(point) => {
-                const stay = results.find((s) => s.id === point.id);
-                if (stay) setSelected(stay);
-              }}
-              centre={meta?.centre}
-              height="340px"
-              emptyLabel="No stays to plot yet"
-              onSearch={(q) =>
-                toast(
-                  `Searching stays for “${q}” — use the Where field above.`,
-                  "info",
-                )
-              }
-            />
-            <p className="mt-1.5 text-[10.5px] text-muted">
-              {results.length} properties and {nearbyPlaces.length} attractions
-              nearby · coordinates from{" "}
-              {meta?.providersUsed?.length ? "the booking provider and " : ""}
-              OpenStreetMap. Click a stay pin for details.
-            </p>
-          </div>
-        )}
-
-        {shortlist.length ? (
-          <section className="mt-4 rounded-[12px] border border-line bg-surface p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-[13.5px] font-bold text-ink">
-                  Shortlist · {shortlist.length}
-                </h2>
-                <p className="mt-0.5 text-[10.5px] text-muted">
-                  Compared on the same nights, with taxes only where a provider
-                  states them.
-                </p>
-              </div>
+      <div className="lg:h-[calc(100dvh-68px)] lg:overflow-hidden">
+        {/* Mobile Hotels / Map switch */}
+        <div className="sticky top-[68px] z-40 border-b border-line bg-cream/95 backdrop-blur-md lg:hidden">
+          <div className="flex items-center gap-2 px-4 py-2">
+            <div className="segmented" role="group" aria-label="Show hotels or map">
               <button
                 type="button"
-                onClick={() => {
-                  setShortlist([]);
-                  writeStore("savedStays", []);
-                }}
-                className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-muted hover:text-[#a4471f]"
+                data-active={mobileView === "hotels"}
+                aria-pressed={mobileView === "hotels"}
+                onClick={() => setMobileView("hotels")}
               >
-                <X size={11} /> Clear
+                Hotels
+              </button>
+              <button
+                type="button"
+                data-active={mobileView === "map"}
+                aria-pressed={mobileView === "map"}
+                onClick={() => setMobileView("map")}
+              >
+                Map
               </button>
             </div>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {shortlist.map((stay) => {
-                const fit = fitFor(stay);
-                const total =
-                  stay.pricePerNight && nights
-                    ? stay.pricePerNight * nights
-                    : null;
-                return (
-                  <article
-                    key={stay.id}
-                    className="rounded-[8px] border border-line bg-cream/40 p-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-[12px] font-bold text-ink">
-                          {stay.name}
-                        </p>
-                        <p className="text-[10px] text-muted">
-                          {stay.type} · {stay.distanceKm} km from centre
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleShortlist(stay)}
-                        aria-label={`Remove ${stay.name}`}
-                        className="text-muted hover:text-[#a4471f]"
-                      >
-                        <X size={11} />
-                      </button>
-                    </div>
-                    <p className="mt-2 text-[15px] font-extrabold text-forest">
-                      {total
-                        ? inr(total)
-                        : stay.pricePerNight
-                          ? `${inr(stay.pricePerNight)} / night`
-                          : "Rate not published"}
-                    </p>
-                    <p className="text-[9.5px] text-muted">
-                      {total
-                        ? `${nights} ${plural(nights, "night")} total`
-                        : "No total can be shown without a rate"}
-                      {stay.taxesIncluded
-                        ? " · taxes included"
-                        : " · taxes may be extra"}
-                    </p>
-                    <p className="mt-1.5 text-[10px] leading-snug text-muted">
-                      {fit
-                        ? `Fit ${fit.score}/100 · ${fit.reason}`
-                        : "Build an itinerary to score the location."}
-                    </p>
-                    <p className="mt-1 text-[9.5px] text-muted">
-                      Cancellation:{" "}
-                      {stay.cancellation
-                        ? stay.cancellation
-                        : "not supplied by the source"}
-                      .
-                    </p>
-                    <div className="mt-2 flex gap-2">
-                      <Button
-                        size="xs"
-                        variant="secondary"
-                        onClick={() => setSelected(stay)}
-                      >
-                        Details
-                      </Button>
-                      <Button size="xs" onClick={() => addToTrip(stay)}>
-                        Add to trip
-                      </Button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            {!itineraryStops.length ? (
-              <p className="mt-2 text-[10px] text-muted">
-                Itinerary fit appears once the trip has stops with coordinates.
-              </p>
-            ) : null}
-          </section>
-        ) : null}
-
-        <div className="mt-4 space-y-3">
-          {status === "loading" &&
-            [0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="grid gap-0 overflow-hidden rounded-[12px] border border-line bg-surface sm:grid-cols-[240px_1fr]"
-              >
-                <Skeleton className="h-44 rounded-none sm:h-full" />
-                <div className="space-y-3 p-4">
-                  <Skeleton className="h-5 w-2/5" />
-                  <Skeleton className="h-3.5 w-1/3" />
-                  <div className="flex gap-2 pt-2">
-                    <Skeleton className="h-6 w-20 rounded-full" />
-                    <Skeleton className="h-6 w-24 rounded-full" />
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                  </div>
-                  <div className="flex items-end justify-between pt-4">
-                    <Skeleton className="h-8 w-32" />
-                    <Skeleton className="h-9 w-28" />
-                  </div>
-                </div>
-              </div>
-            ))}
-
-          {status === "error" && (
-            <EmptyState
-              icon={Loader2}
-              title="Something went wrong"
-              action={
-                <Button variant="secondary" size="sm" onClick={() => apply()}>
-                  Try again
-                </Button>
-              }
-            >
-              {error}
-            </EmptyState>
-          )}
-
-          {status === "ready" && meta?.total > results.length && (
-            <p className="mb-2 text-[11.5px] text-muted">
-              Showing the first {results.length} of {meta.total} matches. Narrow
-              the filters to see the rest.
+            <p className="ml-auto truncate text-[11px] text-muted">
+              {status === "ready"
+                ? `${visibleResults.length} ${plural(visibleResults.length, "stay")} · ${place}`
+                : "Finding stays…"}
             </p>
-          )}
-
-          {status === "ready" && results.length === 0 && (
-            <EmptyState
-              icon={BedDouble}
-              title="No stays match those filters"
-              action={
-                <Button variant="secondary" size="sm" onClick={reset}>
-                  Clear filters
-                </Button>
-              }
-            >
-              {meta?.osmNotice
-                ? meta.osmNotice.message
-                : "Try raising the nightly budget, removing a must-have, or searching a nearby town."}
-            </EmptyState>
-          )}
-
-          <div className="grid gap-3 2xl:grid-cols-2">
-            {status === "ready" &&
-              results.map((stay) => (
-                <StayCard
-                  key={stay.id}
-                  stay={stay}
-                  nights={nights}
-                  selected={highlighted === stay.id}
-                  onView={setSelected}
-                  onSelect={addToTrip}
-                  onLocate={locate}
-                  onShortlist={toggleShortlist}
-                  shortlisted={shortlist.some((item) => item.id === stay.id)}
-                  fit={fitFor(stay)}
-                  comparable
-                />
-              ))}
           </div>
         </div>
 
-        {status === "ready" && results.length > 0 && (
-          <div className="mt-5 space-y-2">
-            <div className="rounded-[8px] border border-line bg-surface px-3.5 py-3">
-              <p className="text-[11.5px] leading-relaxed text-muted">
-                <span className="font-semibold text-ink">
-                  Where these come from.
-                </span>{" "}
-                {meta?.providersUsed?.length
-                  ? `Live offers via ${meta.providersUsed.join(", ")}. `
-                  : "No hotel booking API is connected, so no property here shows a live rate. "}
-                {unknownCount > 0
-                  ? `${unknownCount} ${plural(unknownCount, "property", "properties")} come from OpenStreetMap, which publishes location and amenities but no prices. `
-                  : ""}
-                {results.some((r) => r.isCurated)
-                  ? "Curated stays show an editorial estimate, clearly labelled and never presented as a live offer."
-                  : ""}
-              </p>
-              {meta?.osmNotice && (
-                <p className="mt-1.5 text-[11px] text-muted">
-                  {meta.osmNotice.message}
-                </p>
-              )}
-              <p className="mt-1.5 text-[10px] text-muted">
-                Coordinates and place data © OpenStreetMap contributors (ODbL).
-                Taxes and fees are shown only when a provider returns them.
-              </p>
+        <div className="lg:flex lg:h-full">
+          {/* LEFT: results */}
+          <section
+            className={cx(
+              "bg-cream lg:flex lg:h-full lg:w-[45%] lg:min-w-0 lg:flex-col lg:border-r lg:border-line",
+              mobileView === "map" && "hidden lg:flex",
+            )}
+          >
+            <div className="border-b border-line bg-surface/90 px-4 pt-3 pb-3 lg:shrink-0 lg:px-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="eyebrow">Stay finder</p>
+                  <h1 className="mt-1 truncate font-serif text-[23px] leading-tight text-ink">
+                    {status === "ready" ? (
+                      <>
+                        {visibleResults.length}{" "}
+                        {plural(visibleResults.length, "stay")} near{" "}
+                        <span className="text-forest">{place}</span>
+                      </>
+                    ) : status === "error" ? (
+                      "Could not load stays"
+                    ) : (
+                      "Finding stays…"
+                    )}
+                  </h1>
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    {nights > 0 ? `${nights} ${plural(nights, "night")}` : "No dates"} ·{" "}
+                    {applied.adults + applied.children}{" "}
+                    {plural(applied.adults + applied.children, "guest")} ·{" "}
+                    {applied.rooms} {plural(applied.rooms, "room")}
+                  </p>
+                </div>
+                <div className="mt-0.5 flex shrink-0 flex-col items-end gap-1">
+                  <Badge tone={meta?.providersUsed?.length ? "forest" : "demo"}>
+                    {meta?.providersUsed?.length
+                      ? `${meta.providersUsed.length} live`
+                      : status === "loading"
+                        ? "Loading"
+                        : "Sample"}
+                  </Badge>
+                  <Badge
+                    tone="terra"
+                    title="The stay finder is under development. All stays and prices stay available while it changes."
+                  >
+                    Under development
+                  </Badge>
+                </div>
+              </div>
+
+              <form onSubmit={apply} className="mt-2.5">
+                <div className="grid gap-2 sm:grid-cols-[1.5fr_1fr_1fr]">
+                  <div>
+                    <label className="label mb-1 flex items-center gap-1.5" htmlFor="stay-location">
+                      <MapPin size={10} className="text-sage" /> Where
+                    </label>
+                    <input
+                      id="stay-location"
+                      className="input input-sm"
+                      list="stay-cities"
+                      placeholder="Any town or city in India"
+                      value={form.location}
+                      onChange={update("location")}
+                    />
+                    <datalist id="stay-cities">
+                      {cities.map((city) => (
+                        <option key={city} value={city} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div>
+                    <label className="label mb-1 flex items-center gap-1.5" htmlFor="stay-checkin">
+                      <CalendarDays size={10} className="text-sage" /> Check-in
+                    </label>
+                    <input
+                      id="stay-checkin"
+                      type="date"
+                      className="input input-sm"
+                      min={todayISO()}
+                      value={form.checkIn}
+                      onChange={update("checkIn")}
+                    />
+                  </div>
+                  <div>
+                    <label className="label mb-1 flex items-center gap-1.5" htmlFor="stay-checkout">
+                      <CalendarDays size={10} className="text-sage" /> Check-out
+                    </label>
+                    <input
+                      id="stay-checkout"
+                      type="date"
+                      className="input input-sm"
+                      min={form.checkIn}
+                      value={form.checkOut}
+                      onChange={update("checkOut")}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                  <div>
+                    <label className="label mb-1 flex items-center gap-1.5" htmlFor="stay-guests">
+                      <Users size={10} className="text-sage" /> Adults
+                    </label>
+                    <select
+                      id="stay-guests"
+                      className="input input-sm"
+                      value={form.adults}
+                      onChange={update("adults")}
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="label mb-1" htmlFor="stay-children">
+                      Children
+                    </label>
+                    <select
+                      id="stay-children"
+                      className="input input-sm"
+                      value={form.children}
+                      onChange={update("children")}
+                    >
+                      {[0, 1, 2, 3, 4].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="label mb-1" htmlFor="stay-rooms">
+                      Rooms
+                    </label>
+                    <select
+                      id="stay-rooms"
+                      className="input input-sm"
+                      value={form.rooms}
+                      onChange={update("rooms")}
+                    >
+                      {[1, 2, 3, 4].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex items-end">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      aria-label="Search stays"
+                    >
+                      <Search size={14} />
+                      <span className="hidden sm:inline">Search</span>
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFiltersOpen((value) => !value)}
+                    aria-expanded={filtersOpen}
+                    aria-controls="stay-filters"
+                    className={cx("chip min-h-8 py-1 text-[11px]", filtersOpen && "chip-active")}
+                  >
+                    <SlidersHorizontal size={12} />
+                    Filters
+                    {editingFilterCount ? ` · ${editingFilterCount}` : ""}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-muted hover:text-forest"
+                  >
+                    <RotateCcw size={11} /> Reset
+                  </button>
+                </div>
+
+                {filtersOpen ? (
+                  <div
+                    id="stay-filters"
+                    className="mt-2 space-y-3 rounded-[9px] border border-line bg-cream/50 p-2.5"
+                  >
+                    <div>
+                      <div className="mb-1 flex items-baseline justify-between">
+                        <label className="label mb-0" htmlFor="stay-price">
+                          Max per night
+                        </label>
+                        <span className="text-[11px] font-bold text-forest">
+                          {form.maxPrice >= MAX_SLIDER ? "Any" : inr(form.maxPrice)}
+                        </span>
+                      </div>
+                      <input
+                        id="stay-price"
+                        type="range"
+                        min="1000"
+                        max={MAX_SLIDER}
+                        step="500"
+                        value={form.maxPrice}
+                        onChange={update("maxPrice")}
+                        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-forest"
+                        aria-valuetext={
+                          form.maxPrice >= MAX_SLIDER
+                            ? "Any price"
+                            : `Up to ${inr(form.maxPrice)} a night`
+                        }
+                      />
+                      <p className="mt-1 text-[9.5px] text-muted">
+                        Hidden when no rate is published and a limit is set.
+                      </p>
+                    </div>
+
+                    <fieldset>
+                      <legend className="label mb-1.5">Must have</legend>
+                      <div className="flex flex-wrap gap-1.5">
+                        {FILTERS.map((f) => {
+                          const active = form.amenities.includes(f.slug);
+                          return (
+                            <button
+                              key={f.slug}
+                              type="button"
+                              onClick={() => toggleAmenity(f.slug)}
+                              aria-pressed={active}
+                              className={cx("chip min-h-8 py-1 text-[11px]", active && "chip-active")}
+                            >
+                              {f.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="label mb-1" htmlFor="stay-type">
+                          Property type
+                        </label>
+                        <select
+                          id="stay-type"
+                          className="input input-sm"
+                          value={form.propertyType}
+                          onChange={update("propertyType")}
+                        >
+                          <option value="any">Any type</option>
+                          <option value="hotel">Hotel</option>
+                          <option value="homestay">Homestay</option>
+                          <option value="guesthouse">Guesthouse</option>
+                          <option value="hostel">Hostel</option>
+                          <option value="resort">Resort</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="label mb-1" htmlFor="stay-rating">
+                          Guest rating
+                        </label>
+                        <select
+                          id="stay-rating"
+                          className="input input-sm"
+                          value={form.minRating}
+                          onChange={update("minRating")}
+                        >
+                          {RATINGS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="label mb-1" htmlFor="stay-distance">
+                          Distance
+                        </label>
+                        <select
+                          id="stay-distance"
+                          className="input input-sm"
+                          value={form.maxDistanceKm}
+                          onChange={update("maxDistanceKm")}
+                        >
+                          {DISTANCES.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <span className="label mb-1 block">Booking terms</span>
+                        <button
+                          type="button"
+                          onClick={toggleFreeCancellation}
+                          aria-pressed={form.freeCancellation}
+                          className={cx(
+                            "chip min-h-8 py-1 text-[11px]",
+                            form.freeCancellation && "chip-active",
+                          )}
+                        >
+                          Free cancellation
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
+                {error && (
+                  <p className="mt-2 text-[11.5px] font-semibold text-[#a4471f]" role="alert">
+                    {error}
+                  </p>
+                )}
+              </form>
             </div>
-            <p className="flex items-center gap-1.5 text-[11.5px] text-muted">
-              <ArrowUpRight size={13} /> Choose a stay to carry it into your
-              trip budget.
-            </p>
-          </div>
-        )}
-      </section>
+
+            <div className="flex shrink-0 items-center gap-2 border-b border-line bg-cream px-4 py-2 lg:px-5">
+              <p className="text-[11px] font-semibold text-ink">
+                {status === "ready" ? `${visibleResults.length} shown` : "—"}
+              </p>
+              {area ? (
+                <button
+                  type="button"
+                  onClick={() => setArea(null)}
+                  className="inline-flex items-center gap-1 rounded-full border border-forest/25 bg-sage-soft px-2 py-0.5 text-[10px] font-semibold text-forest"
+                >
+                  In map area <X size={10} />
+                </button>
+              ) : null}
+              <div className="ml-auto flex items-center gap-1.5">
+                <label htmlFor="stay-sort" className="text-[10.5px] font-semibold text-muted">
+                  Sort
+                </label>
+                <select
+                  id="stay-sort"
+                  className="input input-sm w-auto py-1 text-[11.5px]"
+                  value={form.sort}
+                  onChange={changeSort}
+                >
+                  <option value="price">Lowest price</option>
+                  <option value="rating">Highest rating</option>
+                  <option value="distance">Closest to centre</option>
+                </select>
+              </div>
+            </div>
+
+            <div ref={listRef} className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+              <div className="space-y-2.5 p-3 lg:p-4">
+                {shortlist.length ? (
+                  <details className="rounded-[9px] border border-line bg-surface px-2.5 py-2">
+                    <summary className="cursor-pointer text-[11.5px] font-bold text-ink">
+                      Shortlist · {shortlist.length}
+                    </summary>
+                    <ul className="mt-2 space-y-1.5">
+                      {shortlist.map((stay) => (
+                        <li key={stay.id} className="flex items-center gap-2">
+                          <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-ink">
+                            {stay.name}
+                          </span>
+                          <span className="shrink-0 text-[10.5px] font-bold text-forest">
+                            {stay.pricePerNight ? `${inr(stay.pricePerNight)}/n` : "No rate"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openStay(stay)}
+                            className="shrink-0 text-[10px] font-semibold text-forest hover:underline"
+                          >
+                            Compare
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleShortlist(stay)}
+                            aria-label={`Remove ${stay.name} from the shortlist`}
+                            className="shrink-0 text-muted hover:text-[#a4471f]"
+                          >
+                            <X size={10} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : null}
+
+                {status === "loading" &&
+                  [0, 1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="grid grid-cols-[124px_1fr] overflow-hidden rounded-[11px] border border-line bg-surface"
+                    >
+                      <Skeleton className="h-full min-h-[132px] rounded-none" />
+                      <div className="space-y-2 p-2.5">
+                        <Skeleton className="h-4 w-3/5" />
+                        <Skeleton className="h-3 w-2/5" />
+                        <div className="flex gap-1.5 pt-1">
+                          <Skeleton className="h-5 w-14 rounded-full" />
+                          <Skeleton className="h-5 w-16 rounded-full" />
+                        </div>
+                        <Skeleton className="mt-3 h-5 w-24" />
+                      </div>
+                    </div>
+                  ))}
+
+                {status === "error" && (
+                  <EmptyState
+                    icon={Loader2}
+                    title="Something went wrong"
+                    compact
+                    action={
+                      <Button variant="secondary" size="sm" onClick={() => apply()}>
+                        Try again
+                      </Button>
+                    }
+                  >
+                    {error}
+                  </EmptyState>
+                )}
+
+                {status === "ready" && results.length > 0 && visibleResults.length === 0 && (
+                  <EmptyState
+                    icon={BedDouble}
+                    title={area ? "No stays in this map area" : "No stays match those filters"}
+                    compact
+                    action={
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => (area ? setArea(null) : reset())}
+                      >
+                        {area ? "Show all results" : "Clear filters"}
+                      </Button>
+                    }
+                  >
+                    {area
+                      ? "Pan or zoom the map to a busier area, then search this area again. Your full result list is still saved."
+                      : applied.freeCancellation
+                        ? "The hotel provider publishes no cancellation terms in this list for these dates, so the filter cannot confirm any property. Open a hotel to see terms per offer, or remove the filter."
+                        : meta?.osmNotice
+                          ? meta.osmNotice.message
+                          : "Try raising the nightly budget, removing a must-have, or searching a nearby town."}
+                  </EmptyState>
+                )}
+
+                {status === "ready" && results.length === 0 && (
+                  <EmptyState
+                    icon={BedDouble}
+                    title="No stays found"
+                    compact
+                    action={
+                      <Button variant="secondary" size="sm" onClick={reset}>
+                        Clear filters
+                      </Button>
+                    }
+                  >
+                    {meta?.osmNotice
+                      ? meta.osmNotice.message
+                      : "Try another destination, other dates, or a wider nightly budget."}
+                  </EmptyState>
+                )}
+
+                {status === "ready" &&
+                  visibleResults.map((stay) => (
+                    <StayCard
+                      key={stay.id}
+                      stay={stay}
+                      nights={nights}
+                      dense
+                      selected={previewId === stay.id}
+                      hovered={hovered === stay.id}
+                      onHover={setHovered}
+                      onView={openStay}
+                      onSelect={addToTrip}
+                      onLocate={locate}
+                      onShortlist={toggleShortlist}
+                      shortlisted={shortlist.some((item) => item.id === stay.id)}
+                      fit={fitFor(stay)}
+                      comparable
+                    />
+                  ))}
+
+                {status === "ready" && meta?.total > results.length && (
+                  <p className="text-[10.5px] text-muted">
+                    Showing the first {results.length} of {meta.total} matches. Narrow the filters
+                    to see the rest.
+                  </p>
+                )}
+
+                {status === "ready" && results.length > 0 && (
+                  <div className="space-y-1.5 rounded-[9px] border border-line bg-surface px-3 py-2.5">
+                    <p className="text-[11px] leading-relaxed text-muted">
+                      <span className="font-semibold text-ink">Where these come from.</span>{" "}
+                      {meta?.providersUsed?.length
+                        ? `Live offers via ${meta.providersUsed.join(", ")}. `
+                        : "Rates here are curated samples, not live offers. "}
+                      Markers show the lowest published nightly rate for your dates.
+                    </p>
+                    {unknownCount > 0 && (
+                      <p className="text-[10.5px] text-muted">
+                        {unknownCount}{" "}
+                        {plural(unknownCount, "property", "properties")} carry no live rate. They
+                        stay in the list and show a &ldquo;No rate&rdquo; marker.
+                      </p>
+                    )}
+                    {meta?.providerErrors?.length ? (
+                      <p className="text-[10.5px] font-semibold text-[#8a4a28]">
+                        Hotel provider problem: {meta.providerErrors[0].message}
+                        {meta.providerErrors[0].retryable ? " Try the search again." : ""}
+                      </p>
+                    ) : null}
+                    {meta?.cache?.serpapi?.stale && (
+                      <p className="text-[10.5px] font-semibold text-[#8a4a28]">
+                        The provider did not answer just now, so this list is a saved copy from{" "}
+                        {new Date(meta.cache.serpapi.fetchedAt).toLocaleString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })}
+                        . Open a hotel to try for a fresh price.
+                      </p>
+                    )}
+                    {meta?.osmNotice && (
+                      <p className="text-[10.5px] text-muted">{meta.osmNotice.message}</p>
+                    )}
+                    <p className="flex items-start gap-1.5 text-[10px] text-muted">
+                      <ArrowUpRight size={11} className="mt-0.5 shrink-0" />
+                      Open a hotel to compare every booking site. The booking is completed with the
+                      provider.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* RIGHT: map */}
+          <section
+            className={cx(
+              "relative min-w-0 lg:flex lg:h-full lg:w-[55%] lg:flex-col",
+              mobileView === "hotels" ? "hidden lg:flex" : "block",
+            )}
+          >
+            <div className="h-[calc(100dvh-176px)] min-h-[380px] w-full lg:h-full lg:min-h-0">
+              {mapPanel}
+            </div>
+          </section>
+        </div>
+      </div>
 
       <StayDetail
         stay={selected}
-        nights={nights}
+        query={detailsQuery}
         open={Boolean(selected)}
-        onClose={() => setSelected(null)}
+        onClose={closeStay}
         onSelect={(stay) => {
           addToTrip(stay);
-          setSelected(null);
+          closeStay();
         }}
       />
     </>

@@ -1,8 +1,10 @@
 /**
  * SerpApi Google Hotels adapter.
  *
- * Uses the free SerpApi plan (250 searches/month, 50/hour) to fetch real
- * Google Hotels results for Indian destinations.
+ * Two endpoints:
+ *  - search:  engine=google_hotels with a destination query (list of hotels)
+ *  - details: engine=google_hotels with a property_token (one hotel, all
+ *             booking sources Google Hotels returned for the requested dates)
  *
  * - Always uses gl=in, hl=en, currency=INR for Indian searches.
  * - Check-in, check-out, adults and children come from the query.
@@ -18,6 +20,7 @@ import { hotelPropertyType, amenityLabel } from "./shared.js";
 
 export const id = "serpapi";
 export const label = "SerpApi (Google Hotels)";
+export const supportsDetails = true;
 
 export const configured = () => Boolean(env.serpApiKey);
 
@@ -45,6 +48,34 @@ const parseCurrency = (amount) => {
   return null;
 };
 
+/** Keep the provider's own label when it is not one we translate. */
+const labelFor = (raw) => {
+  if (!raw) return null;
+  const known = amenityLabel(raw);
+  if (known) return known;
+  const text = String(raw).trim();
+  if (!text) return null;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/**
+ * The API returns either a Google click URL (with the real provider URL in
+ * `pcurl`) or a direct provider URL. Prefer the provider URL so the traveller
+ * lands on the site that sells the room, dates included.
+ */
+function bookingUrlFrom(raw, fallback) {
+  const value = raw || fallback || null;
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const inner = url.searchParams.get("pcurl");
+    if (inner && /^https?:\/\//i.test(inner)) return inner;
+    return value;
+  } catch {
+    return value;
+  }
+}
+
 function mapProperty(property) {
   const gps = property.gps_coordinates || {};
   const lat = Number(gps.latitude ?? property.latitude ?? property.lat ?? 0);
@@ -56,7 +87,7 @@ function mapProperty(property) {
   const amenityList = Array.isArray(property.amenities)
     ? property.amenities.map((a) => (typeof a === "string" ? a : null)).filter(Boolean)
     : [];
-  const amenities = amenityList.map((a) => amenityLabel(a)).filter(Boolean);
+  const amenities = amenityList.map(labelFor).filter(Boolean);
 
   const link = property.link || property.serpapi_property_details_link || null;
 
@@ -70,6 +101,8 @@ function mapProperty(property) {
     rating: property.overall_rating != null ? Number(property.overall_rating) : null,
     reviewCount: property.reviews ? Number(property.reviews) : null,
     propertyType,
+    category: property.hotel_class || null,
+    hotelClass: property.extracted_hotel_class ?? null,
     amenities,
     photos: (Array.isArray(property.images) && property.images.length
       ? property.images.map((img) => {
@@ -79,6 +112,7 @@ function mapProperty(property) {
           return null;
         }).filter(Boolean)
       : []),
+    freeCancellation: property.free_cancellation ?? null,
     bookingUrl: link,
     source: "serpapi",
   };
@@ -109,13 +143,15 @@ function mapOffer(property, offer, checkIn, checkOut) {
     feesMinor: null,
     currency: "INR",
     cancellationPolicy: offer.free_cancellation != null ? (offer.free_cancellation ? "Free cancellation" : "No free cancellation") : null,
+    freeCancellation: offer.free_cancellation ?? null,
     availability: "unknown",
     priceStatus: "live",
-    deepLink: offer.link || property.bookingUrl || null,
+    deepLink: bookingUrlFrom(offer.link, property.bookingUrl),
     roomType: null,
     fetchedAt: new Date().toISOString(),
     sourceLabel: source,
     logo: offer.logo || null,
+    nights,
   };
 }
 
@@ -156,33 +192,37 @@ async function fetchHotels(params) {
     });
   }
 
-  if (data.error) {
-    const msg = typeof data.error === "string" ? data.error : JSON.stringify(data.error);
-    if (msg.includes("quota") || msg.includes("limit") || msg.includes("plan") || msg.includes("monthly")) {
-      throw new ProviderError(`SerpApi quota limit reached: ${msg}`, {
-        provider: id,
-        code: "quota_exceeded",
-        retryable: false,
-      });
-    }
-    if (msg.includes("invalid api key") || msg.includes("api_key")) {
-      throw new ProviderError("SerpApi key is invalid", {
-        provider: id,
-        code: "auth_failed",
-        retryable: false,
-      });
-    }
-    throw new ProviderError(`SerpApi error: ${msg}`, {
-      provider: id,
-      code: "upstream_error",
-      retryable: true,
-    });
-  }
+  raiseIfError(data);
 
   const properties = Array.isArray(data.properties) ? data.properties : [];
   const ads = Array.isArray(data.ads) ? data.ads : [];
 
   return { properties, ads, searchInformation: data.search_information, brands: data.brands };
+}
+
+/** Turn a SerpApi error payload into a named ProviderError. */
+function raiseIfError(data) {
+  if (!data?.error) return;
+  const msg = typeof data.error === "string" ? data.error : JSON.stringify(data.error);
+  if (msg.includes("quota") || msg.includes("limit") || msg.includes("plan") || msg.includes("monthly")) {
+    throw new ProviderError(`SerpApi quota limit reached: ${msg}`, {
+      provider: id,
+      code: "quota_exceeded",
+      retryable: false,
+    });
+  }
+  if (msg.includes("invalid api key") || msg.includes("api_key")) {
+    throw new ProviderError("SerpApi key is invalid", {
+      provider: id,
+      code: "auth_failed",
+      retryable: false,
+    });
+  }
+  throw new ProviderError(`SerpApi error: ${msg}`, {
+    provider: id,
+    code: "upstream_error",
+    retryable: true,
+  });
 }
 
 /**
@@ -200,6 +240,11 @@ function cacheKey(params) {
  * searches during a session are free.
  */
 const SERPAPI_CACHE_TTL_SECONDS = 30 * 60;
+/** If the provider fails, a search up to 6 hours old may still be shown as stale. */
+const SERPAPI_STALE_SECONDS = 6 * 60 * 60;
+/** Property details are cached separately; prices are the volatile part. */
+const DETAILS_TTL_SECONDS = 45 * 60;
+const DETAILS_STALE_SECONDS = 7 * 24 * 60 * 60;
 
 /**
  * @param {object} params
@@ -211,7 +256,7 @@ const SERPAPI_CACHE_TTL_SECONDS = 30 * 60;
  * @param {number} [params.children=0]
  * @param {number} [params.rooms=1]
  * @param {string} [params.sortBy] "3" lowest price, "8" highest rating, "13" most reviewed
- * @returns {Promise<{hotels: object[], errors: object[], providersUsed: string[], unconfigured: object[], attribution: string}>}
+ * @returns {Promise<{hotels: object[], errors: object[], providersUsed: string[], unconfigured: object[], attribution: string, cache: object}>}
  */
 export async function search(params) {
   const destination = params.destination || params.q || "India";
@@ -222,7 +267,7 @@ export async function search(params) {
     provider: id,
     key,
     ttlSeconds: SERPAPI_CACHE_TTL_SECONDS,
-    staleSeconds: 0,
+    staleSeconds: SERPAPI_STALE_SECONDS,
     load: () => fetchHotels(effectiveParams),
   });
 
@@ -242,18 +287,25 @@ export async function search(params) {
     const offers = [];
     const ratePerNight = property.rate_per_night || null;
     const totalRate = property.total_rate || null;
+    const priceEntries = Array.isArray(property.prices) ? property.prices : [];
 
-    if (ratePerNight || totalRate) {
+    if (priceEntries.length) {
+      for (const entry of priceEntries) {
+        if (!entry) continue;
+        offers.push(
+          mapOffer(mapped, { ...entry, _id: `${token}:${entry.source || "offer"}` }, params.checkIn, params.checkOut),
+        );
+      }
+    } else if (ratePerNight || totalRate) {
       const offerSource = property.prices?.[0]?.source || "Google Hotels";
-      const offer = mapOffer(mapped, {
+      offers.push(mapOffer(mapped, {
         rate_per_night: ratePerNight,
         total_rate: totalRate,
         source: offerSource,
         link: property.serpapi_property_details_link || property.link,
         free_cancellation: property.free_cancellation,
         _id: property.property_token,
-      }, params.checkIn, params.checkOut);
-      offers.push(offer);
+      }, params.checkIn, params.checkOut));
     }
 
     hotels.push({ property: mapped, offers, source: "serpapi", attribution: "Rates via SerpApi (Google Hotels)" });
@@ -265,5 +317,191 @@ export async function search(params) {
     providersUsed: hotels.length ? [id] : [],
     unconfigured: [],
     attribution: "Rates via SerpApi (Google Hotels)",
+    cache,
   };
+}
+
+function mapDetailsImages(images) {
+  if (!Array.isArray(images)) return [];
+  return images
+    .map((img) => {
+      if (typeof img === "string") return { url: img, thumb: img };
+      const url = img?.original_image || img?.thumbnail || null;
+      if (!url) return null;
+      return { url, thumb: img.thumbnail || url };
+    })
+    .filter(Boolean)
+    .slice(0, 20);
+}
+
+function mapNearby(nearby) {
+  if (!Array.isArray(nearby)) return [];
+  return nearby
+    .map((place) => {
+      if (!place?.name) return null;
+      const transportations = Array.isArray(place.transportations)
+        ? place.transportations
+            .map((t) => ({ type: t?.type || null, duration: t?.duration || null }))
+            .filter((t) => t.type || t.duration)
+        : [];
+      return {
+        name: String(place.name),
+        transportations,
+        thumbnail: place.thumbnail || null,
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 12);
+}
+
+async function fetchDetails(params) {
+  if (!configured()) {
+    throw new ProviderError("SerpApi key is not configured", {
+      provider: id,
+      code: "not_configured",
+    });
+  }
+  if (!params.propertyToken) {
+    throw new ProviderError("A property token is required for hotel details", {
+      provider: id,
+      code: "missing_property_token",
+    });
+  }
+
+  const query = new URLSearchParams({
+    engine: "google_hotels",
+    api_key: env.serpApiKey,
+    q: params.q || params.destination || "India",
+    gl: "in",
+    hl: "en",
+    currency: params.currency || "INR",
+    check_in_date: params.checkIn,
+    check_out_date: params.checkOut,
+    adults: String(params.adults ?? 2),
+    children: String(params.children ?? 0),
+    property_token: params.propertyToken,
+  });
+
+  const data = await request(`${SERPAPI_BASE}?${query}`, {
+    provider: id,
+    endpoint: "google_hotels_details",
+    ratePerMinute: 50,
+    retries: 1,
+    expect: "json",
+  });
+  if (!data || typeof data !== "object") {
+    throw new ProviderError("SerpApi returned an empty hotel details response", {
+      provider: id,
+      code: "invalid_response",
+    });
+  }
+  raiseIfError(data);
+
+  const fetchedAt = new Date().toISOString();
+  const nights = Math.max(
+    1,
+    Math.round((new Date(params.checkOut).getTime() - new Date(params.checkIn).getTime()) / 86400000),
+  );
+  const currency = data.search_parameters?.currency || params.currency || "INR";
+
+  const prices = Array.isArray(data.prices) ? data.prices : [];
+  const seen = new Set();
+  const offers = [];
+  for (const price of prices) {
+    if (!price?.source) continue;
+    const totalMinor = normalizePrice(price.total_rate?.extracted_lowest ?? price.total_rate?.lowest);
+    const perNightMinor = normalizePrice(price.rate_per_night?.extracted_lowest ?? price.rate_per_night?.lowest);
+    if (totalMinor == null && perNightMinor == null) continue;
+    const key = `${price.source}|${totalMinor}|${perNightMinor}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const until = [price.free_cancellation_until_date, price.free_cancellation_until_time]
+      .filter(Boolean)
+      .join(", ");
+
+    offers.push({
+      provider: id,
+      sourceLabel: price.source,
+      logo: price.logo || null,
+      currency,
+      pricePerNightMinor: perNightMinor,
+      totalMinor,
+      taxesMinor: null,
+      feesMinor: null,
+      freeCancellation: price.free_cancellation ?? null,
+      freeCancellationUntil: until || null,
+      cancellationPolicy:
+        price.free_cancellation === true
+          ? until
+            ? `Free cancellation until ${until}`
+            : "Free cancellation"
+          : price.free_cancellation === false
+            ? "Non-refundable"
+            : null,
+      numGuests: price.num_guests ?? null,
+      roomType: null,
+      breakfast: null,
+      availability: "unknown",
+      priceStatus: "live",
+      deepLink: bookingUrlFrom(price.link, data.link),
+      fetchedAt,
+      nights,
+    });
+  }
+
+  const gps = data.gps_coordinates || {};
+  const images = mapDetailsImages(data.images);
+
+  return {
+    propertyToken: params.propertyToken,
+    name: data.name || null,
+    description: data.description || null,
+    address: data.address || null,
+    lat: Number.isFinite(Number(gps.latitude)) ? Number(gps.latitude) : null,
+    lng: Number.isFinite(Number(gps.longitude)) ? Number(gps.longitude) : null,
+    hotelClass: data.extracted_hotel_class ?? null,
+    category: data.hotel_class || null,
+    checkInTime: data.check_in_time || null,
+    checkOutTime: data.check_out_time || null,
+    amenities: Array.isArray(data.amenities)
+      ? data.amenities.map(labelFor).filter(Boolean).slice(0, 40)
+      : [],
+    images,
+    nearby: mapNearby(data.nearby_places),
+    typicalPriceRange: Array.isArray(data.typical_price_range) ? data.typical_price_range : null,
+    locationRating: data.location_rating != null ? Number(data.location_rating) : null,
+    offers,
+    bookingUrl: bookingUrlFrom(data.link, null),
+    fetchedAt,
+  };
+}
+
+/**
+ * All booking sources Google Hotels returned for one property and one stay.
+ * Cached separately from the search list so opening a card does not repeat a
+ * search request. A stale copy (up to 7 days) is served when the provider
+ * fails, and the caller labels it.
+ */
+export async function details(params) {
+  const key = [
+    "serpapi:hotel_details",
+    params.propertyToken,
+    params.q || params.destination || "",
+    params.checkIn,
+    params.checkOut,
+    params.adults ?? 2,
+    params.children ?? 0,
+    params.currency || "INR",
+  ].join(":");
+
+  const { value, cache } = await cached({
+    provider: id,
+    key,
+    ttlSeconds: DETAILS_TTL_SECONDS,
+    staleSeconds: DETAILS_STALE_SECONDS,
+    load: () => fetchDetails(params),
+  });
+
+  return { ...value, cache: { ...cache, ttlSeconds: DETAILS_TTL_SECONDS } };
 }

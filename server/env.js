@@ -68,7 +68,7 @@ export const env = {
     process.env.OSM_API_URL || "https://api.openstreetmap.org/api/0.6/map",
   osmUserAgent:
     process.env.OSM_USER_AGENT ||
-    "Yatrao/1.0 (https://yatrao.example; hello@yatrao.example)",
+    "Yatrao/1.0 (https://dotdvn.me; support@dotdvn.me)",
 
   amadeusClientId: process.env.AMADEUS_CLIENT_ID || "",
   amadeusClientSecret: process.env.AMADEUS_CLIENT_SECRET || "",
@@ -82,6 +82,8 @@ export const env = {
   expediaSharedSecret: process.env.EXPEDIA_SHARED_SECRET || "",
 
   serpApiKey: process.env.SERPAPI_API_KEY || "",
+  // Reserved for the optional backup adapter; not enabled until verified.
+  searchApiKey: process.env.SEARCHAPI_KEY || "",
 
   cacheTtlPlaces: num(process.env.CACHE_TTL_PLACES_SECONDS, 60 * 60 * 24),
   cacheTtlHotels: num(process.env.CACHE_TTL_HOTELS_SECONDS, 60 * 30),

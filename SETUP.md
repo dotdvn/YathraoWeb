@@ -238,8 +238,8 @@ timeouts, retries and a shared cache.
 | `GET /api/places/:id` | memory → Firestore `places` |
 | `GET /api/places/:id/around` | Overpass sweep around a place |
 | `GET /api/places/photo?ref=` | Google Places photo proxy |
-| `GET /api/accommodations/search?destination|lat/lng, checkIn, checkOut, adults, children, rooms, maxPrice, amenities, sort` | SerpApi + OSM + curated |
-| `GET /api/accommodations/:id` | hotel + stored offers |
+| `GET /api/accommodations/search?destination|lat/lng, checkIn, checkOut, adults, children, rooms, maxPrice, amenities, minRating, maxDistanceKm, sort` | SerpApi + OSM + curated |
+| `GET /api/accommodations/:id?destination&checkIn&checkOut&adults&children&rooms` | hotel details + every booking source from the property_token |
 | `GET /api/accommodations/:id/around` | measured convenience score |
 | `POST /api/locations/compare` | area comparison `{ destination, areas[] }` |
 | `GET /api/admin/usage` | signed-in only; in-memory provider call log |
@@ -251,6 +251,15 @@ Set `SERPAPI_API_KEY` in `.env` (server only). Searches use `gl=in`, `hl=en`,
 repeat searches do not spend the monthly 250. Quota, auth and upstream failures
 are returned as named provider errors (`quota_exceeded`, `auth_failed`, …); the
 UI shows curated/OSM stays instead of inventing a price.
+
+Hotel details are a separate request (`property_token`) cached by token + dates
++ guests for 45 minutes, so opening a card does not repeat the search. A stale
+copy (up to 7 days) is served when the provider fails, and labelled in the UI.
+A search that fails may use a copy up to 6 hours old, shown with its fetch time.
+
+`SEARCHAPI_KEY` is reserved for the optional `server/providers/hotels/searchapi.js`
+adapter. That adapter is prepared but not enabled: its terms and response shape
+are not verified, so the registry never calls it.
 
 ### OpenStreetMap
 

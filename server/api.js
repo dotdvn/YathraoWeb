@@ -281,6 +281,7 @@ export function createApi() {
     "/accommodations/:id",
     h(async (req, res) => {
       const out = await accommodations.getAccommodation(req.params.id, {
+        destination: req.query.destination ? String(req.query.destination) : undefined,
         checkIn: req.query.checkIn ? String(req.query.checkIn) : undefined,
         checkOut: req.query.checkOut ? String(req.query.checkOut) : undefined,
         adults: num(req.query.adults, 2),
