@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Yatrao — Cloud Storage rules (optional feature).
+// Yathrao — Cloud Storage rules (optional feature).
 //
 // NOTE: on projects created after 30 Oct 2024 Cloud Storage for Firebase
 // requires the Blaze plan. Image uploads are optional; the app works without

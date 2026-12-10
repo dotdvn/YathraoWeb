@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Yatrao — Firestore security rules.
+// Yathrao — Firestore security rules.
 //
 // The browser writes profiles, trips, itinerary days/items, expenses and saved
 // places directly, so these rules are the real authorisation layer:
@@ -39,6 +39,7 @@ service cloud.firestore {
           && d.email.size() <= 200
           && d.keys().hasOnly([
             'displayName', 'email', 'photoURL', 'currency', 'preferences',
+            'instagram', 'website', 'supportEmail',
             'createdAt', 'updatedAt'
           ]);
       }

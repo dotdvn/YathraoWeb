@@ -364,6 +364,7 @@ export default function Journal() {
                           <button
                             type="button"
                             onClick={() => {
+                              if (!window.confirm("Delete this journal page? This cannot be undone.")) return;
                               removeJournalEntry(entry.id);
                               toast("Page removed.", "info");
                             }}

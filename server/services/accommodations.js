@@ -72,7 +72,7 @@ const AMENITY_SLUGS = {
 };
 
 const CURATED_PRICE_NOTE =
-  "Curated estimate from Yatrao's sample inventory — not a live rate.";
+  "Curated estimate from Yathrao's sample inventory — not a live rate.";
 
 const hash = (value) => {
   let h = 0;
@@ -332,7 +332,7 @@ function shapeOffer(offer) {
         booking: "Booking.com",
         expedia: "Expedia",
         serpapi: "SerpApi (Google Hotels)",
-        yatrao_curated: "Yatrao curated estimate",
+        yatrao_curated: "Yathrao curated estimate",
       }[offer.provider] || offer.provider,
     priceStatus: status,
     pricePerNightMinor: offer.price_per_night_minor,
@@ -527,7 +527,7 @@ export async function searchAccommodations(query) {
           taxes: null,
           fees: null,
           currency: "INR",
-          source: "Yatrao curated estimate",
+          source: "Yathrao curated estimate",
           updatedAt: row.updated_at,
         };
       } else {

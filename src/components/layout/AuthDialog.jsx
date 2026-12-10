@@ -150,7 +150,7 @@ function AuthPanel() {
         className="absolute inset-0 bg-gradient-to-b from-forest/90 via-forest/75 to-forest-deep/95"
       />
       <div className="relative">
-        <p className="text-[10px] font-bold tracking-[0.24em] text-cream/60 uppercase">Yatrao</p>
+        <p className="text-[10px] font-bold tracking-[0.24em] text-cream/60 uppercase">Yathrao</p>
         <h3 className="mt-5 font-serif text-[31px] leading-[1.08] text-cream">
           Trips that add up,
           <br />
@@ -178,6 +178,7 @@ export default function AuthDialog() {
   const {
     authOpen,
     closeAuth,
+    authPrompt,
     signIn,
     signUp,
     googleSignIn,
@@ -285,7 +286,7 @@ export default function AuthDialog() {
         name: form.name.trim(),
       });
       if (session) {
-        toast("Account created. Welcome to Yatrao.");
+        toast("Account created. Welcome to Yathrao.");
         return;
       }
       setView("confirm");
@@ -333,7 +334,8 @@ export default function AuthDialog() {
   };
 
   const title =
-    view === "confirm"
+    authPrompt?.title ||
+    (view === "confirm"
       ? "Confirm your email"
       : view === "reset-sent"
         ? "Check your inbox"
@@ -341,10 +343,11 @@ export default function AuthDialog() {
           ? "Connect Google"
           : tab === "signup"
             ? "Create your account"
-            : "Sign in to Yatrao";
+            : "Sign in to Yathrao");
 
   const description =
-    view === "confirm"
+    authPrompt?.description ||
+    (view === "confirm"
       ? "One tap in your inbox verifies your address."
       : view === "reset-sent"
         ? "A reset link is on its way."
@@ -352,7 +355,7 @@ export default function AuthDialog() {
           ? "One setting in Firebase and Google sign-in goes live."
           : tab === "signup"
             ? "Save itineraries and shortlists to your own account."
-            : "Keep your itineraries and shortlists together.";
+            : "Keep your itineraries and shortlists together.");
 
   const splitPanel = fbMode && view === "form";
 
@@ -653,11 +656,21 @@ export default function AuthDialog() {
                     : "Sign in"}
               </Button>
 
+              {authPrompt && (
+                <button
+                  type="button"
+                  onClick={closeAuth}
+                  className="w-full rounded-[8px] py-2 text-[12.5px] font-semibold text-muted transition-colors hover:text-forest"
+                >
+                  Continue exploring
+                </button>
+              )}
+
               {fbMode && (
                 <p className="pt-1 text-center text-[12px] leading-relaxed text-muted">
                   {tab === "signin" ? (
                     <>
-                      New to Yatrao?{" "}
+                      New to Yathrao?{" "}
                       <button
                         type="button"
                         onClick={() => {

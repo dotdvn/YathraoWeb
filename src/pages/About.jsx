@@ -1,5 +1,4 @@
 import { ArrowRight, Calculator, Database, MapPinned, ShieldCheck } from "lucide-react";
-import { Link } from "react-router-dom";
 import Button from "../components/ui/Button";
 import DemoNote from "../components/ui/DemoNote";
 
@@ -27,18 +26,28 @@ export default function About() {
       <section className="mx-auto max-w-[1560px] px-5 pt-10 pb-6 lg:px-8 lg:pt-14">
         <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div>
-            <p className="eyebrow mb-2.5">About Yatrao</p>
+            <p className="eyebrow mb-2.5">About Yathrao</p>
             <h1 className="display max-w-[18ch] text-[36px] leading-[1.04] text-ink sm:text-[46px]">
-              A travel planner that shows its working.
+              Every journey deserves a better plan.
             </h1>
             <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
-              Yatrao began as a spreadsheet shared between cousins planning a Kochi wedding trip: thirteen tabs,
-              four opinions, one very large total nobody had noticed. This is an attempt to make that spreadsheet
-              calmer, and to give it a decent map.
+              Yathrao was born from a real travel-planning challenge. While planning a trip to Fort Kochi,
+              finding affordable stays, nearby places, good food and convenient transport meant jumping
+              between countless websites and maps.
             </p>
             <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
-              The name comes from <em className="font-serif text-[15px] text-ink italic">yatra</em>, a journey —
-              the kind with a destination and a budget, not a package tour.
+              We wanted to bring it all together in one place.
+            </p>
+            <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
+              Yathrao makes travel planning simpler, more transparent and more personal — keeping travellers
+              in control of their choices and budgets.
+            </p>
+            <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
+              Inspired by <em className="font-serif text-[15px] text-ink italic">yatra</em>, meaning journey,
+              Yathrao is built around one simple idea:
+            </p>
+            <p className="mt-4 max-w-lg font-serif text-[20px] leading-tight text-forest italic">
+              Every journey, made easier.
             </p>
           </div>
           <figure>
@@ -77,7 +86,7 @@ export default function About() {
               What is real, and what is not.
             </h2>
             <p className="mt-3 text-[13px] leading-relaxed text-muted">
-              Yatrao is a working planner, not a mockup. Itineraries, budgets, maps and comparisons are real
+              Yathrao is a working planner, not a mockup. Itineraries, budgets, maps and comparisons are real
               interactions with your own trip. Accounts sync through Firebase; bookings still happen on the
               provider's site.
             </p>
@@ -154,11 +163,14 @@ export default function About() {
               <ArrowRight size={14} />
             </Button>
             <p className="mt-2 text-[11px] text-muted">
-              Or write to us — the{" "}
-              <Link to="/contact" className="font-semibold text-forest hover:underline">
-                contact page
-              </Link>{" "}
-              has the details.
+              Or write to us at{" "}
+              <a
+                href="mailto:support@dotdvn.me"
+                className="font-semibold text-forest hover:underline"
+              >
+                support@dotdvn.me
+              </a>
+              .
             </p>
           </div>
         </div>

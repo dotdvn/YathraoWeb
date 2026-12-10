@@ -17,11 +17,8 @@ const About = lazy(() => import("./pages/About"));
 const Legal = lazy(() => import("./pages/Legal"));
 const NewTrip = lazy(() => import("./pages/NewTrip"));
 const Eat = lazy(() => import("./pages/Eat"));
-const Transport = lazy(() => import("./pages/Transport"));
 const Budget = lazy(() => import("./pages/Budget"));
 const Profile = lazy(() => import("./pages/Profile"));
-const Vault = lazy(() => import("./pages/Vault"));
-const Companion = lazy(() => import("./pages/Companion"));
 const CommandCentre = lazy(() => import("./pages/CommandCentre"));
 const Variants = lazy(() => import("./pages/Variants"));
 const Playback = lazy(() => import("./pages/Playback"));
@@ -65,12 +62,9 @@ export default function App() {
         <Route path="stays" element={page(Stays)} />
         {/* Making/planning anything requires sign-in */}
         <Route path="start" element={<RequireAuth>{page(NewTrip)}</RequireAuth>} />
-        <Route path="eat" element={<RequireAuth>{page(Eat)}</RequireAuth>} />
-        <Route path="transport" element={<RequireAuth>{page(Transport)}</RequireAuth>} />
+        <Route path="eat" element={page(Eat)} />
         <Route path="budget" element={<RequireAuth>{page(Budget)}</RequireAuth>} />
         <Route path="profile" element={<RequireAuth>{page(Profile)}</RequireAuth>} />
-        <Route path="vault" element={<RequireAuth>{page(Vault)}</RequireAuth>} />
-        <Route path="companion" element={<RequireAuth>{page(Companion)}</RequireAuth>} />
         <Route path="plan" element={<RequireAuth>{page(Planner)}</RequireAuth>} />
         <Route path="command" element={<RequireAuth>{page(CommandCentre)}</RequireAuth>} />
         <Route path="variants" element={<RequireAuth>{page(Variants)}</RequireAuth>} />

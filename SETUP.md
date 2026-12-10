@@ -1,6 +1,6 @@
-# Yatrao — Firebase setup and architecture
+# Yathrao — Firebase setup and architecture
 
-Yatrao now runs on **Firebase**: Firebase Authentication for sessions, Cloud
+Yathrao now runs on **Firebase**: Firebase Authentication for sessions, Cloud
 Firestore for data, and a small Node/Express gateway for anything that needs a
 secret (SerpApi, Google Places, Nominatim/Overpass). The frontend is unchanged —
 same pages, components and design.
@@ -70,7 +70,7 @@ Other scripts:
    *Generate new private key*. Save the JSON **outside the repo**, then either:
 
    ```env
-   FIREBASE_SERVICE_ACCOUNT_FILE=/home/you/.config/yatrao/service-account.json
+   FIREBASE_SERVICE_ACCOUNT_FILE=/home/you/.config/yathrao/service-account.json
    ```
 
    or copy the three fields into `.env`:

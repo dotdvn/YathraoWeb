@@ -272,7 +272,7 @@ export default function NewTrip() {
                   />
                   <datalist id="trip-destinations">
                     {suggestions.map((item) => (
-                      <option key={`${item.name}-${item.lat}`} value={item.name}>
+                      <option key={item.name} value={item.name}>
                         {item.secondary}
                       </option>
                     ))}
@@ -562,7 +562,7 @@ export default function NewTrip() {
                   {form.destination || "Where to?"}
                 </h2>
                 <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-                  Yatrao builds a starting itinerary from the curated places it actually has for this
+                  Yathrao builds a starting itinerary from the curated places it actually has for this
                   destination. You add, remove and reorder everything afterwards.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">

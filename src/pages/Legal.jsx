@@ -10,11 +10,11 @@ const sections = [
     body: [
       {
         h: "What this prototype stores",
-        p: "Yatrao keeps your working itinerary in your browser's local storage. If you sign in, your profile, trips, itinerary and saved places are stored in Google Cloud Firestore under your account. Provider searches (stays, places, geocoding) are sent to this site's API, which forwards them to SerpApi or OpenStreetMap without your identity.",
+        p: "Yathrao keeps your working itinerary in your browser's local storage. If you sign in, your profile, trips, itinerary and saved places are stored in Google Cloud Firestore under your account. Provider searches (stays, places, geocoding) are sent to this site's API, which forwards them to SerpApi or OpenStreetMap without your identity.",
       },
       {
         h: "Accounts",
-        p: "Accounts are handled by Firebase Authentication (email and password, or Google). Passwords are stored and checked by Firebase, never by Yatrao. Your name, email and profile photo are kept in a private Firestore document that only your account can read, and trips are protected by security rules that block every other account.",
+        p: "Accounts are handled by Firebase Authentication (email and password, or Google). Passwords are stored and checked by Firebase, never by Yathrao. Your name, email and profile photo are kept in a private Firestore document that only your account can read, and trips are protected by security rules that block every other account.",
       },
       {
         h: "Analytics and cookies",
@@ -22,7 +22,7 @@ const sections = [
       },
       {
         h: "External links",
-        p: "Links to IRCTC, redBus, KSRTC, Google Flights and similar sites are informational. Once you leave Yatrao, those sites' own privacy policies apply.",
+        p: "Links to IRCTC, redBus, KSRTC, Google Flights and similar sites are informational. Once you leave Yathrao, those sites' own privacy policies apply.",
       },
     ],
   },
@@ -33,7 +33,7 @@ const sections = [
     body: [
       {
         h: "A planning tool, not a booking service",
-        p: "Yatrao helps you compare and estimate. It does not sell travel, take payments, issue tickets or hold reservations. Every price, rating, timetable and availability shown is illustrative demo data unless explicitly labelled otherwise.",
+        p: "Yathrao helps you compare and estimate. It does not sell travel, take payments, issue tickets or hold reservations. Every price, rating, timetable and availability shown is illustrative demo data unless explicitly labelled otherwise.",
       },
       {
         h: "Estimates",
@@ -49,7 +49,7 @@ const sections = [
       },
       {
         h: "Contact",
-        p: "Questions about either document: hello@yatrao.in.",
+        p: "Questions about either document: support@dotdvn.me. More about the project at dotdvn.me or on Instagram, @dotdvn.js.",
       },
     ],
   },

@@ -111,7 +111,7 @@ export default function Cover() {
                   {draft.subtitle || "Add a line about what this trip is for."}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
-                  {[`${trip.travellers} traveller${trip.travellers === 1 ? "" : "s"}`, `${trip.days.length} days`, "Yatrao"].map((chip) => (
+                  {[`${trip.travellers} traveller${trip.travellers === 1 ? "" : "s"}`, `${trip.days.length} days`, "Yathrao"].map((chip) => (
                     <span
                       key={chip}
                       className={cx(

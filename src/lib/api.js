@@ -55,7 +55,7 @@ export async function api(path, { method = "GET", body, params, signal } = {}) {
   } catch (err) {
     if (err.name === "AbortError") throw err;
     throw new ApiError(
-      "The Yatrao server is not reachable. Is `npm run api` running?",
+      "The Yathrao server is not reachable. Is `npm run api` running?",
       { code: "offline" },
     );
   }

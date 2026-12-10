@@ -26,7 +26,7 @@ export default function Logo({ className, tone = "dark", compact = false }) {
               tone === "light" ? "text-cream" : "text-forest",
             )}
           >
-            Yatrao
+            Yathrao
           </span>
         </span>
       )}

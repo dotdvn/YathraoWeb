@@ -363,7 +363,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
 
         {state === "ready" && view?.cache?.hit && fetchedAge != null && (
           <p className="mt-2 text-[10.5px] text-muted">
-            Prices from the Yatrao cache, fetched {ageLabel(fetchedAge)}
+            Prices from the Yathrao cache, fetched {ageLabel(fetchedAge)}
             {view.cache.stale ? " — the provider did not answer just now, so this copy may be older." : ". Open the provider to confirm."}
           </p>
         )}
@@ -468,7 +468,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
               {view?.isCurated
                 ? "This sample property has an editorial estimate and no booking integration, so it is not part of a price comparison."
-                : "Google Hotels returned no priced offer for this property on these dates. Try other dates, or check the property's own site. Yatrao does not invent a price."}
+                : "Google Hotels returned no priced offer for this property on these dates. Try other dates, or check the property's own site. Yathrao does not invent a price."}
             </p>
             {view?.bookingUrl && (
               <a
@@ -488,7 +488,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
             <Info size={11} className="mt-0.5 shrink-0" />
             <span>
               Totals cover the same dates and guests. Room type, board and taxes are shown only
-              when the provider states them — missing details are not filled in. Yatrao compares
+              when the provider states them — missing details are not filled in. Yathrao compares
               offers; the booking is completed with the provider.
             </span>
           </p>

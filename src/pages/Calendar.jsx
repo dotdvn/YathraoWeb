@@ -152,7 +152,7 @@ export default function Calendar() {
               type="button"
               onClick={() => move(-1)}
               aria-label="Previous month"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
             >
               <ChevronLeft size={15} />
             </button>
@@ -161,7 +161,7 @@ export default function Calendar() {
               type="button"
               onClick={() => move(1)}
               aria-label="Next month"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
             >
               <ChevronRight size={15} />
             </button>

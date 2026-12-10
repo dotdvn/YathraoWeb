@@ -18,7 +18,6 @@ import cx from "../../lib/cx";
 const primary = [
   { to: "/explore", label: "Explore" },
   { to: "/stays", label: "Stays" },
-  { to: "/transport", label: "Transport" },
   { to: "/eat", label: "Food" },
   { to: "/plan", label: "Plan" },
 ];
@@ -35,12 +34,9 @@ const more = [
   { to: "/share", label: "Share trip", detail: "A sanitised read-only link" },
   { to: "/cover", label: "Cover designer", detail: "Photograph, tone and title for the trip" },
   { to: "/offline", label: "Offline copy", detail: "A saved snapshot for patchy signal" },
-  { to: "/transport", label: "Getting there", detail: "Trains, buses, flights and ferries" },
   { to: "/budget", label: "Budget", detail: "Planned against what you actually spent" },
   { to: "/journal", label: "Travel journal", detail: "Notes, photographs and visited places" },
   { to: "/plan/print", label: "Print itinerary", detail: "A designed PDF for the road" },
-  { to: "/vault", label: "Travel vault", detail: "Bookings, references and documents" },
-  { to: "/companion", label: "Trip companion", detail: "Today, next stop and delays" },
   { to: "/profile", label: "Your preferences", detail: "Food, pace, stays and access" },
 ];
 
@@ -93,21 +89,21 @@ export default function Navbar({ onOpenSearch }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line/80 bg-cream/94 backdrop-blur-md supports-[backdrop-filter]:bg-cream/85">
       <div className="mx-auto flex h-[68px] max-w-[1560px] items-center justify-between gap-4 px-5 lg:px-8">
-        <Link to="/" aria-label="Yatrao home" className="rounded-sm">
+        <Link to="/" aria-label="Yathrao home" className="rounded-sm">
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {primary.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
                 cx(
-                  "relative px-3 py-2 text-[13px] font-semibold transition-colors",
+                  "relative rounded-[6px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
                   isActive
-                    ? "text-forest after:absolute after:inset-x-3 after:-bottom-[5px] after:h-[2px] after:rounded-full after:bg-terra"
-                    : "text-ink/70 hover:text-forest",
+                    ? "bg-sage-soft/60 text-forest after:absolute after:inset-x-3.5 after:-bottom-[6px] after:h-[2px] after:rounded-full after:bg-terra"
+                    : "text-ink/75 hover:bg-shell/70 hover:text-forest",
                 )
               }
             >
@@ -122,8 +118,8 @@ export default function Navbar({ onOpenSearch }) {
               aria-expanded={moreOpen}
               aria-haspopup="true"
               className={cx(
-                "flex items-center gap-1 px-3 py-2 text-[13px] font-semibold transition-colors",
-                moreOpen ? "text-forest" : "text-ink/70 hover:text-forest",
+                "flex items-center gap-1 rounded-[6px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
+                moreOpen ? "bg-sage-soft/60 text-forest" : "text-ink/75 hover:bg-shell/70 hover:text-forest",
               )}
             >
               More
@@ -146,13 +142,13 @@ export default function Navbar({ onOpenSearch }) {
           </div>
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex lg:border-l lg:border-line/80 lg:pl-3.5">
           <ThemeToggle />
           <button
             type="button"
             onClick={onOpenSearch}
             className="flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1.5 pr-2 pl-3 text-[12px] font-semibold text-muted transition-colors hover:border-sage hover:text-forest"
-            aria-label="Search Yatrao (Ctrl K)"
+            aria-label="Search Yathrao (Ctrl K)"
           >
             <Search size={13} />
             Search
@@ -242,8 +238,8 @@ export default function Navbar({ onOpenSearch }) {
           <button
             type="button"
             onClick={onOpenSearch}
-            aria-label="Search Yatrao"
-            className="rounded-md p-2 text-ink transition-colors hover:bg-shell"
+            aria-label="Search Yathrao"
+            className="flex min-h-10 min-w-10 items-center justify-center rounded-md p-2 text-ink transition-colors hover:bg-shell"
           >
             <Search size={19} />
           </button>
@@ -253,7 +249,7 @@ export default function Navbar({ onOpenSearch }) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="-mr-1 rounded-md p-2 text-ink transition-colors hover:bg-shell"
+            className="-mr-1 flex min-h-10 min-w-10 items-center justify-center rounded-md p-2 text-ink transition-colors hover:bg-shell"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>

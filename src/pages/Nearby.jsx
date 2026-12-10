@@ -420,7 +420,7 @@ export default function Nearby() {
                 <div className="mt-3">
                   <EmptyState icon={Compass} title="Nothing matched in this radius" compact>
                     Live places come from OpenStreetMap. Try a wider radius, a different filter, or check that the
-                    Yatrao API server is running. Curated places still work in{" "}
+                    Yathrao API server is running. Curated places still work in{" "}
                     <Link to="/explore" className="font-semibold text-forest hover:underline">Explore</Link>.
                   </EmptyState>
                 </div>

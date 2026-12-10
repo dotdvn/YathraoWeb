@@ -51,7 +51,7 @@ export default function SharedTrip() {
     <div className="min-h-screen bg-cream">
       <header className="border-b border-line bg-cream/90">
         <div className="mx-auto flex h-[64px] max-w-[1100px] items-center justify-between gap-4 px-5">
-          <Link to="/" aria-label="Yatrao home"><Logo /></Link>
+          <Link to="/" aria-label="Yathrao home"><Logo /></Link>
           <Badge tone="sage">Read-only trip</Badge>
         </div>
       </header>
@@ -71,7 +71,7 @@ export default function SharedTrip() {
             The traveller removed this shared trip, or the link is incorrect. Nothing about the trip is stored at
             this address any more.
           </p>
-          <Button to="/" size="sm" className="mt-4"><ArrowLeft size={13} /> Go to Yatrao</Button>
+          <Button to="/" size="sm" className="mt-4"><ArrowLeft size={13} /> Go to Yathrao</Button>
         </div>
       ) : state.status === "error" ? (
         <div className="mx-auto max-w-lg px-5 py-20 text-center">

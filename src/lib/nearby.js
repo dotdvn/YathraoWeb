@@ -1,5 +1,5 @@
 /**
- * Live nearby discovery through the Yatrao API gateway.
+ * Live nearby discovery through the Yathrao API gateway.
  *
  * The gateway owns the OpenStreetMap / Overpass credentials and caching, so the
  * browser only asks for a point and radius. Requests are cached per point so

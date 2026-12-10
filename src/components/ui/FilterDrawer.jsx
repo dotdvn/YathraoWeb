@@ -9,7 +9,12 @@ import Button from "./Button";
  */
 export default function FilterDrawer({ open, onClose, title = "Filters", activeCount = 0, onClear, children, footer }) {
   const panelRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Depend on `open` only: parents pass inline close handlers, and re-running
+  // this effect each render would refocus the panel while the user adjusts a
+  // filter.
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
@@ -19,7 +24,7 @@ export default function FilterDrawer({ open, onClose, title = "Filters", activeC
       panelRef.current?.querySelector("button, input, select, a[href]")?.focus();
     }, 20);
     const onKey = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
@@ -28,7 +33,7 @@ export default function FilterDrawer({ open, onClose, title = "Filters", activeC
       document.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

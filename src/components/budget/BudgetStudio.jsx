@@ -232,7 +232,8 @@ export default function BudgetStudio({
             <Sparkles size={11} className="text-terra" /> updated as you log
           </span>
         </div>
-        <table className="w-full text-[11.5px]">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] text-[11.5px]">
           <thead>
             <tr className="border-b border-line text-left text-[9.5px] font-bold tracking-[0.1em] text-muted uppercase">
               <th className="px-4 py-2 font-bold">Category</th>
@@ -275,6 +276,7 @@ export default function BudgetStudio({
             ))}
           </tbody>
         </table>
+        </div>
         <p className="border-t border-line px-4 py-2 text-[10px] leading-relaxed text-muted">
           {travellers > 1 ? `Shared evenly across ${travellers} travellers. ` : ""}
           Actuals come from the expenses you logged, not from provider quotes.

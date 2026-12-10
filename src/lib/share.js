@@ -31,7 +31,7 @@ const safe = (value, max = 160) => (value == null ? null : String(value).slice(0
 /** Build the public snapshot. Explicit allow-list, not a field filter. */
 export function sanitizeSharedTrip(trip) {
   return {
-    name: safe(trip.name, 120) || "A Yatrao trip",
+    name: safe(trip.name, 120) || "A Yathrao trip",
     destination: safe(trip.destination, 160),
     startDate: trip.startDate || null,
     endDate: trip.endDate || null,

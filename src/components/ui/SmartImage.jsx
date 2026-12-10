@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import cx from "../../lib/cx";
 
 /**
@@ -18,6 +18,15 @@ export default function SmartImage({
 }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  // A card slot can be reused for a different record (next search results).
+  // Reset the load state so a new, valid photo is not hidden behind the old
+  // fallback.
+  useEffect(() => {
+    setFailed(false);
+    setLoaded(false);
+  }, [src]);
+
   const usable = src && !failed;
 
   return (

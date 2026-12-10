@@ -68,7 +68,7 @@ export const env = {
     process.env.OSM_API_URL || "https://api.openstreetmap.org/api/0.6/map",
   osmUserAgent:
     process.env.OSM_USER_AGENT ||
-    "Yatrao/1.0 (https://dotdvn.me; support@dotdvn.me)",
+    "Yathrao/1.0 (https://dotdvn.me; support@dotdvn.me)",
 
   amadeusClientId: process.env.AMADEUS_CLIENT_ID || "",
   amadeusClientSecret: process.env.AMADEUS_CLIENT_SECRET || "",

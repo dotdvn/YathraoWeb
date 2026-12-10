@@ -9,7 +9,7 @@ export const hotelPropertyType = (typeRaw) => {
   return "hotel";
 };
 
-/** Map a provider amenity string to a Yatrao label, or null. */
+/** Map a provider amenity string to a Yathrao label, or null. */
 export const amenityLabel = (raw) => {
   if (!raw) return null;
   const a = String(raw).toLowerCase();

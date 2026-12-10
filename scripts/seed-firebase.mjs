@@ -94,7 +94,7 @@ const placeDocs = attractions.map((a) => ({
     summary: a.summary || null,
     source: "yatrao",
     sourceId: a.id,
-    attribution: "Yatrao curated sample",
+    attribution: "Yathrao curated sample",
     updatedAt: at,
   },
 }));
@@ -122,7 +122,7 @@ const hotelDocs = stays.map((s) => {
       source_id: s.id,
       is_curated: 1,
       estimated_price_per_night_minor: Math.round(s.pricePerNight * 100),
-      price_note: "Curated estimate from Yatrao's sample inventory — not a live rate.",
+      price_note: "Curated estimate from Yathrao's sample inventory — not a live rate.",
       notes: s.blurb,
       offers: [],
       updated_at: at,

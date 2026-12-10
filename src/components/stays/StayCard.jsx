@@ -4,6 +4,7 @@ import CompareButton from "../compare/CompareButton";
 import { Amenity } from "./amenities";
 import PriceStatus from "./PriceStatus";
 import { inr, plural } from "../../lib/format";
+import { useProtectedAction } from "../../lib/useProtectedAction";
 import cx from "../../lib/cx";
 
 export default function StayCard({
@@ -22,6 +23,7 @@ export default function StayCard({
   dense = false,
   className,
 }) {
+  const protect = useProtectedAction();
   const perNight = stay.pricePerNight;
   const total = perNight && nights > 0 ? perNight * nights : null;
   const offerCount = stay.offerCount || 0;
@@ -74,7 +76,16 @@ export default function StayCard({
           {onShortlist ? (
             <button
               type="button"
-              onClick={() => onShortlist(stay)}
+              onClick={() =>
+                protect(
+                  {
+                    title: "Sign in to save this stay",
+                    description:
+                      "Create an account to keep your favourite stays and use them while planning trips.",
+                  },
+                  () => onShortlist(stay),
+                )
+              }
               aria-pressed={Boolean(shortlisted)}
               aria-label={
                 shortlisted ? `Remove ${stay.name} from the shortlist` : `Shortlist ${stay.name}`

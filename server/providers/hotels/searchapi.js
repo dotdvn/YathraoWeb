@@ -2,7 +2,7 @@
  * Optional SearchApi.io hotel adapter — prepared, deliberately NOT enabled.
  *
  * Why it stays off: its hotel response shape, its licensing terms for resale
- * inside Yatrao and its per-search cost have not been verified against a real
+ * inside Yathrao and its per-search cost have not been verified against a real
  * account. The registry never calls this module until both `SEARCHAPI_KEY` is
  * set and `verified` is flipped by a maintainer after that check.
  *

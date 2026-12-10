@@ -307,9 +307,6 @@ export default function Offline() {
                   <Button size="sm" onClick={save}>
                     <RefreshCw size={13} /> Refresh from current trip
                   </Button>
-                  <Button variant="secondary" size="sm" to="/companion">
-                    Open companion
-                  </Button>
                 </div>
               </section>
             ) : (

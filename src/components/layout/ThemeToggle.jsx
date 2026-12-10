@@ -40,7 +40,7 @@ export default function ThemeToggle({ className, withLabel = false }) {
       aria-label={`Appearance: ${LABEL[preference]} (${resolved}). Switch to ${LABEL[nextThemePreference(preference)]}`}
       title={`Appearance: ${LABEL[preference]}`}
       className={cx(
-        "relative flex items-center gap-1.5 rounded-full border border-line bg-surface/70 px-2.5 py-2 text-[12px] font-semibold text-muted transition-colors hover:border-sage hover:text-forest",
+        "relative flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-full border border-line bg-surface/70 px-2.5 py-2 text-[12px] font-semibold text-muted transition-colors hover:border-sage hover:text-forest",
         className,
       )}
     >

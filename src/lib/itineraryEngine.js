@@ -1,5 +1,5 @@
 /**
- * Deterministic itinerary engine for Yatrao.
+ * Deterministic itinerary engine for Yathrao.
  *
  * Responsibilities are deliberately separated from any AI layer:
  *   preferences -> candidate pool -> zone plan -> ranked route -> capacity probe

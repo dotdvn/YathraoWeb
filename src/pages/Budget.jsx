@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
-  ArrowUpRight,
   BedDouble,
   BusFront,
   IndianRupee,
@@ -419,9 +418,6 @@ export default function Budget() {
                 <p className="text-[11px] text-muted">
                   Shared evenly: {inr(Math.round(actualTotalWithReserve / travellers))} per person.
                 </p>
-                <Button to="/vault" variant="secondary" size="sm">
-                  Receipts & documents <ArrowUpRight size={12} />
-                </Button>
               </div>
             </section>
           </div>

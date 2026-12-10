@@ -112,8 +112,8 @@ export function buildTripAlerts(trip, { now = new Date(), forecast = null } = {}
           title: `Day ${index + 1} has ${unvisited.length} unmarked stop${unvisited.length === 1 ? "" : "s"}`,
           detail: "Mark them visited or skipped so your progress total stays honest.",
           source: { label: "Your itinerary", detail: "Progress is stored on this device and synced when signed in", updatedAt: tripUpdated },
-          actionTo: "/companion",
-          actionLabel: "Open companion",
+          actionTo: "/plan",
+          actionLabel: "Open planner",
         });
       }
     }
@@ -160,7 +160,7 @@ export function buildTripAlerts(trip, { now = new Date(), forecast = null } = {}
       severity: "warning",
       title: "The plan is over your ceiling",
       detail: `Planned costs are ₹${planned.toLocaleString("en-IN")} against a ₹${budgetCap.toLocaleString("en-IN")} ceiling.`,
-      source: { label: "Yatrao budget plan", detail: "Calculated from your own expense inputs", updatedAt: tripUpdated },
+      source: { label: "Yathrao budget plan", detail: "Calculated from your own expense inputs", updatedAt: tripUpdated },
       actionTo: "/budget",
       actionLabel: "Adjust the plan",
     });
@@ -176,10 +176,10 @@ export function buildTripAlerts(trip, { now = new Date(), forecast = null } = {}
         kind: "stay",
         severity: "info",
         title: `Check-in at ${trip.stay.name} ${daysAway === 0 ? "today" : `in ${daysAway} day${daysAway === 1 ? "" : "s"}`}`,
-        detail: "Confirm the room and keep the confirmation in your travel vault. Check-in time is not live.",
+        detail: "Confirm the room and keep the confirmation with your trip. Check-in time is not live.",
         source: { label: "Your selected stay", detail: "From your trip plan; not a live reservation", updatedAt: tripUpdated },
-        actionTo: "/vault",
-        actionLabel: "Open travel vault",
+        actionTo: "/plan",
+        actionLabel: "Open planner",
       });
     }
   }
@@ -198,8 +198,8 @@ export function buildTripAlerts(trip, { now = new Date(), forecast = null } = {}
           ? `${trip.transport.service}. Keep the ticket and a photo ID handy.`
           : "Keep the ticket and a photo ID handy.",
         source: { label: "Your saved transport", detail: "From your trip plan; times are not live", updatedAt: tripUpdated },
-        actionTo: "/transport",
-        actionLabel: "Open transport",
+        actionTo: "/plan",
+        actionLabel: "Open planner",
       });
     }
 

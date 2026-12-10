@@ -6,7 +6,6 @@ import {
   CalendarDays,
   CalendarPlus,
   MapPin,
-  Navigation,
   Plus,
   Ticket,
   Trash2,
@@ -174,7 +173,7 @@ export default function Trips() {
                       {group.id === "ongoing"
                         ? "Nothing is running today. Your next trip will appear here on its start date."
                         : group.id === "upcoming"
-                          ? "No upcoming trips. Start with dates and Yatrao will draft the first plan."
+                          ? "No upcoming trips. Start with dates and Yathrao will draft the first plan."
                           : "Completed trips will be archived here."}
                     </div>
                   ) : (
@@ -277,16 +276,6 @@ export default function Trips() {
                                         >
                                           <Trash2 size={13} />
                                         </button>
-                                        {status !== "completed" ? (
-                                          <Button
-                                            to={`/companion`}
-                                            size="xs"
-                                            variant="ghost"
-                                            onClick={() => loadTrip(saved)}
-                                          >
-                                            <Navigation size={11} /> Companion
-                                          </Button>
-                                        ) : null}
                                         <Button size="xs" variant="secondary" onClick={() => openSaved(saved)}>
                                           Open <ArrowRight size={11} />
                                         </Button>

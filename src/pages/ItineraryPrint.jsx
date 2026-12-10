@@ -122,7 +122,7 @@ export default function ItineraryPrint() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#12281e]/85 via-[#12281e]/25 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-5 text-cream print:p-4">
             <p className="text-[9px] font-bold tracking-[0.22em] text-cream/80 uppercase">
-              Yatrao · itinerary
+              Yathrao · itinerary
             </p>
             <h1 className="mt-1 font-serif text-[30px] leading-[1.02] tracking-[-0.02em] sm:text-[38px] print:text-[26px]">
               {trip.name}
@@ -309,7 +309,7 @@ export default function ItineraryPrint() {
         </section>
 
         <footer className="mt-6 flex items-center justify-between border-t border-line pt-2 text-[8px] text-muted">
-          <span>Yatrao · {trip.name}</span>
+          <span>Yathrao · {trip.name}</span>
           <span>
             Generated {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
           </span>

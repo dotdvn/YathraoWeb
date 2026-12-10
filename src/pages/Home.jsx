@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import Hero from "../components/home/Hero";
+import ProductShowcase from "../components/home/ProductShowcase";
 import SectionHeading from "../components/ui/SectionHeading";
 import Button from "../components/ui/Button";
 import Reveal from "../components/ui/Reveal";
@@ -89,21 +90,21 @@ const steps = [
   {
     icon: CalendarDays,
     title: "Say where and when",
-    copy: "Starting town, destination, dates and people. Every field stays editable; nothing is locked in.",
+    copy: "Tell us where you start, where you are going, when, and who is coming. You can change any of it later.",
     to: "/start",
     link: "Start a trip",
   },
   {
     icon: Compass,
     title: "Choose what you actually want",
-    copy: "Attractions, cafés and a bed for the night. Yatrao suggests; you decide what makes the plan.",
+    copy: "Pick the sights, the cafés and a bed for the night. We suggest things. You keep what fits.",
     to: "/plan",
     link: "Open the planner",
   },
   {
     icon: Wallet,
     title: "See the real total",
-    copy: "Rooms, food, entries and travel in one budget — with what is verified and what is an estimate.",
+    copy: "Rooms, food, tickets and travel in one budget, with the real numbers and the guesses kept apart.",
     to: "/budget",
     link: "Open the budget",
   },
@@ -113,17 +114,17 @@ const honest = [
   {
     icon: Radio,
     title: "Rates carry a label",
-    copy: "Live, cached or estimated is printed on every price. Nothing becomes a quote by looking like one.",
+    copy: "Every price says live, cached or estimated. A guess never gets to look like a quote.",
   },
   {
     icon: MapIcon,
     title: "Routes from real coordinates",
-    copy: "Distances and walking times come from the places themselves, not a decorative map.",
+    copy: "Distances and walk times come from the places themselves, not from a pretty map.",
   },
   {
     icon: ShieldCheck,
     title: "Your trip is yours",
-    copy: "Signed in, it lives in your account. Signed out, it stays in this browser. Never public.",
+    copy: "Signed in, it sits in your account. Signed out, it stays in this browser. Either way, it's private.",
   },
 ];
 
@@ -223,6 +224,8 @@ export default function Home() {
     <>
       <Hero />
 
+      <ProductShowcase />
+
       <section className="mx-auto mt-14 max-w-[1560px] px-5 lg:mt-20 lg:px-8">
         <SectionHeading
           index="01"
@@ -233,19 +236,19 @@ export default function Home() {
               <span className="display text-forest italic">slowing down</span> for
             </>
           }
-          description="Six places in the south, chosen for the kind of trip where the travelling is part of the point."
+          description="Six places in the south we keep going back to. Go for the journey as much as the destination."
           action={{ label: "All destinations", to: "/explore" }}
         />
         <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 no-scrollbar sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {destinations.map((destination, index) => (
-            <Reveal key={destination.slug} delay={index * 40} className="w-[280px] shrink-0 sm:w-auto opacity-95 transition-opacity duration-500 hover:opacity-100 hover:shadow-soft hover:border-sage/20 rounded-lg interactive-card">
+            <Reveal key={destination.slug} delay={index * 40} className="w-[280px] shrink-0 sm:w-auto">
               <DestinationCard destination={destination} index={index} />
             </Reveal>
           ))}
         </div>
         <p className="mt-4 text-[11px] leading-relaxed text-muted">
-          Nightly prices are seasonal planning estimates for a mid-range double room, not live rates.
-          Open a destination to search real rooms for your dates.
+          Those nightly prices are rough seasonal guesses for a mid-range room, not live rates.
+          Open a place to see real rooms for your dates.
         </p>
       </section>
 
@@ -259,7 +262,7 @@ export default function Home() {
               <span className="display text-forest italic">slowly</span>
             </>
           }
-          description="Five frames from the places in our notes. Open one, or start with the map and follow the coast."
+          description="Five photos we never got around to posting. Open one, or start on the map and follow the coast."
           action={{ label: "Open the map", to: "/explore?view=map" }}
         />
         <div className="mt-7 grid gap-2 sm:grid-cols-2 lg:h-[560px] lg:grid-cols-4 lg:grid-rows-2">
@@ -322,7 +325,7 @@ export default function Home() {
                 <span className="display text-forest italic">actually</span> after?
               </>
             }
-            description="Not a filter for its own sake — pick the feeling, then narrow by budget and season."
+            description="Start with the feeling you want. Then narrow it down by budget and season."
             action={{ label: "Browse everything", to: "/explore" }}
           />
           <div className="mt-7 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -364,7 +367,7 @@ export default function Home() {
               <span className="display text-forest italic">tell a friend</span> about
             </>
           }
-          description="A performance, a walk, a slow crossing. Each one points at a real place already in the planner."
+          description="A performance, a walk, a slow crossing. Each one is a real place you can add to your plan."
           action={{ label: "Food & cafés", to: "/eat" }}
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -423,7 +426,7 @@ export default function Home() {
                 <span className="display text-forest italic">through</span> the map
               </>
             }
-            description="The dishes that make a place worth the detour — and the corner of the app where you put them into a real meal slot."
+            description="The dishes worth the detour, and the spot where you slot them into a real meal."
             action={{ label: "Browse food & cafés", to: "/eat" }}
           />
           <div className="mt-7 grid gap-4 sm:grid-cols-3">
@@ -468,7 +471,7 @@ export default function Home() {
               <span className="display text-forest italic">worth waking up</span> in
             </>
           }
-          description="Heritage houses, tea-estate cottages and cabins on the water. Every nightly figure is a planning estimate, labelled where it appears."
+          description="Heritage houses, tea-estate cottages and cabins on the water. Each nightly figure is an estimate, and it says so."
           action={{ label: "Find a stay", to: "/stays" }}
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -513,7 +516,7 @@ export default function Home() {
           ))}
         </div>
         <p className="caption mt-3">
-          Curated sample stays used when no live provider is configured. Prices are estimates, not quotes.
+          These are our sample stays, used when no live provider is set up. The prices are estimates, not quotes.
         </p>
       </section>
 
@@ -527,7 +530,7 @@ export default function Home() {
               <span className="display text-forest italic">recommending</span>
             </>
           }
-          description="A starting point, not a script. Open a collection, then make it yours in the planner."
+          description="A starting point, not a script. Open one, then change whatever you like."
         />
         <div className="mt-7 grid gap-4 lg:grid-cols-2">
           {collections.map((collection, index) => {
@@ -583,23 +586,23 @@ export default function Home() {
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <div className="grid overflow-hidden rounded-[14px] border border-line bg-surface lg:grid-cols-[0.82fr_1.18fr]">
           <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-9">
-            <p className="geo-label mb-2.5"><span className="section-no mr-2 not-italic">08</span>The map, not a mockup</p>
+            <p className="geo-label mb-2.5"><span className="section-no mr-2 not-italic">08</span>A real map, not a drawing</p>
             <h2 className="display max-w-[18ch] text-[30px] leading-[1.05] text-ink sm:text-[36px]">
               Six places, one honest map.
             </h2>
             <p className="mt-3 max-w-md text-[13px] leading-relaxed text-muted text-pretty">
-              Every pin is a destination we have written about, placed at its real coordinates.
-              Pan, zoom and pick a pin to open the guide. Live place search finds the rest of India.
+              Every pin is a place we have actually written about, sitting where it really is.
+              Drag, zoom, tap a pin to read the guide. Search finds everywhere else in India.
             </p>
             <ul className="mt-4 space-y-1.5 text-[11.5px] text-muted">
               <li className="flex items-center gap-2">
-                <Check size={12} className="text-sage-strong" /> OpenStreetMap coordinates, not decorative pins
+                <Check size={12} className="text-sage-strong" /> Each pin sits where the place really is
               </li>
               <li className="flex items-center gap-2">
-                <Check size={12} className="text-sage-strong" /> Curated guides and live places in one view
+                <Check size={12} className="text-sage-strong" /> Our guides and live search results on one map
               </li>
               <li className="flex items-center gap-2">
-                <Check size={12} className="text-sage-strong" /> No invented hotels or ratings on the map
+                <Check size={12} className="text-sage-strong" /> No made-up hotels or ratings on the map
               </li>
             </ul>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -721,13 +724,13 @@ export default function Home() {
       <section className="mt-16 border-y border-line bg-shell/55 lg:mt-24">
         <div className="mx-auto grid max-w-[1560px] gap-10 px-5 py-12 lg:grid-cols-[0.9fr_1.4fr] lg:gap-14 lg:px-8 lg:py-16">
           <div>
-            <p className="geo-label mb-2.5"><span className="section-no mr-2 not-italic">10</span>How Yatrao works</p>
+            <p className="geo-label mb-2.5"><span className="section-no mr-2 not-italic">10</span>How it works</p>
             <h2 className="display max-w-[18ch] text-[32px] text-ink sm:text-[38px]">
               Plan the plan first. Then the fun.
             </h2>
             <p className="mt-3 max-w-sm text-[13.5px] leading-relaxed text-muted text-pretty">
-              Most trip planning goes wrong at the last step: the total. Yatrao keeps the arithmetic
-              inside every decision, so a trip costs what you think it costs.
+              Most plans fall apart at the last step: the bill. Yathrao keeps the maths inside every
+              choice, so the trip costs what you thought it would.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Button to="/start" size="md">
@@ -767,14 +770,14 @@ export default function Home() {
       <section className="mx-auto mt-16 max-w-[1560px] px-5 lg:mt-24 lg:px-8">
         <SectionHeading
           index="11"
-          eyebrow="No invented numbers"
+          eyebrow="Straight answers"
           title={
             <>
-              What is <span className="display text-forest italic">live</span>, and what is an
-              estimate
+              You can tell what is <span className="display text-forest italic">live</span>, and what
+              is a guess
             </>
           }
-          description="A travel site is only useful if you can tell the difference. This is where each figure comes from."
+          description="A travel site only helps if you can spot the difference. Here is where each number comes from."
         />
         <div className="mt-7 grid gap-4 sm:grid-cols-3">
           {honest.map((item, index) => (
@@ -783,16 +786,16 @@ export default function Home() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage-soft text-forest">
                   <item.icon size={15} strokeWidth={1.8} />
                 </span>
-                <h3 className="mt-3.5 text-[13.5px] font-bold text-ink">{item.title}</h3>
-                <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{item.copy}</p>
+                <h3 className="mt-3.5 text-[14px] font-bold text-ink">{item.title}</h3>
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink/70">{item.copy}</p>
               </div>
             </Reveal>
           ))}
         </div>
         <p className="mt-4 flex flex-wrap items-center gap-2 text-[11px] leading-relaxed text-muted">
           <Check size={12} className="text-sage-strong" />
-          Hotel rates are labelled by the booking provider; places and distances come from
-          OpenStreetMap. Forecasts and timetables are marked as estimates until a provider confirms them.
+          Booking providers label their own hotel rates. Places and distances come from
+          OpenStreetMap. Weather and timetables stay marked as estimates until someone confirms them.
         </p>
       </section>
 

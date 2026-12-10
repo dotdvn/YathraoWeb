@@ -35,7 +35,7 @@ const FIELD = "input";
 function Group({ title, hint, options, values, onToggle, className = "" }) {
   return (
     <fieldset className={className}>
-      <legend className="label">{title}</legend>
+      {title ? <legend className="label">{title}</legend> : null}
       {hint ? <p className="-mt-1 mb-2 text-[10.5px] leading-snug text-muted">{hint}</p> : null}
       <div className="flex flex-wrap gap-1.5">
         {options.map((option) => {
@@ -118,7 +118,7 @@ export default function Profile() {
     <>
       <PageHeader
         eyebrow="Profile & preferences"
-        title="Tell Yatrao how you"
+        title="Tell Yathrao how you"
         accent="actually travel"
         description="These choices tune suggestions and the starting point of a new plan. They never hide a place or stop you choosing something else."
         breadcrumb={[{ label: "Home", to: "/" }, { label: "Profile" }]}
@@ -248,16 +248,16 @@ export default function Profile() {
                 </div>
               </div>
 
-              <fieldset>
-                <legend className="label flex items-center gap-1.5">
+              <div>
+                <p className="label flex items-center gap-1.5">
                   <Accessibility size={11} className="text-sage" /> Accessibility needs
-                </legend>
+                </p>
                 <Group
                   options={ACCESSIBILITY_CHOICES}
                   values={preferences.accessibility}
                   onToggle={(value) => toggle("accessibility", value)}
                 />
-              </fieldset>
+              </div>
 
               <div className="grid gap-2 sm:grid-cols-3">
                 {[

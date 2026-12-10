@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
@@ -40,6 +40,8 @@ export function AuthProvider({ children }) {
   const [mode, setMode] = useState(isFirebaseConfigured ? "firebase" : "local");
   const [ready, setReady] = useState(!isFirebaseConfigured ? false : true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [authPrompt, setAuthPrompt] = useState(null);
+  const pendingActionRef = useRef(null);
 
   // ---- Firebase Auth: one listener owns the session -------------------------
   useEffect(() => {
@@ -109,6 +111,16 @@ export function AuthProvider({ children }) {
         setUser(profile);
         writeStore("user", profile);
         setDialogOpen(false);
+        const pendingSignIn = pendingActionRef.current;
+        pendingActionRef.current = null;
+        setAuthPrompt(null);
+        if (pendingSignIn) {
+          try {
+            await pendingSignIn();
+          } catch {
+            /* ignore */
+          }
+        }
         return profile;
       } catch (err) {
         // A legacy local draft could exist from before Firebase was configured.
@@ -126,6 +138,16 @@ export function AuthProvider({ children }) {
     writeStore("user", data.user);
     setUser(data.user);
     setDialogOpen(false);
+    const pendingLocal = pendingActionRef.current;
+    pendingActionRef.current = null;
+    setAuthPrompt(null);
+    if (pendingLocal) {
+      try {
+        await pendingLocal();
+      } catch {
+        /* ignore */
+      }
+    }
     return data.user;
   }, [mode]);
 
@@ -147,6 +169,16 @@ export function AuthProvider({ children }) {
     setUser(profile);
     writeStore("user", profile);
     setDialogOpen(false);
+    const pendingSignUp = pendingActionRef.current;
+    pendingActionRef.current = null;
+    setAuthPrompt(null);
+    if (pendingSignUp) {
+      try {
+        await pendingSignUp();
+      } catch {
+        /* ignore */
+      }
+    }
     return { user: profile, session: true };
   }, [mode]);
 
@@ -161,6 +193,16 @@ export function AuthProvider({ children }) {
     setUser(profile);
     writeStore("user", profile);
     setDialogOpen(false);
+    const pendingGoogle = pendingActionRef.current;
+    pendingActionRef.current = null;
+    setAuthPrompt(null);
+    if (pendingGoogle) {
+      try {
+        await pendingGoogle();
+      } catch {
+        /* ignore */
+      }
+    }
     return profile;
   }, [mode]);
 
@@ -222,8 +264,26 @@ export function AuthProvider({ children }) {
       resetPassword,
       saveProfile,
       signOut,
-      openAuth: () => setDialogOpen(true),
-      closeAuth: () => setDialogOpen(false),
+      openAuth: () => {
+        pendingActionRef.current = null;
+        setAuthPrompt(null);
+        setDialogOpen(true);
+      },
+      closeAuth: () => {
+        pendingActionRef.current = null;
+        setAuthPrompt(null);
+        setDialogOpen(false);
+      },
+      requestAuth: (prompt, action) => {
+        pendingActionRef.current = typeof action === "function" ? action : null;
+        setAuthPrompt(prompt || null);
+        setDialogOpen(true);
+      },
+      clearAuthPrompt: () => {
+        pendingActionRef.current = null;
+        setAuthPrompt(null);
+      },
+      authPrompt,
       authOpen: dialogOpen,
     }),
     [
@@ -237,6 +297,7 @@ export function AuthProvider({ children }) {
       saveProfile,
       signOut,
       dialogOpen,
+      authPrompt,
     ],
   );
 

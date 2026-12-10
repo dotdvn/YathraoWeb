@@ -33,7 +33,7 @@ const server = app.listen(env.port, "127.0.0.1", () => {
   const s = providerStatus();
   const firebase = firebaseStatus();
   console.log(
-    `Yatrao API on http://127.0.0.1:${env.port} (backend: firestore, auth: ${s.auth}, places: ${s.places})`,
+    `Yathrao API on http://127.0.0.1:${env.port} (backend: firestore, auth: ${s.auth}, places: ${s.places})`,
   );
   if (!firebase.configured) {
     console.log(

@@ -33,6 +33,7 @@ import { applyFoodSelection } from "../lib/itineraryEngine";
 import { haversineKm, inr, duration } from "../lib/format";
 import { readStore, writeStore } from "../lib/storage";
 import { useTrip } from "../context/TripContext";
+import { useProtectedAction } from "../lib/useProtectedAction";
 import { useToast } from "../context/ToastContext";
 import cx from "../lib/cx";
 
@@ -74,6 +75,7 @@ export default function Eat() {
   const [params] = useSearchParams();
   const { trip, setTrip, budget } = useTrip();
   const toast = useToast();
+  const protect = useProtectedAction();
   const [destination, setDestination] = useState(params.get("destination") || "All");
   const [term, setTerm] = useState("");
   const [cuisines, setCuisines] = useState([]);
@@ -184,6 +186,7 @@ export default function Eat() {
 
   const commitAdd = () => {
     if (!adding) return;
+    const doCommit = () => {
     const day = trip.days.find((entry) => entry.id === dayId) || trip.days[0];
     if (!day) {
       toast("Open the planner and add a day first.", "error");
@@ -216,6 +219,16 @@ export default function Eat() {
         trip.days.findIndex((entry) => entry.id === day.id) + 1
       }${result.fits ? "" : ` — the day is tight: ${result.reason}`}`,
     );
+  };
+
+  protect(
+    {
+      title: "Sign in to add to your itinerary",
+      description:
+        "Create an account to save this food stop into your trip plan.",
+    },
+    doCommit,
+  );
   };
 
   const activeFilters = cuisines.length + diets.length + prices.length + types.length;
@@ -598,7 +611,7 @@ export default function Eat() {
         open={Boolean(adding)}
         onClose={() => setAdding(null)}
         title={adding ? `Add ${adding.name}` : "Add a food stop"}
-        description="Choose the day and the meal. Yatrao will check the day's neighbourhood and time budget before adding it."
+        description="Choose the day and the meal. Yathrao will check the day's neighbourhood and time budget before adding it."
         footer={
           <div className="flex items-center justify-between gap-3">
             <p className="text-[10.5px] text-muted">

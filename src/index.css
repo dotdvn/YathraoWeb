@@ -5,7 +5,7 @@
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 
-  /* Yatrao palette — warm ivory, forest, sage, terracotta. */
+  /* Yathrao palette — warm ivory, forest, sage, terracotta. */
   --color-cream: #f7f5ef; /* warm ivory */
   --color-shell: #eeeae0; /* soft cream */
   --color-surface: #fffefa; /* warm paper white */
@@ -42,6 +42,7 @@
   body {
     @apply bg-cream font-sans text-ink antialiased;
     font-variant-numeric: tabular-nums;
+    overflow-x: hidden;
   }
 
   ::selection {
@@ -80,7 +81,7 @@
   }
 }
 
-/* Leaflet, tuned to the Yatrao palette -------------------------------- */
+/* Leaflet, tuned to the Yathrao palette -------------------------------- */
 .leaflet-container {
   font-family: inherit;
   background: #eef1e8;

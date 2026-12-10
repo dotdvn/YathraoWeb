@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BedDouble,
   BookOpen,
-  BusFront,
   CalendarDays,
   Compass,
   CornerDownLeft,
@@ -44,12 +43,9 @@ const PAGES = [
   { label: "Share trip", to: "/share", icon: CalendarDays, keywords: "link read-only public" },
   { label: "Cover designer", to: "/cover", icon: Sparkles, keywords: "cover photo title theme" },
   { label: "Offline copy", to: "/offline", icon: CalendarDays, keywords: "snapshot download saved" },
-  { label: "Getting there", to: "/transport", icon: BusFront, keywords: "train bus flight ferry" },
   { label: "Budget", to: "/budget", icon: Wallet, keywords: "cost money spend" },
   { label: "My trips", to: "/trips", icon: Wallet, keywords: "saved trips" },
-  { label: "Trip companion", to: "/companion", icon: Sparkles, keywords: "today offline next stop" },
   { label: "Profile & preferences", to: "/profile", icon: Compass, keywords: "account settings pace diet" },
-  { label: "Travel vault", to: "/vault", icon: CalendarDays, keywords: "documents tickets bookings" },
 ];
 
 const GROUP_ORDER = [
@@ -320,7 +316,7 @@ export default function CommandPalette({ open, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search Yatrao"
+        aria-label="Search Yathrao"
         className="relative w-full max-w-xl overflow-hidden rounded-[14px] border border-line bg-surface shadow-lift animate-rise"
       >
         <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
@@ -411,7 +407,7 @@ export default function CommandPalette({ open, onClose }) {
               to open
             </span>
           </span>
-          <span className="hidden sm:block">Yatrao quick search</span>
+          <span className="hidden sm:block">Yathrao quick search</span>
         </div>
       </div>
     </div>,

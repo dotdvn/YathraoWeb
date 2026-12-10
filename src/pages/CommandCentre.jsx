@@ -146,9 +146,6 @@ export default function CommandCentre() {
             <Button to="/plan" variant="secondary" size="sm">
               <CalendarDays size={13} /> Open planner
             </Button>
-            <Button to="/companion" size="sm">
-              <Compass size={13} /> Today
-            </Button>
           </>
         }
       />
@@ -432,9 +429,6 @@ export default function CommandCentre() {
             <section className="rounded-[12px] border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[13.5px] font-bold text-ink">Upcoming bookings</h2>
-                <Link to="/vault" className="text-[11px] font-semibold text-forest hover:underline">
-                  Vault
-                </Link>
               </div>
               {bookings.length ? (
                 <ul className="mt-3 space-y-2">
@@ -452,7 +446,7 @@ export default function CommandCentre() {
                 </ul>
               ) : (
                 <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-                  No dated bookings yet. Add tickets and confirmations in the travel vault.
+                  No dated bookings yet.
                 </p>
               )}
             </section>
