@@ -258,7 +258,7 @@ export default function Explore() {
         <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-7">
           <div>
             <p className="eyebrow mb-1.5">Editor&rsquo;s shortlist</p>
-            <h2 className="font-serif text-[25px] leading-tight text-ink sm:text-[29px]">
+            <h2 className="font-display text-[25px] leading-tight text-ink sm:text-[29px]">
               Six places we would send a friend
             </h2>
           </div>
@@ -353,7 +353,7 @@ export default function Explore() {
                 <img src={selected.image} alt={selected.imageAlt} className="h-40 w-full object-cover" />
                 <div className="p-4">
                   <p className="eyebrow">{selected.state} · {selected.season}</p>
-                  <h3 className="mt-1 font-serif text-[23px] leading-tight text-ink">{selected.name}</h3>
+                  <h3 className="mt-1 font-display text-[23px] leading-tight text-ink">{selected.name}</h3>
                   <p className="mt-2 text-[12px] leading-relaxed text-muted">{selected.blurb}</p>
                   <p className="mt-2 text-[11px] text-muted">
                     From {inr(selected.fromPrice)} a night · {selected.idealNights} nights suggested
@@ -397,7 +397,7 @@ export default function Explore() {
                         "flex h-7 w-7 items-center justify-center rounded-full border shadow-soft transition-colors",
                         isSaved
                           ? "border-forest bg-forest text-cream"
-                          : "border-line bg-cream/95 text-forest hover:border-sage",
+                          : "border-line bg-ground/95 text-forest hover:border-sage",
                       )}
                     >
                       <Bookmark size={12} />
@@ -405,7 +405,7 @@ export default function Explore() {
                   </div>
                   <Link
                     to={`/start?destination=${encodeURIComponent(destination.name)}`}
-                    className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-1 rounded-full border border-line bg-cream/95 px-2.5 py-1 text-[10px] font-bold text-forest opacity-0 shadow-soft transition-opacity duration-300 group-hover:opacity-100 focus:opacity-100"
+                    className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-1 rounded-full border border-line bg-ground/95 px-2.5 py-1 text-[10px] font-bold text-forest opacity-0 shadow-soft transition-opacity duration-300 group-hover:opacity-100 focus:opacity-100"
                   >
                     <CalendarPlus size={10} /> Add to a trip
                   </Link>
@@ -437,7 +437,7 @@ export default function Explore() {
             <div className="flex items-end justify-between gap-3">
               <div>
                 <p className="eyebrow mb-1.5">On this device</p>
-                <h2 className="font-serif text-[23px] leading-tight text-ink">Recently viewed</h2>
+                <h2 className="font-display text-[23px] leading-tight text-ink">Recently viewed</h2>
               </div>
               <Link to="/" className="text-[11px] font-semibold text-forest hover:underline">
                 Back home

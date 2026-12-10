@@ -43,10 +43,10 @@ export default function About() {
               in control of their choices and budgets.
             </p>
             <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
-              Inspired by <em className="font-serif text-[15px] text-ink italic">yatra</em>, meaning journey,
+              Inspired by <em className="font-display text-[15px] text-ink italic">yatra</em>, meaning journey,
               Yathrao is built around one simple idea:
             </p>
-            <p className="mt-4 max-w-lg font-serif text-[20px] leading-tight text-forest italic">
+            <p className="mt-4 max-w-lg font-display text-[20px] leading-tight text-forest italic">
               Every journey, made easier.
             </p>
           </div>
@@ -97,7 +97,7 @@ export default function About() {
           </div>
 
           <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
-            <div className="grid grid-cols-[1fr_auto] gap-3 border-b border-line bg-cream/50 px-4 py-2.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
+            <div className="grid grid-cols-[1fr_auto] gap-3 border-b border-line bg-ground/50 px-4 py-2.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
               <span>In the prototype</span>
               <span>Status</span>
             </div>
@@ -123,7 +123,7 @@ export default function About() {
           <div className="flex items-start gap-3">
             <Database size={18} className="mt-0.5 shrink-0 text-sage" />
             <div>
-              <h2 className="text-[16px] font-bold text-ink">Built to grow into a real product</h2>
+              <h2 className="h-sub text-ink">Built to grow into a real product</h2>
               <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted">
                 The interface is deliberately separated from its data. Stays come from one module, transport from
                 another, and trips are persisted through a single storage layer — so changing the auth

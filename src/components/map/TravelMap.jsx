@@ -266,7 +266,7 @@ export default function TravelMap({
                   setShowSearch(false);
                   setQuery("");
                 }}
-                className="rounded p-1 text-muted hover:bg-cream hover:text-ink"
+                className="rounded p-1 text-muted hover:bg-ground hover:text-ink"
                 aria-label="Close map search"
               >
                 <X size={12} />

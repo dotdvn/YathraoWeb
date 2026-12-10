@@ -302,7 +302,7 @@ export default function Nearby() {
                   "rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition-colors",
                   filter === entry.id
                     ? "border-forest bg-forest text-cream"
-                    : "border-line bg-cream/60 text-ink hover:border-sage",
+                    : "border-line bg-ground/60 text-ink hover:border-sage",
                 )}
               >
                 {entry.label}
@@ -343,7 +343,7 @@ export default function Nearby() {
 
             <div className="min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[13.5px] font-bold text-ink">
+                <h2 className="h-panel">
                   {loading ? "Looking around…" : `${cards.length} place${cards.length === 1 ? "" : "s"} within ${RADII.find((r) => r.value === radius)?.label}`}
                 </h2>
                 <Badge tone={attribution ? "sage" : "neutral"}>{attribution ? "Live OSM" : "No live data"}</Badge>
@@ -367,7 +367,7 @@ export default function Nearby() {
                           onMouseEnter={() => setSelectedId(card.id)}
                         >
                           <div className="flex items-start gap-2.5">
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-cream text-sage-strong">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-ground text-sage-strong">
                               <Icon size={14} />
                             </span>
                             <div className="min-w-0 flex-1">
@@ -438,7 +438,7 @@ export default function Nearby() {
                 </div>
               ) : null}
 
-              <p className="mt-3 rounded-[9px] border border-line bg-cream/60 px-3 py-2 text-[10px] leading-relaxed text-muted">
+              <p className="mt-3 rounded-[9px] border border-line bg-ground/60 px-3 py-2 text-[10px] leading-relaxed text-muted">
                 OpenStreetMap has no live rates, reviews or guaranteed opening hours. Walk times use the app's
                 12 min/km estimate. Verify anything important with the business.
               </p>

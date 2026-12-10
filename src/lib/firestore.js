@@ -295,6 +295,7 @@ function tripHeader(uid, trip) {
   const stopCount = (trip.days || []).reduce((sum, day) => sum + (day.stops?.length || 0), 0);
   return {
     ownerId: uid,
+    sourceLocalId: trip.sourceLocalId ? String(trip.sourceLocalId).slice(0, 120) : null,
     name: String(trip.name || trip.destination || "My trip").slice(0, 120),
     destination: String(trip.destination || "").slice(0, 160),
     startDate: trip.startDate || null,
@@ -542,6 +543,7 @@ function shapeDays(daySnaps, itemSnaps) {
 function shapeTripDoc(id, data, days, expenses) {
   return {
     id,
+    sourceLocalId: data.sourceLocalId || null,
     name: data.name || "My trip",
     destination: data.destination || "",
     destinationLat: data.destinationLat ?? null,
@@ -614,6 +616,7 @@ export async function listTrips(uid) {
       const data = snap.data();
       return {
         id: snap.id,
+        sourceLocalId: data.sourceLocalId || null,
         name: data.name || "My trip",
         destination: data.destination || "",
         startDate: data.startDate || null,

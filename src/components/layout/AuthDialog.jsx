@@ -17,76 +17,10 @@ import Modal from "../ui/Modal";
 import Button from "../ui/Button";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
+import { friendlyError, needsGoogleSetup, onLoopbackIp } from "../../lib/authErrors";
 import cx from "../../lib/cx";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-const FIREBASE_ERRORS = {
-  "auth/invalid-credential": "Email or password is incorrect.",
-  "auth/invalid-login-credentials": "Email or password is incorrect.",
-  "auth/wrong-password": "Email or password is incorrect.",
-  "auth/user-not-found": "Email or password is incorrect.",
-  "auth/invalid-email": "That email address looks incomplete.",
-  "auth/missing-password": "Enter your password.",
-  "auth/email-already-in-use": "That email already has an account. Try signing in instead.",
-  "auth/weak-password": "Use a password with at least 6 characters.",
-  "auth/too-many-requests": "Too many attempts. Wait a minute and try again.",
-  "auth/user-disabled": "This account has been disabled. Contact support if that is unexpected.",
-  "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups and try again.",
-  "auth/popup-closed-by-user": null,
-  "auth/cancelled-popup-request": null,
-  "auth/network-request-failed": "We could not reach Firebase. Check your connection and try again.",
-  "auth/operation-not-allowed": "Google sign-in is not switched on for this Firebase project yet.",
-};
-
-const onLoopbackIp = () =>
-  typeof window !== "undefined" &&
-  (/^127\./.test(window.location.hostname) || window.location.hostname === "[::1]");
-
-/**
- * Firebase authorises `localhost` out of the box but not the bare 127.0.0.1
- * origin, which is the most common reason Google sign-in fails in development.
- */
-function domainMessage() {
-  if (typeof window === "undefined") return "Google sign-in is blocked for this domain.";
-  const { hostname, host, port, protocol } = window.location;
-  if (onLoopbackIp()) {
-    return (
-      `Google sign-in is blocked because Firebase does not authorise ${host}. ` +
-      `It authorises localhost by default — open the app at ${protocol}//localhost:${port} and it will work.`
-    );
-  }
-  return (
-    `Google sign-in is blocked because ${hostname} is not an authorised Firebase domain. ` +
-    "Add it in Firebase → Authentication → Settings → Authorized domains."
-  );
-}
-
-function friendlyError(err) {
-  const code = String(err?.code || "");
-  if (code === "auth/unauthorized-domain") return domainMessage();
-  if (code in FIREBASE_ERRORS) {
-    const mapped = FIREBASE_ERRORS[code];
-    if (mapped === null) return "";
-    return mapped;
-  }
-  const message = String(err?.message || "");
-  if (/provider is not enabled|operation-not-allowed/i.test(message)) {
-    return "Google sign-in is not switched on for this Firebase project yet.";
-  }
-  if (/unauthorized domain|auth\/unauthorized-domain/i.test(message)) {
-    return domainMessage();
-  }
-  return message || "Something went wrong. Please try again.";
-}
-
-const needsGoogleSetup = (err) => {
-  const code = String(err?.code || "");
-  return (
-    code === "auth/operation-not-allowed" ||
-    /provider is not enabled|operation-not-allowed/i.test(String(err?.message || ""))
-  );
-};
 
 function GoogleMark({ size = 16 }) {
   return (
@@ -151,7 +85,7 @@ function AuthPanel() {
       />
       <div className="relative">
         <p className="text-[10px] font-bold tracking-[0.24em] text-cream/60 uppercase">Yathrao</p>
-        <h3 className="mt-5 font-serif text-[31px] leading-[1.08] text-cream">
+        <h3 className="mt-5 font-display text-[31px] leading-[1.08] text-cream">
           Trips that add up,
           <br />
           <em className="italic text-cream/85">before you go.</em>
@@ -159,7 +93,7 @@ function AuthPanel() {
         <ul className="mt-7 space-y-3">
           {points.map((point) => (
             <li key={point} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-cream/80">
-              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-cream/15">
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-ground/15">
                 <Check size={10} strokeWidth={3} />
               </span>
               {point}
@@ -429,7 +363,7 @@ export default function AuthDialog() {
           <p className="text-center text-[13px] leading-relaxed text-ink">
             Google sign-in isn&apos;t switched on for this Firebase project yet.
           </p>
-          <ol className="space-y-2.5 rounded-[10px] border border-line bg-cream/70 p-3.5 text-[12px] leading-relaxed text-muted">
+          <ol className="space-y-2.5 rounded-[10px] border border-line bg-ground/70 p-3.5 text-[12px] leading-relaxed text-muted">
             <li>
               <span className="font-semibold text-ink">1.</span> In the Firebase console open{" "}
               <span className="font-semibold text-ink">
@@ -609,7 +543,7 @@ export default function AuthDialog() {
 
               {/* Local mode keeps the demo form single-step. */}
               {!fbMode && (
-                <div className="flex gap-2.5 rounded-[8px] border border-line bg-cream/70 px-3 py-2.5 text-[11.5px] leading-relaxed text-muted">
+                <div className="flex gap-2.5 rounded-[8px] border border-line bg-ground/70 px-3 py-2.5 text-[11.5px] leading-relaxed text-muted">
                   <ShieldCheck size={15} className="mt-0.5 shrink-0 text-sage" />
                   <p>
                     Demo mode: your email starts a local session — no password, nothing shared with
@@ -619,7 +553,7 @@ export default function AuthDialog() {
               )}
 
               {fbMode && (
-                <div className="flex gap-2.5 rounded-[8px] border border-line bg-cream/70 px-3 py-2.5 text-[11.5px] leading-relaxed text-muted">
+                <div className="flex gap-2.5 rounded-[8px] border border-line bg-ground/70 px-3 py-2.5 text-[11.5px] leading-relaxed text-muted">
                   <ShieldCheck size={15} className="mt-0.5 shrink-0 text-sage" />
                   <p>
                     Secured by Firebase Authentication. Your trips are private to your account.

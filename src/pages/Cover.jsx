@@ -104,7 +104,7 @@ export default function Cover() {
                 <p className={cx("text-[10px] font-bold tracking-[0.18em] uppercase", theme.light ? "text-ink/55" : "text-cream/65")}>
                   {trip.destination || "Destination not set"} · {trip.days.length} day{trip.days.length === 1 ? "" : "s"}
                 </p>
-                <h2 className="mt-2 max-w-[24ch] font-serif text-[34px] leading-[0.98] sm:text-[48px]">
+                <h2 className="mt-2 max-w-[24ch] font-display text-[34px] leading-[0.98] sm:text-[48px]">
                   {draft.title || "Untitled trip"}
                 </h2>
                 <p className={cx("mt-2 max-w-lg text-[12px] leading-relaxed", theme.light ? "text-ink/70" : "text-cream/78")}>
@@ -116,7 +116,7 @@ export default function Cover() {
                       key={chip}
                       className={cx(
                         "rounded-full px-2.5 py-1 text-[10px] font-semibold",
-                        theme.light ? "bg-ink/8 text-ink/75" : "bg-cream/14 text-cream/90",
+                        theme.light ? "bg-ink/8 text-ink/75" : "bg-ground/14 text-cream/90",
                       )}
                     >
                       {chip}
@@ -129,7 +129,7 @@ export default function Cover() {
                   Unsaved changes
                 </span>
               ) : (
-                <span className="absolute top-3 right-3 rounded-full bg-cream/90 px-2.5 py-1 text-[9.5px] font-bold text-forest shadow-soft">
+                <span className="absolute top-3 right-3 rounded-full bg-ground/90 px-2.5 py-1 text-[9.5px] font-bold text-forest shadow-soft">
                   <Check size={10} className="mr-1 inline" /> Saved
                 </span>
               )}
@@ -137,7 +137,7 @@ export default function Cover() {
 
             {/* Text */}
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <h2 className="h-panel flex items-center gap-1.5">
                 <Sparkles size={13} className="text-terra" /> Words
               </h2>
               <div className="mt-3 grid gap-3">
@@ -169,7 +169,7 @@ export default function Cover() {
 
           <aside className="space-y-3">
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <h2 className="h-panel flex items-center gap-1.5">
                 <Palette size={13} className="text-sage-strong" /> Tone
               </h2>
               <div className="mt-2.5 grid grid-cols-5 gap-1.5">
@@ -193,7 +193,7 @@ export default function Cover() {
             </section>
 
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <h2 className="h-panel flex items-center gap-1.5">
                 <ImageIcon size={13} className="text-sage-strong" /> Photograph
               </h2>
               <div className="mt-2.5 grid grid-cols-3 gap-1.5">
@@ -234,7 +234,7 @@ export default function Cover() {
               ) : null}
             </section>
 
-            <section className="rounded-[12px] border border-line bg-cream/60 p-4">
+            <section className="rounded-[12px] border border-line bg-ground/60 p-4">
               <p className="text-[10px] font-bold tracking-[0.12em] text-muted uppercase">Where it appears</p>
               <ul className="mt-1.5 space-y-1 text-[10.5px] text-muted">
                 <li>· Command centre cover band</li>

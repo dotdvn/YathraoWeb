@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Printer } from "lucide-react";
 import { useTrip } from "../context/TripContext";
 import { destinations } from "../data/destinations";
@@ -67,7 +67,16 @@ function RouteSketch({ stops, height = 132 }) {
 }
 
 export default function ItineraryPrint() {
-  const { trip, budget, tripEnd } = useTrip();
+  const { trip, budget, tripEnd, savedTrips, loadTrip } = useTrip();
+  const { tripId } = useParams();
+
+  // Direct links (e.g. from a trip card) load that itinerary first.
+  useEffect(() => {
+    if (!tripId || tripId === trip.id) return;
+    const saved = savedTrips.find((item) => item.id === tripId);
+    if (saved) loadTrip(saved).catch(() => {});
+    // savedTrips can arrive after mount for a signed-in traveller.
+  }, [tripId, savedTrips, trip.id, loadTrip]);
 
   const destination = destinations.find((item) =>
     (trip.destination || "").toLowerCase().includes(item.name.toLowerCase()),
@@ -124,7 +133,7 @@ export default function ItineraryPrint() {
             <p className="text-[9px] font-bold tracking-[0.22em] text-cream/80 uppercase">
               Yathrao · itinerary
             </p>
-            <h1 className="mt-1 font-serif text-[30px] leading-[1.02] tracking-[-0.02em] sm:text-[38px] print:text-[26px]">
+            <h1 className="mt-1 font-display text-[30px] leading-[1.02] tracking-[-0.02em] sm:text-[38px] print:text-[26px]">
               {trip.name}
             </h1>
             <p className="mt-1.5 text-[11.5px] text-cream/85">
@@ -146,14 +155,14 @@ export default function ItineraryPrint() {
           ].map((stat) => (
             <div key={stat.label}>
               <p className="text-[8.5px] font-bold tracking-[0.14em] text-muted uppercase">{stat.label}</p>
-              <p className="mt-0.5 font-serif text-[19px] leading-none text-ink">{stat.value}</p>
+              <p className="mt-0.5 font-display text-[19px] leading-none text-ink">{stat.value}</p>
             </div>
           ))}
         </section>
 
         {/* Schedule */}
         <section className="mt-5">
-          <h2 className="font-serif text-[22px] leading-tight tracking-[-0.01em] text-ink">
+          <h2 className="font-display text-[22px] leading-tight tracking-[-0.01em] text-ink">
             Day by day
           </h2>
           <p className="mt-0.5 text-[10px] text-muted">
@@ -168,7 +177,7 @@ export default function ItineraryPrint() {
               const dayFees = dayStops.reduce((sum, stop) => sum + (Number(stop.fee) || 0), 0);
               return (
                 <div key={day.id} className="break-inside-avoid rounded-[10px] border border-line print:rounded-none">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line bg-cream/60 px-3 py-2 print:bg-white">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line bg-ground/60 px-3 py-2 print:bg-white">
                     <p className="text-[11px] font-bold text-ink">
                       Day {index + 1} · {longDate(date)}
                     </p>

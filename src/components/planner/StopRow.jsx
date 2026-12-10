@@ -32,7 +32,7 @@ function NearbyCard({ item, onAdd, onPreview, onSave, onIgnore }) {
         {photo ? (
           <img src={photo} alt="" className="h-9 w-9 shrink-0 rounded-[4px] object-cover" loading="lazy" />
         ) : (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] bg-cream text-sage">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] bg-ground text-sage">
             <MapPin size={13} />
           </span>
         )}
@@ -239,7 +239,7 @@ export default function StopRow({
                   type="time"
                   value={stop.time}
                   onChange={(event) => onUpdate(dayId, stop.id, { time: event.target.value })}
-                  className="w-[74px] rounded-[6px] border border-line bg-cream/50 px-1.5 py-1 text-[11px] font-semibold text-ink focus:border-forest focus:outline-none"
+                  className="w-[74px] rounded-[6px] border border-line bg-ground/50 px-1.5 py-1 text-[11px] font-semibold text-ink focus:border-forest focus:outline-none"
                 />
                 <button
                   type="button"
@@ -298,7 +298,7 @@ export default function StopRow({
                   className={cx(
                     "rounded p-1 transition-colors",
                     stop.skipped
-                      ? "bg-cream text-ink"
+                      ? "bg-ground text-ink"
                       : "text-muted hover:bg-shell hover:text-ink",
                   )}
                   aria-label={stop.skipped ? `Unskip ${stop.name}` : `Skip ${stop.name}`}
@@ -376,7 +376,7 @@ export default function StopRow({
                   placeholder="Timing, tickets, who to ask for…"
                   onChange={(event) => setDraft(event.target.value)}
                   onBlur={() => onUpdate(dayId, stop.id, { notes: draft.trim() })}
-                  className="w-full resize-y rounded-[6px] border border-line bg-cream/40 px-2.5 py-2 text-[11.5px] leading-relaxed text-ink placeholder:text-muted/70 focus:border-forest focus:bg-surface focus:outline-none"
+                  className="w-full resize-y rounded-[6px] border border-line bg-ground/40 px-2.5 py-2 text-[11.5px] leading-relaxed text-ink placeholder:text-muted/70 focus:border-forest focus:bg-surface focus:outline-none"
                 />
               </div>
             )}
@@ -411,7 +411,7 @@ export default function StopRow({
         ) : null}
 
         {showNearby && nearby.length > 0 ? (
-          <div className="mt-2 rounded-[8px] border border-dashed border-line-strong/70 bg-cream/25 px-2 py-1.5">
+          <div className="mt-2 rounded-[8px] border border-dashed border-line-strong/70 bg-ground/25 px-2 py-1.5">
             <button
               type="button"
               onClick={() => setNearbyOpen((v) => !v)}

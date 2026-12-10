@@ -98,9 +98,9 @@ export default function Checklist() {
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <p className="eyebrow mb-1">Progress</p>
-                  <p className="text-[26px] leading-none font-bold tracking-[-0.02em] text-ink">
+                  <p className="stat-num">
                     {done}{" "}
-                    <span className="text-[13px] font-semibold text-muted">
+                    <span className="font-sans text-[12.5px] font-semibold tracking-normal text-muted">
                       of {items.length} packed
                     </span>
                   </p>
@@ -158,8 +158,8 @@ export default function Checklist() {
                     key={group}
                     className="overflow-hidden rounded-[12px] border border-line bg-surface"
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-line bg-cream/50 px-3.5 py-2">
-                      <h2 className="text-[12px] font-bold text-ink">
+                    <div className="flex items-center justify-between gap-2 border-b border-line bg-ground/50 px-3.5 py-2">
+                      <h2 className="font-display text-[19px] leading-none text-ink">
                         {group}
                       </h2>
                       <span className="text-[10px] text-muted">
@@ -238,7 +238,7 @@ export default function Checklist() {
 
           <aside className="space-y-3">
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <h2 className="flex items-center gap-1.5 font-display text-[20px] leading-tight text-ink">
                 <Sparkles size={14} className="text-terra" /> Templates
               </h2>
               <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
@@ -254,7 +254,7 @@ export default function Checklist() {
                         "rounded-[8px] border p-2.5 transition-colors",
                         active
                           ? "border-sage/70 bg-sage-soft/40"
-                          : "border-line bg-cream/40",
+                          : "border-line bg-ground/40",
                       )}
                     >
                       <button

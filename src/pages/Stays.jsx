@@ -400,7 +400,7 @@ export default function Stays() {
     <>
       <div className="lg:h-[calc(100dvh-68px)] lg:overflow-hidden">
         {/* Mobile Hotels / Map switch */}
-        <div className="sticky top-[68px] z-40 border-b border-line bg-cream/95 backdrop-blur-md lg:hidden">
+        <div className="sticky top-[68px] z-40 border-b border-line bg-ground/95 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-2 px-4 py-2">
             <div className="segmented" role="group" aria-label="Show hotels or map">
               <button
@@ -432,7 +432,7 @@ export default function Stays() {
           {/* LEFT: results */}
           <section
             className={cx(
-              "bg-cream lg:flex lg:h-full lg:w-[45%] lg:min-w-0 lg:flex-col lg:border-r lg:border-line",
+              "bg-ground lg:flex lg:h-full lg:w-[45%] lg:min-w-0 lg:flex-col lg:border-r lg:border-line",
               mobileView === "map" && "hidden lg:flex",
             )}
           >
@@ -440,7 +440,7 @@ export default function Stays() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="eyebrow">Stay finder</p>
-                  <h1 className="mt-1 truncate font-serif text-[23px] leading-tight text-ink">
+                  <h1 className="mt-1 truncate font-display text-[23px] leading-tight text-ink">
                     {status === "ready" ? (
                       <>
                         {visibleResults.length}{" "}
@@ -614,7 +614,7 @@ export default function Stays() {
                 {filtersOpen ? (
                   <div
                     id="stay-filters"
-                    className="mt-2 space-y-3 rounded-[9px] border border-line bg-cream/50 p-2.5"
+                    className="mt-2 space-y-3 rounded-[9px] border border-line bg-ground/50 p-2.5"
                   >
                     <div>
                       <div className="mb-1 flex items-baseline justify-between">
@@ -744,7 +744,7 @@ export default function Stays() {
               </form>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 border-b border-line bg-cream px-4 py-2 lg:px-5">
+            <div className="flex shrink-0 items-center gap-2 border-b border-line bg-ground px-4 py-2 lg:px-5">
               <p className="text-[11px] font-semibold text-ink">
                 {status === "ready" ? `${visibleResults.length} shown` : "—"}
               </p>

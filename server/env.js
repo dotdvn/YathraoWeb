@@ -24,6 +24,7 @@ const csv = (v) =>
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
+  host: process.env.HOST || "0.0.0.0",
   port: num(process.env.PORT, 8787),
   appOrigin: process.env.APP_ORIGIN || "http://127.0.0.1:5173",
   sessionSecret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),

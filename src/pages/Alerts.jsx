@@ -46,7 +46,7 @@ const SEVERITY = {
     badge: "sage",
     label: "Note",
     icon: Info,
-    frame: "border-line bg-cream/60",
+    frame: "border-line bg-ground/60",
     iconClass: "text-sage-strong",
   },
 };
@@ -204,7 +204,7 @@ export default function Alerts() {
                   "rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
                   filter === entry.id && !showDismissed
                     ? "border-forest bg-forest text-cream"
-                    : "border-line bg-cream/60 text-ink hover:border-sage",
+                    : "border-line bg-ground/60 text-ink hover:border-sage",
                 )}
               >
                 {entry.label}
@@ -219,7 +219,7 @@ export default function Alerts() {
                 "rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
                 showDismissed
                   ? "border-forest bg-forest text-cream"
-                  : "border-line bg-cream/60 text-ink hover:border-sage",
+                  : "border-line bg-ground/60 text-ink hover:border-sage",
               )}
             >
               Dismissed ({dismissed.length})
@@ -360,7 +360,7 @@ export default function Alerts() {
           </div>
         )}
 
-        <p className="mt-5 rounded-[10px] border border-line bg-cream/60 px-3.5 py-3 text-[10.5px] leading-relaxed text-muted">
+        <p className="mt-5 rounded-[10px] border border-line bg-ground/60 px-3.5 py-3 text-[10.5px] leading-relaxed text-muted">
           Alerts are advisory. Opening hours are only used when a curated record is marked verified; unverified
           hours never become a closure warning. Read and dismissed state is stored on this device
           {trip.startDate ? ` for the trip starting ${dateLabel(trip.startDate)}` : ""}.

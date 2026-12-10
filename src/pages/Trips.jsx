@@ -5,6 +5,11 @@ import {
   BedDouble,
   CalendarDays,
   CalendarPlus,
+  Cloud,
+  CloudOff,
+  Download,
+  HardDrive,
+  Loader2,
   MapPin,
   Plus,
   Ticket,
@@ -16,13 +21,13 @@ import PageHeader from "../components/ui/PageHeader";
 import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import Badge from "../components/ui/Badge";
+import CloudSaveDialog from "../components/trips/CloudSaveDialog";
 import { useTrip } from "../context/TripContext";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { dateLabel, inr, plural, todayISO } from "../lib/format";
 import { destinations } from "../data/destinations";
 import { readStore, writeStore } from "../lib/storage";
-import cx from "../lib/cx";
 
 const imageFor = (name = "") =>
   destinations.find((destination) => name.toLowerCase().includes(destination.name.toLowerCase()))?.image ||
@@ -58,6 +63,7 @@ const GROUPS = [
 export default function Trips() {
   const {
     savedTrips,
+    localTrips,
     trip,
     tripEnd,
     stopCount,
@@ -66,14 +72,20 @@ export default function Trips() {
     deleteSavedTrip,
     saveCurrentTrip,
     newTrip,
+    sync,
   } = useTrip();
   const { user, openAuth } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(null);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const [exporting, setExporting] = useState(null);
   const [savedDestinations, setSavedDestinations] = useState(() => readStore("savedDestinations", []));
   const [savedFood, setSavedFood] = useState(() => readStore("savedFood", []));
   const [savedStays, setSavedStays] = useState(() => readStore("savedStays", []));
+
+  const localCount = localTrips.length;
+  const guest = !user;
 
   const grouped = useMemo(() => {
     const groups = { ongoing: [], upcoming: [], completed: [] };
@@ -92,6 +104,27 @@ export default function Trips() {
     loadTrip(saved);
     navigate("/plan");
   };
+
+  const exportSaved = async (saved) => {
+    setExporting(saved.id);
+    try {
+      await loadTrip(saved);
+      navigate(`/plan/print/${encodeURIComponent(saved.id)}`);
+    } catch (err) {
+      toast(err.message || "Could not open the itinerary for printing.", "error");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const lastSynced = sync.lastSyncedAt
+    ? new Date(sync.lastSyncedAt).toLocaleString("en-IN", {
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : null;
 
   const startNew = () => navigate("/start");
 
@@ -124,9 +157,9 @@ export default function Trips() {
         breadcrumb={[{ label: "Home", to: "/" }, { label: "My trips" }]}
         action={
           <div className="flex items-center gap-2">
-            {!user ? (
-              <Button variant="secondary" size="sm" onClick={openAuth}>
-                <UserRound size={13} /> Sign in
+            {guest ? (
+              <Button variant="secondary" size="sm" onClick={() => setCloudOpen(true)}>
+                <Cloud size={13} /> Save to cloud
               </Button>
             ) : null}
             <Button size="sm" onClick={startNew}>
@@ -137,17 +170,52 @@ export default function Trips() {
       />
 
       <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
-        {!user ? (
+        {guest ? (
           <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[12px] leading-relaxed text-muted">
-              <span className="font-semibold text-ink">Working locally.</span> Trips you build now live in
-              this browser. Sign in to keep them on your account across devices.
+            <p className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
+              <HardDrive size={15} className="mt-0.5 shrink-0 text-sage-strong" />
+              <span>
+                <span className="font-semibold text-ink">Guest mode · saved on this device only.</span>{" "}
+                Your itineraries, hotels, restaurants, notes and expenses are stored in this browser.
+                They will not sync to another device, and clearing browser data or using private
+                browsing will erase them.{" "}
+                <button
+                  type="button"
+                  onClick={() => setCloudOpen(true)}
+                  className="font-semibold text-forest underline decoration-line-strong underline-offset-4 hover:decoration-forest"
+                >
+                  Keep them with an account
+                </button>
+                .
+              </span>
             </p>
             <Button variant="secondary" size="sm" onClick={openAuth} className="shrink-0">
-              Sign in
+              <UserRound size={13} /> Sign in
             </Button>
           </div>
-        ) : null}
+        ) : (
+          <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
+              <Cloud size={15} className="mt-0.5 shrink-0 text-sage-strong" />
+              <span>
+                <span className="font-semibold text-ink">
+                  Synced to your account{lastSynced ? ` · last saved ${lastSynced}` : ""}.
+                </span>{" "}
+                {localCount
+                  ? `${localCount} ${plural(localCount, "trip")} still live only on this device.`
+                  : "Everything on this device is already in your account."}
+              </span>
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCloudOpen(true)}
+              className="shrink-0"
+            >
+              <CloudOff size={13} /> {localCount ? "Import device trips" : "Cloud options"}
+            </Button>
+          </div>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-[1.55fr_0.75fr]">
           <div className="space-y-7">
@@ -158,7 +226,7 @@ export default function Trips() {
                 <section key={group.id}>
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <h2 className="text-[15px] font-bold text-ink">{group.label}</h2>
+                      <h2 className="font-display text-[20px] leading-none text-ink">{group.label}</h2>
                       <Badge tone={group.tone}>{rows.length}</Badge>
                     </div>
                     {group.id === "upcoming" ? (
@@ -184,27 +252,44 @@ export default function Trips() {
                         const image = saved.cover?.image || imageFor(saved.destination);
                         const title = saved.cover?.title || saved.name;
                         return (
-                          <li key={saved.id} className="surface overflow-hidden">
-                            <div className="grid sm:grid-cols-[170px_1fr]">
-                              <div className="relative h-32 overflow-hidden bg-shell sm:h-full">
+                          <li
+                            key={saved.id}
+                            className="group surface overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-sage/60 hover:shadow-soft"
+                          >
+                            <div className="grid sm:grid-cols-[190px_1fr]">
+                              <div className="relative h-36 overflow-hidden bg-shell sm:h-full">
                                 {image ? (
-                                  <img src={image} alt="" className="h-full w-full object-cover" />
+                                  <img
+                                    src={image}
+                                    alt=""
+                                    loading="lazy"
+                                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                                  />
                                 ) : (
                                   <div className="flex h-full items-center justify-center text-muted">
                                     <MapPin size={20} />
                                   </div>
                                 )}
-                                <span className="absolute top-2 left-2">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute inset-0 bg-gradient-to-t from-forest-deep/50 via-transparent to-transparent"
+                                />
+                                <span className="absolute top-2.5 left-2.5">
                                   <Badge tone={status === "ongoing" ? "forest" : "neutral"}>
                                     {status === "ongoing" ? "Now" : status === "upcoming" ? "Upcoming" : "Travelled"}
                                   </Badge>
                                 </span>
+                                <span className="absolute bottom-2.5 left-2.5 font-display text-[13px] text-cream/90 italic">
+                                  {dayCount(saved)} days
+                                </span>
                               </div>
-                              <div className="p-4">
+                              <div className="p-4 sm:p-5">
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                   <div className="min-w-0">
-                                    <h3 className="truncate text-[14.5px] font-bold text-ink">{title}</h3>
-                                    <p className="mt-0.5 text-[11px] text-muted">{saved.destination}</p>
+                                    <p className="geo-label text-[9px]">{saved.destination}</p>
+                                    <h3 className="mt-1 truncate font-display text-[22px] leading-tight text-ink">
+                                      {title}
+                                    </h3>
                                   </div>
                                   <div className="text-right">
                                     <p className="text-[15px] font-extrabold text-forest">{inr(saved.total || 0)}</p>
@@ -212,7 +297,7 @@ export default function Trips() {
                                   </div>
                                 </div>
 
-                                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-muted">
+                                <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2.5 text-[10.5px] text-muted">
                                   <span className="inline-flex items-center gap-1">
                                     <CalendarDays size={10} />
                                     {dateLabel(saved.startDate, { day: "numeric", month: "short" })} –{" "}
@@ -222,8 +307,7 @@ export default function Trips() {
                                       year: "numeric",
                                     })}
                                   </span>
-                                  <span>{dayCount(saved)} days</span>
-                                  <span>{saved.travellers} {plural(saved.travellers, "traveller")}</span>
+                                                                      <span>{saved.travellers} {plural(saved.travellers, "traveller")}</span>
                                   <span>{saved.stopCount ?? 0} stops</span>
                                 </p>
 
@@ -270,6 +354,20 @@ export default function Trips() {
                                       <>
                                         <button
                                           type="button"
+                                          onClick={() => exportSaved(saved)}
+                                          aria-label={`Export ${saved.name} as PDF`}
+                                          title="Print or save as PDF"
+                                          disabled={exporting === saved.id}
+                                          className="rounded p-1.5 text-muted transition-colors hover:bg-sage-soft hover:text-forest disabled:opacity-60"
+                                        >
+                                          {exporting === saved.id ? (
+                                            <Loader2 size={13} className="animate-spin" />
+                                          ) : (
+                                            <Download size={13} />
+                                          )}
+                                        </button>
+                                        <button
+                                          type="button"
                                           onClick={() => setConfirming(saved.id)}
                                           aria-label={`Delete ${saved.name}`}
                                           className="rounded p-1.5 text-muted transition-colors hover:bg-terra-soft hover:text-[#a4471f]"
@@ -297,9 +395,9 @@ export default function Trips() {
 
           <aside className="space-y-4">
             <section className="surface overflow-hidden">
-              <div className="border-b border-line bg-cream/50 px-4 py-3">
+              <div className="border-b border-line bg-ground/50 px-4 py-3">
                 <p className="eyebrow">Working draft</p>
-                <h2 className="mt-0.5 truncate text-[14px] font-bold text-ink">{trip.name}</h2>
+                <h2 className="mt-1 truncate font-display text-[20px] leading-tight text-ink">{trip.name}</h2>
               </div>
               <div className="p-4">
                 <p className="text-[11.5px] text-muted">
@@ -338,8 +436,8 @@ export default function Trips() {
 
             <section className="surface p-4">
               <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
-                  <MapPin size={12} className="text-sage" /> Saved destinations
+                <h2 className="h-panel flex items-center gap-1.5">
+                  <MapPin size={13} className="text-sage-strong" /> Saved destinations
                 </h2>
                 <Badge tone="neutral">{savedPlaces.length}</Badge>
               </div>
@@ -370,8 +468,8 @@ export default function Trips() {
 
             <section className="surface p-4">
               <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
-                  <UtensilsCrossed size={12} className="text-sage" /> Saved food
+                <h2 className="h-panel flex items-center gap-1.5">
+                  <UtensilsCrossed size={13} className="text-sage-strong" /> Saved food
                 </h2>
                 <Badge tone="neutral">{savedFood.length}</Badge>
               </div>
@@ -406,8 +504,8 @@ export default function Trips() {
 
             <section className="surface p-4">
               <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 text-[12px] font-bold text-ink">
-                  <BedDouble size={12} className="text-sage" /> Shortlisted stays
+                <h2 className="h-panel flex items-center gap-1.5">
+                  <BedDouble size={13} className="text-sage-strong" /> Shortlisted stays
                 </h2>
                 <Badge tone="neutral">{savedStays.length}</Badge>
               </div>
@@ -443,12 +541,16 @@ export default function Trips() {
               </Button>
             </section>
 
-            {!user ? (
+            {guest ? (
               <section className="rounded-[10px] border border-line bg-sage-soft/40 p-4">
                 <p className="text-[11.5px] leading-relaxed text-[#3f5748]">
-                  Signed out, everything here lives in this browser. Signing in keeps trip documents in
-                  Firestore and does not upload the saved-for-later lists.
+                  <span className="font-semibold">Device-only notice.</span> Everything here lives in
+                  this browser. It may not sync, and clearing browser data will erase it. Saved
+                  destinations, food and stays are never uploaded, even after you sign in.
                 </p>
+                <Button variant="secondary" size="xs" className="mt-2.5" onClick={() => setCloudOpen(true)}>
+                  <Cloud size={12} /> Keep with an account
+                </Button>
               </section>
             ) : null}
           </aside>
@@ -458,19 +560,31 @@ export default function Trips() {
           <div className="mt-6">
             <EmptyState
               icon={Ticket}
-              title="No saved trips yet"
+              title={guest ? "No trips saved on this device yet" : "No cloud trips yet"}
               action={
                 <Button size="sm" onClick={startNew}>
                   <CalendarPlus size={13} /> Create a trip
                 </Button>
               }
             >
-              Build an itinerary, then press Save trip in the planner. It will appear here with its dates,
-              stops and planned cost.
+              {guest
+                ? "Build an itinerary, then press Save trip in the planner. It stays in this browser with its dates, stops and planned cost — no account needed."
+                : localCount
+                  ? "Save a new trip, or import the ones still stored on this device so they sync across devices."
+                  : "Build an itinerary, then press Save trip in the planner. It will sync to your account automatically."}
             </EmptyState>
+            {!guest && localCount ? (
+              <div className="mt-3 flex justify-center">
+                <Button variant="secondary" size="sm" onClick={() => setCloudOpen(true)}>
+                  <CloudOff size={13} /> Import {localCount} device {plural(localCount, "trip")}
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </section>
+
+      <CloudSaveDialog open={cloudOpen} onClose={() => setCloudOpen(false)} />
     </>
   );
 }

@@ -1,34 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Type — one editorial serif, one modern sans, both served locally. */
+  /* Type — one grotesk for voice and interface, one serif italic for accents.
+     Both are served locally from /fonts. */
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* Yathrao palette — warm ivory, forest, sage, terracotta. */
-  --color-cream: #f7f5ef; /* warm ivory */
-  --color-shell: #eeeae0; /* soft cream */
-  --color-surface: #fffefa; /* warm paper white */
-  --color-forest: #244c3b;
-  --color-forest-deep: #173629;
-  --color-sage: #a6b5a0; /* muted sage — borders, surfaces, decoration */
-  --color-sage-strong: #4e6b54; /* sage ink — readable on cream */
-  --color-sage-soft: #eaf0e6;
-  --color-terra: #c77959;
-  --color-terra-strong: #a85f43;
-  --color-terra-soft: #f7e7dc;
-  --color-ink: #282b27; /* charcoal */
-  --color-muted: #6f7268; /* readable muted grey for body copy */
-  --color-muted-soft: #85877f; /* captions and fine print */
-  --color-line: #e2ded2;
-  --color-line-strong: #cdc8b8;
-  --color-gold: #b8862f;
+  /* Yathrao palette — warm charcoal, deep forest, sage, terracotta.
+     The dark earthy ground is the house appearance; `html.light` re-points the
+     same token names to the warm ivory day palette. */
+  --color-ground: #131309; /* warm near-black page ground */
+  --color-cream: #f4f0e3; /* ivory: type and chips on photography */
+  --color-shell: #191a11; /* raised band */
+  --color-surface: #1e2016; /* cards and panels */
+  --color-forest: #b5cba6; /* brand green — fills, links, active states */
+  --color-forest-deep: #0b0c07; /* ink on green fills */
+  --color-sage: #74876b; /* muted sage */
+  --color-sage-strong: #a8bf9c; /* readable sage ink */
+  --color-sage-soft: #232a1d; /* quiet green wash */
+  --color-terra: #c98a63;
+  --color-terra-strong: #dfa582;
+  --color-terra-soft: #2b211a;
+  --color-ink: #f4f0e3; /* body type */
+  --color-muted: #a6a696; /* body copy on dark */
+  --color-muted-soft: #8c8c7d; /* captions and fine print */
+  --color-line: #2c2e22;
+  --color-line-strong: #454734;
+  --color-gold: #d5b478;
 
-  --radius-card: 14px;
-  --radius-field: 9px;
+  --radius-card: 18px;
+  --radius-field: 12px;
 
-  --shadow-soft: 0 1px 2px rgba(40, 43, 39, 0.04), 0 14px 30px -20px rgba(40, 43, 39, 0.35);
-  --shadow-lift: 0 2px 3px rgba(40, 43, 39, 0.05), 0 26px 48px -30px rgba(23, 54, 42, 0.42);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 34px -22px rgba(0, 0, 0, 0.85);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
 
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -40,14 +45,14 @@
   }
 
   body {
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-ground font-sans text-ink antialiased;
     font-variant-numeric: tabular-nums;
     overflow-x: hidden;
   }
 
   ::selection {
-    background: #e7c3ac;
-    color: #17362a;
+    background: #b5cba6;
+    color: #14150d;
   }
 
   :focus-visible {
@@ -221,14 +226,14 @@
   background: rgba(247, 245, 239, 0.24);
 }
 
-html.dark .yatrao-price-pin {
+html:not(.light) .yatrao-price-pin {
   background: #1c231b;
   color: #dcefdf;
   border-color: #414c41;
 }
 
-html.dark .yatrao-price-pin:hover,
-html.dark .yatrao-price-pin.is-hovered {
+html:not(.light) .yatrao-price-pin:hover,
+html:not(.light) .yatrao-price-pin.is-hovered {
   background: var(--color-forest);
   color: #121711;
 }
@@ -285,7 +290,7 @@ html.dark .yatrao-price-pin.is-hovered {
   }
 
   .eyebrow {
-    @apply text-[10.5px] font-bold tracking-[0.18em] text-sage-strong uppercase;
+    @apply text-[10.5px] font-bold tracking-[0.2em] text-sage-strong uppercase;
   }
 
   .link-quiet {
@@ -301,7 +306,7 @@ html.dark .yatrao-price-pin.is-hovered {
   }
 
   .chip-active {
-    @apply border-forest bg-forest text-cream hover:border-forest hover:bg-forest;
+    @apply border-forest bg-forest text-forest-deep hover:border-forest hover:bg-forest hover:text-forest-deep;
   }
 }
 
@@ -320,8 +325,8 @@ html.dark .yatrao-price-pin.is-hovered {
   /* Faint blueprint grid used behind the hero. */
   .paper-grid {
     background-image:
-      linear-gradient(to right, rgba(33, 76, 59, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(33, 76, 59, 0.045) 1px, transparent 1px);
+      linear-gradient(to right, rgba(181, 203, 166, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(181, 203, 166, 0.05) 1px, transparent 1px);
     background-size: 72px 72px;
     mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, #000 30%, transparent 78%);
     -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 25%, #000 30%, transparent 78%);
@@ -375,19 +380,30 @@ html.dark .yatrao-price-pin.is-hovered {
 /* ---------------------------------------------------------------- editorial */
 @layer components {
   .display {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.02;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.032em;
+    line-height: 1.0;
     text-wrap: balance;
   }
 
   .page-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(34px, 5vw, 62px);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  /* Editorial quote — the one place the serif is allowed to speak. */
+  .pull-quote {
     font-family: var(--font-serif);
+    font-style: italic;
     font-weight: 400;
-    font-size: clamp(34px, 5vw, 58px);
-    line-height: 0.96;
-    letter-spacing: -0.02em;
+    font-size: clamp(26px, 3.4vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -454,19 +470,19 @@ html.dark .yatrao-price-pin.is-hovered {
   }
 
   .grain {
-    background-image: radial-gradient(rgba(37, 43, 39, 0.055) 0.6px, transparent 0.6px);
+    background-image: radial-gradient(rgba(244, 240, 227, 0.055) 0.6px, transparent 0.6px);
     background-size: 5px 5px;
   }
 
   .shimmer {
-    background: linear-gradient(100deg, #ece9df 20%, #f6f4ed 45%, #ece9df 70%);
+    background: linear-gradient(100deg, #1c1e15 20%, #262819 45%, #1c1e15 70%);
     background-size: 220% 100%;
     animation: shimmer 1.5s linear infinite;
   }
 
   .tile-fallback {
     background:
-      repeating-linear-gradient(-45deg, rgba(120, 151, 125, 0.12) 0 8px, transparent 8px 16px),
+      repeating-linear-gradient(-45deg, rgba(181, 203, 166, 0.08) 0 8px, transparent 8px 16px),
       linear-gradient(135deg, var(--color-sage-soft), var(--color-shell));
   }
 
@@ -480,7 +496,7 @@ html.dark .yatrao-price-pin.is-hovered {
   .bar-track {
     height: 8px;
     border-radius: 999px;
-    background: var(--color-cream);
+    background: var(--color-shell);
     overflow: hidden;
   }
 }
@@ -508,11 +524,11 @@ html.dark .yatrao-price-pin.is-hovered {
 }
 
 /* ------------------------------------------------------------------- enhancements */
-/* Subtle globe texture background for the whole app */
+/* Subtle night-ground texture for the whole app */
 html {
   background-image:
-    radial-gradient(circle at 20% 80%, rgba(33, 76, 59, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(43, 117, 100, 0.02) 0%, transparent 50%);
+    radial-gradient(circle at 18% 82%, rgba(181, 203, 166, 0.04) 0%, transparent 52%),
+    radial-gradient(circle at 82% 18%, rgba(201, 138, 99, 0.03) 0%, transparent 48%);
 }
 
 /* Enhanced focus-visible for better accessibility & polish */
@@ -591,7 +607,7 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-line);
+  background: var(--color-line-strong);
   border-radius: 20px;
 }
 
@@ -603,38 +619,59 @@ html {
 @layer components {
   /* Editorial heading stack. Serif for voice, sans for utility. */
   .h-display {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(40px, 6.4vw, 86px);
-    line-height: 0.94;
-    letter-spacing: -0.025em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(42px, 7vw, 104px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
 
   .h-hero {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(38px, 5.4vw, 70px);
-    line-height: 0.96;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(38px, 5.6vw, 82px);
+    line-height: 0.92;
+    letter-spacing: -0.038em;
     text-wrap: balance;
   }
 
   .h-section {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(27px, 3.3vw, 40px);
-    line-height: 1.02;
-    letter-spacing: -0.018em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(28px, 3.5vw, 48px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   .h-sub {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(20px, 2.1vw, 25px);
-    line-height: 1.12;
-    letter-spacing: -0.012em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(19px, 2vw, 26px);
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+  }
+
+  /* Panel headings inside long tools: sized for a card head. */
+  .h-panel {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.15;
+    letter-spacing: -0.024em;
+    color: var(--color-ink);
+  }
+
+  /* A quiet stat: the number speaks, the label stays small. */
+  .stat-num {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 3vw, 40px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
   }
 
   .lede {
@@ -664,13 +701,14 @@ html {
     opacity: 0.55;
   }
 
-  /* Editorial section number: 01, 02… in serif italic terracotta. */
+  /* Editorial section number: 01, 02… in terracotta. */
   .section-no {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 13px;
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    font-weight: 700;
     letter-spacing: 0.02em;
     color: var(--color-terra-strong);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Photo captions and fine print. */
@@ -688,14 +726,21 @@ html {
     letter-spacing: -0.015em;
   }
 
-  /* Warm paper grain for large quiet panels. */
+  /* Warm grain for large quiet panels. */
   .paper {
-    background-color: var(--color-cream);
+    background-color: var(--color-ground);
+    background-image:
+      radial-gradient(rgba(244, 240, 227, 0.035) 0.5px, transparent 0.5px),
+      radial-gradient(circle at 12% 8%, rgba(181, 203, 166, 0.08), transparent 46%),
+      radial-gradient(circle at 92% 94%, rgba(201, 138, 99, 0.06), transparent 42%);
+    background-size: 4px 4px, 100% 100%, 100% 100%;
+  }
+
+  html.light .paper {
     background-image:
       radial-gradient(rgba(40, 43, 39, 0.045) 0.5px, transparent 0.5px),
       radial-gradient(circle at 12% 8%, rgba(166, 181, 160, 0.16), transparent 46%),
       radial-gradient(circle at 92% 94%, rgba(199, 121, 89, 0.1), transparent 42%);
-    background-size: 4px 4px, 100% 100%, 100% 100%;
   }
 
   /* A travel-inspired dashed divider with a central marker. */
@@ -716,7 +761,7 @@ html {
     border-radius: 999px;
     background: var(--color-terra);
     transform: translate(-50%, -50%);
-    box-shadow: 0 0 0 3px var(--color-cream);
+    box-shadow: 0 0 0 3px var(--color-ground);
   }
 
   /* Soft editorial surface used for feature panels. */
@@ -750,74 +795,98 @@ html {
 /* ------------------------------------------------------------ night explorer */
 /*
  * Forest-green and charcoal night palette. The same token names are re-pointed
- * inside `html.dark`, so every existing utility (bg-cream, text-ink, bg-forest)
+ * inside `html.dark`, so every existing utility (bg-ground, text-ink, bg-forest)
  * follows without touching component code.
  */
-html.dark {
-  color-scheme: dark;
-  --color-cream: #121711;
-  --color-shell: #171d16;
-  --color-surface: #1c231b;
-  --color-forest: #9fc3a9;
-  --color-forest-deep: #0c150f;
-  --color-sage: #6c8a72;
-  --color-sage-strong: #a9c4aa;
-  --color-sage-soft: #243025;
-  --color-terra: #d08a66;
-  --color-terra-strong: #e2a487;
-  --color-terra-soft: #33241c;
-  --color-ink: #ece8dd;
-  --color-muted: #a2a89b;
-  --color-muted-soft: #8b9184;
-  --color-line: #2c352c;
-  --color-line-strong: #414c41;
-  --color-gold: #d3ab63;
+/* Day palette. The base tokens are the dark, earthy house style; this block
+   re-points the same names for the light appearance. */
+html.light {
+  color-scheme: light;
+  --color-ground: #f7f5ef;
+  --color-cream: #f4f0e3;
+  --color-shell: #eeeae0;
+  --color-surface: #fffefa;
+  --color-forest: #244c3b;
+  --color-forest-deep: #173629;
+  --color-sage: #a6b5a0;
+  --color-sage-strong: #4e6b54;
+  --color-sage-soft: #eaf0e6;
+  --color-terra: #c77959;
+  --color-terra-strong: #a85f43;
+  --color-terra-soft: #f7e7dc;
+  --color-ink: #22251f;
+  --color-muted: #6f7268;
+  --color-muted-soft: #85877f;
+  --color-line: #e2ded2;
+  --color-line-strong: #cdc8b8;
+  --color-gold: #b8862f;
 
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.32), 0 16px 34px -22px rgba(0, 0, 0, 0.8);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 28px 52px -30px rgba(0, 0, 0, 0.9);
+  --shadow-soft: 0 1px 2px rgba(40, 43, 39, 0.04), 0 14px 30px -20px rgba(40, 43, 39, 0.35);
+  --shadow-lift: 0 2px 3px rgba(40, 43, 39, 0.05), 0 26px 48px -30px rgba(23, 54, 42, 0.42);
 }
 
-html.dark ::selection {
-  background: #3a5544;
-  color: #f2efe6;
+html.light ::selection {
+  background: #e7c3ac;
+  color: #17362a;
+}
+
+html.light html,
+html.light body {
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(33, 76, 59, 0.03) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(43, 117, 100, 0.02) 0%, transparent 50%);
 }
 
 /* Tiles keep their geography but drop the daylight glare. */
-html.dark .leaflet-tile {
-  filter: brightness(0.72) saturate(0.78) contrast(1.02);
+html:not(.light) .leaflet-tile {
+  filter: brightness(0.66) saturate(0.72) contrast(1.02);
 }
 
-html.dark .leaflet-container {
-  background: #141a15;
+html:not(.light) .leaflet-container {
+  background: #14160e;
 }
 
-html.dark .leaflet-control-attribution {
-  background: rgba(20, 26, 21, 0.85) !important;
+html:not(.light) .leaflet-control-attribution {
+  background: rgba(20, 22, 14, 0.85) !important;
 }
 
-html.dark .leaflet-popup-content-wrapper,
-html.dark .leaflet-popup-tip {
+html:not(.light) .leaflet-popup-content-wrapper,
+html:not(.light) .leaflet-popup-tip {
   background: var(--color-surface);
   color: var(--color-ink);
 }
 
-html.dark img.photo-zoom,
-html.dark .zoom-crop img {
+html:not(.light) img.photo-zoom,
+html:not(.light) .zoom-crop img {
   filter: saturate(0.94) brightness(0.94);
 }
 
-/* Theme toggle icon swap */
+/* Dark theme: green fills carry dark ink, not ivory text. */
+html:not(.light) .bg-forest.text-cream,
+html:not(.light) .bg-forest .text-cream {
+  color: var(--color-forest-deep);
+}
+
+/* Theme toggle icon swap: the moon shows while the dark house style is on. */
 .theme-sun,
 .theme-moon {
   transition: transform 260ms var(--ease-out-soft), opacity 200ms ease;
 }
-html.dark .theme-sun {
+.theme-moon {
   opacity: 0;
-  transform: rotate(-40deg) scale(0.6);
+  transform: rotate(40deg) scale(0.6);
 }
-html.dark .theme-moon {
+.theme-sun {
   opacity: 1;
   transform: none;
+}
+html.light .theme-moon {
+  opacity: 1;
+  transform: none;
+}
+html.light .theme-sun {
+  opacity: 0;
+  transform: rotate(-40deg) scale(0.6);
 }
 
 /* --------------------------------------------------------- microinteractions */
@@ -865,8 +934,8 @@ html.dark .theme-moon {
   }
 }
 
-/* Keyboard focus inside the dark map and popups stays visible. */
-html.dark .leaflet-container :focus-visible {
+/* Keyboard focus inside the map and popups stays visible. */
+.leaflet-container :focus-visible {
   outline-color: var(--color-terra);
 }
 
@@ -900,5 +969,245 @@ html.dark .leaflet-container :focus-visible {
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* ======================================================================
+   Editorial layer
+   The visual language borrowed from the reference: floating pill
+   navigation, oversized grotesk statements, photographic panels with
+   generous radii, word-by-word blur reveals and a scroll-driven
+   character fill. Every animation stops for reduced motion.
+   ====================================================================== */
+
+@layer components {
+  /* A floating capsule, not a full-width bar. */
+  .nav-pill {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border: 1px solid rgba(244, 240, 227, 0.12);
+    border-radius: 999px;
+    background: rgba(20, 21, 15, 0.82);
+    padding: 5px;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      0 1px 0 rgba(244, 240, 227, 0.06) inset,
+      0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  }
+
+  html.light .nav-pill {
+    border-color: rgba(34, 37, 31, 0.1);
+    background: rgba(247, 245, 239, 0.86);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 18px 40px -26px rgba(35, 40, 33, 0.4);
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-muted);
+    transition: color 200ms var(--ease-out-soft), background-color 200ms var(--ease-out-soft);
+  }
+
+  .nav-link:hover {
+    color: var(--color-ink);
+    background: rgba(244, 240, 227, 0.06);
+  }
+
+  html.light .nav-link:hover {
+    background: rgba(34, 37, 31, 0.05);
+  }
+
+  .nav-link[aria-current="page"] {
+    color: var(--color-ink);
+    background: rgba(181, 203, 166, 0.16);
+  }
+
+  html.light .nav-link[aria-current="page"] {
+    color: var(--color-forest);
+    background: rgba(36, 76, 59, 0.1);
+  }
+
+  /* The one loud element: a green capsule with dark ink. */
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    background: var(--color-forest);
+    color: var(--color-forest-deep);
+    padding: 8px 15px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    transition: transform 200ms var(--ease-out-soft), background-color 200ms var(--ease-out-soft);
+  }
+
+  .nav-cta:hover {
+    background: #c8dcb8;
+    transform: translateY(-1px);
+  }
+
+  /* Oversized statement: one line per thought, tight tracking. */
+  .statement {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 5.2vw, 74px);
+    line-height: 1.0;
+    letter-spacing: -0.042em;
+    text-wrap: pretty;
+  }
+
+  /* Section index that reads like a printed page number. */
+  .index-no {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-muted-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorial-rule {
+    border-top: 1px solid var(--color-line);
+  }
+
+  /* A photographic panel: big radius, quiet inner shadow, slow zoom. */
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--color-shell);
+    isolation: isolate;
+  }
+  .media-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(9, 10, 6, 0.62) 0%, rgba(9, 10, 6, 0.05) 46%, transparent 72%);
+    pointer-events: none;
+  }
+  .media-frame img {
+    transition: transform 1100ms var(--ease-out-soft);
+  }
+  .group:hover .media-frame img,
+  .media-frame:hover img {
+    transform: scale(1.045);
+  }
+
+  /* Understated link with a rule that grows on hover. */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-forest);
+  }
+  .link-arrow svg {
+    transition: transform 200ms var(--ease-out-soft);
+  }
+  .link-arrow:hover svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+@layer utilities {
+  /* Word-by-word blur reveal. Words stay in the DOM for screen readers. */
+  .word-blur > span {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(9px);
+    transform: translateY(0.42em);
+    transition:
+      opacity 700ms var(--ease-out-soft),
+      filter 700ms var(--ease-out-soft),
+      transform 700ms var(--ease-out-soft);
+    will-change: opacity, filter, transform;
+  }
+  .word-blur[data-visible="true"] > span {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+
+  /* Scroll-driven character fill. Unlit characters stay legible at low ink.
+     Words never break mid-word: the wrapper is nowrap, the characters are not. */
+  .char-fill .cf-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .char-fill .cf-char {
+    color: var(--color-ink);
+    opacity: 0.16;
+    transition: opacity 420ms var(--ease-out-soft);
+  }
+  .char-fill .cf-char.is-lit {
+    opacity: 1;
+  }
+
+  /* Image wipe: the frame unmasks from the bottom as it enters. */
+  .wipe-reveal {
+    clip-path: inset(0 0 100% 0 round var(--radius-card));
+    transition: clip-path 1000ms var(--ease-out-soft);
+  }
+  .wipe-reveal[data-visible="true"] {
+    clip-path: inset(0 0 0 0 round var(--radius-card));
+  }
+
+  .grain-overlay {
+    background-image: radial-gradient(rgba(244, 240, 227, 0.07) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+  }
+
+  .hero-shade {
+    background:
+      linear-gradient(to top, rgba(9, 10, 6, 0.86) 0%, rgba(9, 10, 6, 0.34) 42%, rgba(9, 10, 6, 0.18) 100%),
+      linear-gradient(to right, rgba(9, 10, 6, 0.62) 0%, transparent 62%);
+  }
+
+  /* Horizontal photographic rail. */
+  .rail {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+
+  .mask-fade-r {
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wipe-reveal {
+      clip-path: none;
+    }
+    .char-fill .cf-char {
+      opacity: 1;
+    }
+    .word-blur > span {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
   }
 }

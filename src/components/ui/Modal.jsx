@@ -108,7 +108,7 @@ export default function Modal({ open, onClose, title, description, children, foo
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
-        {footer && <div className="border-t border-line bg-cream/60 px-5 py-4 sm:px-6">{footer}</div>}
+        {footer && <div className="border-t border-line bg-ground/60 px-5 py-4 sm:px-6">{footer}</div>}
         </div>
       </div>
     </div>,

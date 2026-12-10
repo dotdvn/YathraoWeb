@@ -43,7 +43,7 @@ function FoodCard({ item, selected, onSelect, onOptional, onSave, onPreview, onI
         {photo ? (
           <img src={photo} alt="" className="h-10 w-10 shrink-0 rounded-[5px] object-cover" loading="lazy" />
         ) : (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[5px] bg-cream text-sage">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[5px] bg-ground text-sage">
             <Utensils size={14} />
           </span>
         )}
@@ -219,7 +219,7 @@ export default function FoodNearby({
   const selectedNow = selectedFood.filter(Boolean);
 
   return (
-    <div className="mt-2 rounded-[8px] border border-dashed border-line-strong/70 bg-cream/20 px-2 py-1.5">
+    <div className="mt-2 rounded-[8px] border border-dashed border-line-strong/70 bg-ground/20 px-2 py-1.5">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}

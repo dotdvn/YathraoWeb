@@ -7,6 +7,7 @@ import CommandPalette from "./CommandPalette";
 import MobileTabBar from "./MobileTabBar";
 import OfflineNotice from "./OfflineNotice";
 import CompareDrawer from "../compare/CompareDrawer";
+import GuestImportPrompt from "../trips/GuestImportPrompt";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -51,12 +52,12 @@ export default function Layout() {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-cream">
+    <div className="relative flex min-h-screen flex-col bg-ground">
       {/* Page-wide ambience: keeps the wide gutters warm instead of blank. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden 2xl:block">
-        <div className="absolute -top-40 -left-52 h-[560px] w-[560px] rounded-full bg-sage-soft/50 blur-3xl" />
-        <div className="absolute top-[38%] -right-56 h-[520px] w-[520px] rounded-full bg-terra-soft/40 blur-3xl" />
-        <div className="absolute bottom-40 left-1/4 h-[420px] w-[420px] rounded-full bg-sage-soft/30 blur-3xl" />
+        <div className="absolute -top-40 -left-52 h-[560px] w-[560px] rounded-full bg-sage-soft/60 blur-3xl" />
+        <div className="absolute top-[38%] -right-56 h-[520px] w-[520px] rounded-full bg-terra-soft/50 blur-3xl" />
+        <div className="absolute bottom-40 left-1/4 h-[420px] w-[420px] rounded-full bg-sage-soft/40 blur-3xl" />
       </div>
       <a
         href="#main"
@@ -74,11 +75,12 @@ export default function Layout() {
       </main>
       {/* The stays finder is a full-height split view; a footer would only add a second scroll. */}
       {pathname === "/stays" ? null : <Footer />}
-      <div aria-hidden="true" className="h-[60px] lg:hidden" />
+      <div aria-hidden="true" className="h-[88px] lg:hidden" />
       <MobileTabBar />
       <CompareDrawer />
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <AuthDialog />
+      <GuestImportPrompt />
     </div>
   );
 }

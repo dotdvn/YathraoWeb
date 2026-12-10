@@ -156,7 +156,7 @@ export default function Calendar() {
             >
               <ChevronLeft size={15} />
             </button>
-            <h2 className="min-w-[160px] text-center text-[16px] font-bold tracking-[-0.01em] text-ink">{monthLabel}</h2>
+            <h2 className="min-w-[160px] text-center font-display text-[19px] leading-none text-ink">{monthLabel}</h2>
             <button
               type="button"
               onClick={() => move(1)}
@@ -171,7 +171,7 @@ export default function Calendar() {
                 setCursor(initial);
                 setSelected(trip.startDate || today);
               }}
-              className="ml-1 rounded-full border border-line bg-cream/60 px-2.5 py-1 text-[10.5px] font-semibold text-ink transition-colors hover:border-sage"
+              className="ml-1 rounded-full border border-line bg-ground/60 px-2.5 py-1 text-[10.5px] font-semibold text-ink transition-colors hover:border-sage"
             >
               Trip
             </button>
@@ -184,7 +184,7 @@ export default function Calendar() {
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_1fr]">
           <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
-            <div className="grid grid-cols-7 border-b border-line bg-cream/60">
+            <div className="grid grid-cols-7 border-b border-line bg-ground/60">
               {WEEKDAYS.map((label) => (
                 <div
                   key={label}
@@ -197,7 +197,7 @@ export default function Calendar() {
             <div className="grid grid-cols-7">
               {grid.map((iso, index) => {
                 if (!iso) {
-                  return <div key={`empty-${index}`} className="min-h-[74px] border-r border-b border-line bg-cream/25" />;
+                  return <div key={`empty-${index}`} className="min-h-[74px] border-r border-b border-line bg-ground/25" />;
                 }
                 const row = byDate.get(iso);
                 const events = eventsByDate.get(iso) || [];
@@ -212,7 +212,7 @@ export default function Calendar() {
                     aria-pressed={isSelected}
                     className={cx(
                       "relative min-h-[74px] border-r border-b border-line p-1.5 text-left transition-colors sm:min-h-[86px]",
-                      isSelected ? "bg-sage-soft/50" : "hover:bg-cream/60",
+                      isSelected ? "bg-sage-soft/50" : "hover:bg-ground/60",
                       isToday && !isSelected && "bg-[#fbf4dc]/50",
                     )}
                   >
@@ -260,7 +260,7 @@ export default function Calendar() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="eyebrow mb-1">Selected day</p>
-                  <h2 className="text-[16px] font-bold tracking-[-0.01em] text-ink">{longDate(selected)}</h2>
+                  <h2 className="mt-0.5 font-display text-[22px] leading-tight text-ink">{longDate(selected)}</h2>
                 </div>
                 <div className="flex gap-1.5">
                   {selectedRow ? (
@@ -289,7 +289,7 @@ export default function Calendar() {
                   {selectedRow.stops.length ? (
                     <ol className="mt-2.5 space-y-1.5">
                       {selectedRow.stops.map((stop) => (
-                        <li key={stop.id} className="flex items-start gap-2 rounded-[7px] border border-line bg-cream/40 px-2 py-1.5">
+                        <li key={stop.id} className="flex items-start gap-2 rounded-[7px] border border-line bg-ground/40 px-2 py-1.5">
                           <span className="w-9 shrink-0 pt-0.5 text-[10px] font-semibold text-muted">{stop.time || "—"}</span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[11.5px] font-semibold text-ink">{stop.name}</span>
@@ -316,13 +316,13 @@ export default function Calendar() {
             </section>
 
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-                <CalendarDays size={14} className="text-terra" /> Personal events
+              <h2 className="flex items-center gap-1.5 font-display text-[20px] leading-tight text-ink">
+                <CalendarDays size={15} className="text-terra" /> Personal events
               </h2>
               {selectedEvents.length ? (
                 <ul className="mt-2.5 space-y-1.5">
                   {selectedEvents.map((event) => (
-                    <li key={event.id} className="flex items-start gap-2 rounded-[7px] border border-line bg-cream/40 px-2.5 py-2">
+                    <li key={event.id} className="flex items-start gap-2 rounded-[7px] border border-line bg-ground/40 px-2.5 py-2">
                       <span className="min-w-0 flex-1">
                         <span className="block text-[11.5px] font-semibold text-ink">
                           {event.time ? `${event.time} · ` : ""}
@@ -346,7 +346,7 @@ export default function Calendar() {
               )}
 
               {eventOpen ? (
-                <div className="mt-3 rounded-[8px] border border-line bg-cream/50 p-2.5">
+                <div className="mt-3 rounded-[8px] border border-line bg-ground/50 p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[10.5px] font-bold tracking-[0.08em] text-muted uppercase">New event</p>
                     <button

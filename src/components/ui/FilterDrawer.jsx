@@ -77,7 +77,7 @@ export default function FilterDrawer({ open, onClose, title = "Filters", activeC
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
 
-        <div className="border-t border-line bg-cream/60 px-5 py-4">
+        <div className="border-t border-line bg-ground/60 px-5 py-4">
           <div className="flex gap-2">
             {onClear ? (
               <Button type="button" variant="ghost" size="md" onClick={onClear}>

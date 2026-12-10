@@ -7,43 +7,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="application-name" content="Yathrao" />
     <meta name="apple-mobile-web-app-title" content="Yathrao" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
     <meta
       name="description"
-      content="Yathrao plans honest South India trips: real rooms, walking distances that matter, food you actually chose and one running total."
+      content="Yathrao is an Indian travel planner. Discover places worth visiting, compare stays, choose where to eat and bring the whole journey into one plan."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Yathrao" />
-    <meta property="og:title" content="Yathrao · South India, planned honestly" />
+    <meta property="og:title" content="Yathrao · Every journey, made easier" />
     <meta
       property="og:description"
-      content="Yathrao plans honest South India trips: real rooms, walking distances that matter, food you actually chose and one running total."
+      content="Discover places worth visiting, compare stays, choose where to eat and bring your entire journey together in one thoughtful plan."
     />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Yathrao · South India, planned honestly" />
+    <meta name="twitter:title" content="Yathrao · Every journey, made easier" />
     <meta
       name="twitter:description"
-      content="Yathrao plans honest South India trips: real rooms, walking distances that matter, food you actually chose and one running total."
+      content="Discover places worth visiting, compare stays, choose where to eat and bring your entire journey together in one thoughtful plan."
     />
-    <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121711" media="(prefers-color-scheme: dark)" />
-    <title>Yathrao · South India, planned honestly</title>
+    <meta name="theme-color" content="#131309" />
+    <title>Yathrao · Every journey, made easier</title>
     <script>
-      // Apply the saved appearance before first paint so night mode never flashes.
+      // Apply the saved appearance before first paint so the ground never flashes.
       (function () {
         try {
-          var pref = JSON.parse(localStorage.getItem("yatrao:theme") || '"system"');
+          var pref = JSON.parse(localStorage.getItem("yatrao:theme") || '"dark"');
           var dark =
             pref === "dark" ||
-            ((pref === "system" || !pref) &&
+            (pref !== "light" &&
               window.matchMedia &&
               window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) {
-            document.documentElement.classList.add("dark");
-            document.documentElement.style.colorScheme = "dark";
-          }
+          document.documentElement.classList.add(dark ? "dark" : "light");
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
           document.documentElement.dataset.theme = dark ? "dark" : "light";
         } catch (error) {
-          /* storage blocked — light theme is a safe default */
+          /* storage blocked — the dark house style is the default */
+          document.documentElement.classList.add("dark");
         }
       })();
     </script>

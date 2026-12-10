@@ -20,17 +20,17 @@ export default function DestinationCard({ destination, index, className }) {
           />
           <span className="absolute inset-0 bg-gradient-to-t from-forest-deep/35 via-transparent to-transparent opacity-70" />
 
-          <span className="geo-label absolute top-3 left-3 rounded-full bg-cream/92 px-2.5 py-1 text-[9.5px] text-forest backdrop-blur">
+          <span className="geo-label absolute top-3 left-3 rounded-full bg-ground/92 px-2.5 py-1 text-[9.5px] text-forest backdrop-blur">
             {destination.state}
           </span>
 
           {index != null ? (
-            <span className="absolute top-2.5 right-3 font-serif text-[15px] leading-none text-cream/95 italic">
+            <span className="absolute top-2.5 right-3 font-display text-[15px] leading-none text-cream/95 italic">
               {String(index + 1).padStart(2, "0")}
             </span>
           ) : null}
 
-          <span className="absolute right-3 bottom-3 flex h-8 w-8 translate-y-1.5 items-center justify-center rounded-full bg-cream text-forest opacity-0 shadow-soft transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+          <span className="absolute right-3 bottom-3 flex h-8 w-8 translate-y-1.5 items-center justify-center rounded-full bg-ground text-forest opacity-0 shadow-soft transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
             <ArrowUpRight size={15} />
           </span>
         </div>

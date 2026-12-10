@@ -462,7 +462,7 @@ export default function Eat() {
                       icon={UtensilsCrossed}
                       label="No photo published for this business"
                     />
-                    <span className="absolute top-2.5 left-2.5 rounded-full bg-cream/95 px-2 py-0.5 text-[9.5px] font-bold tracking-[0.06em] text-ink uppercase">
+                    <span className="absolute top-2.5 left-2.5 rounded-full bg-ground/95 px-2 py-0.5 text-[9.5px] font-bold tracking-[0.06em] text-ink uppercase">
                       {place.destination}
                     </span>
                     <button
@@ -474,7 +474,7 @@ export default function Eat() {
                         "absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border transition-colors",
                         selected
                           ? "border-forest bg-forest text-cream"
-                          : "border-line bg-cream/95 text-muted hover:text-forest",
+                          : "border-line bg-ground/95 text-muted hover:text-forest",
                       )}
                     >
                       <Check size={13} />
@@ -505,7 +505,7 @@ export default function Eat() {
                       {tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-line bg-cream/60 px-2 py-0.5 text-[9.5px] font-medium capitalize text-muted"
+                          className="rounded-full border border-line bg-ground/60 px-2 py-0.5 text-[9.5px] font-medium capitalize text-muted"
                         >
                           {tag.replace("-", " ")}
                         </span>
@@ -583,7 +583,7 @@ export default function Eat() {
 
       {saved.length ? (
         <section className="mx-auto max-w-[1560px] px-5 pb-8 lg:px-8">
-          <h2 className="border-t border-line pt-7 text-[15px] font-bold text-ink">Saved for later</h2>
+          <h2 className="h-sub border-t border-line pt-7">Saved for later</h2>
           <p className="mt-1 text-[11.5px] text-muted">Kept in this browser so you can come back to them.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {saved.map((place) => (

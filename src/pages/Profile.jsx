@@ -134,7 +134,7 @@ export default function Profile() {
           <div className="surface p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
               <div>
-                <h2 className="text-[15px] font-bold text-ink">Your travel preferences</h2>
+                <h2 className="h-sub text-ink">Your travel preferences</h2>
                 <p className="mt-0.5 text-[11.5px] text-muted">
                   {count} {count === 1 ? "choice" : "choices"} saved ·{" "}
                   {user ? "synced to your account" : "kept in this browser"}
@@ -267,7 +267,7 @@ export default function Profile() {
                 ].map(([key, label]) => (
                   <label
                     key={key}
-                    className="flex cursor-pointer items-center gap-2 rounded-[8px] border border-line bg-cream/40 px-3 py-2 text-[11.5px] text-ink"
+                    className="flex cursor-pointer items-center gap-2 rounded-[8px] border border-line bg-ground/40 px-3 py-2 text-[11.5px] text-ink"
                   >
                     <input
                       type="checkbox"
@@ -308,8 +308,20 @@ export default function Profile() {
               <p className="eyebrow">Account</p>
               {user ? (
                 <>
-                  <p className="mt-1.5 text-[13px] font-bold text-ink">{user.name || "Traveller"}</p>
-                  <p className="text-[11.5px] text-muted">{user.email}</p>
+                  <div className="mt-2.5 flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-sage-soft font-display text-[18px] text-forest"
+                    >
+                      {(user.name || user.email || "T").trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-[18px] leading-tight text-ink">
+                        {user.name || "Traveller"}
+                      </span>
+                      <span className="block truncate text-[11px] text-muted">{user.email}</span>
+                    </span>
+                  </div>
                   <p className="mt-2 flex items-center gap-1.5 text-[11px] text-forest">
                     <Check size={12} /> Trips sync to Firestore
                   </p>
@@ -352,6 +364,7 @@ export default function Profile() {
 
             <section className="rounded-[10px] border border-line bg-surface p-4">
               <p className="eyebrow">Privacy</p>
+              <h2 className="h-panel mt-1">Where this lives</h2>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted">
                 Preferences live on your own user document under <code className="text-[10.5px]">preferences</code>.
                 The Firestore rules only allow the signed-in owner to read or write it.

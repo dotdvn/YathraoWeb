@@ -172,13 +172,13 @@ export default function Variants() {
             {/* Comparison table */}
             <section className="mt-6 overflow-hidden rounded-[12px] border border-line bg-surface">
               <div className="border-b border-line px-4 py-3">
-                <h2 className="text-[13.5px] font-bold text-ink">Side-by-side</h2>
+                <h2 className="h-panel">Side-by-side</h2>
                 <p className="mt-0.5 text-[10.5px] text-muted">Walking time uses the app's 12 min/km estimate.</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-[11.5px]">
                   <thead>
-                    <tr className="border-b border-line bg-cream/60 text-[10px] tracking-[0.08em] text-muted uppercase">
+                    <tr className="border-b border-line bg-ground/60 text-[10px] tracking-[0.08em] text-muted uppercase">
                       <th className="px-4 py-2 font-bold">Measure</th>
                       {variants.map((variant) => (
                         <th key={variant.id} className="px-4 py-2 font-bold">{variant.label}</th>
@@ -187,7 +187,7 @@ export default function Variants() {
                   </thead>
                   <tbody>
                     {rows(variants[0]).map((row, rowIndex) => (
-                      <tr key={row.key} className={rowIndex % 2 ? "bg-cream/30" : ""}>
+                      <tr key={row.key} className={rowIndex % 2 ? "bg-ground/30" : ""}>
                         <td className="px-4 py-2 text-muted">{row.label}</td>
                         {variants.map((variant) => (
                           <td key={variant.id} className="px-4 py-2 font-semibold text-ink">
@@ -232,7 +232,7 @@ export default function Variants() {
           <div className="space-y-4">
             {preview.days.map((day, index) => (
               <div key={day.id || index} className="rounded-[9px] border border-line">
-                <div className="flex items-center justify-between gap-2 border-b border-line bg-cream/50 px-3 py-2">
+                <div className="flex items-center justify-between gap-2 border-b border-line bg-ground/50 px-3 py-2">
                   <p className="text-[12px] font-bold text-ink">
                     Day {index + 1}{day.zoneName ? ` · ${day.zoneName}` : ""}
                   </p>

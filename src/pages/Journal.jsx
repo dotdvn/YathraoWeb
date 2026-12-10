@@ -338,7 +338,7 @@ export default function Journal() {
                           {dateLabel(entry.date, { weekday: "short", day: "numeric", month: "long" })}
                         </p>
                         {entry.mood ? (
-                          <span className="rounded-full bg-cream px-2 py-0.5 text-[9.5px] font-semibold text-muted">
+                          <span className="rounded-full bg-ground px-2 py-0.5 text-[9.5px] font-semibold text-muted">
                             {entry.mood}
                           </span>
                         ) : null}
@@ -375,7 +375,7 @@ export default function Journal() {
                           </button>
                         </div>
                       </div>
-                      <h2 className="mt-1.5 font-serif text-[24px] leading-tight tracking-[-0.01em] text-ink">
+                      <h2 className="mt-1.5 font-display text-[24px] leading-tight tracking-[-0.01em] text-ink">
                         {entry.title}
                       </h2>
                       {entry.body ? (
@@ -417,7 +417,7 @@ function Stat({ label, value }) {
   return (
     <div>
       <p className="caption uppercase tracking-[0.14em]">{label}</p>
-      <p className="price font-serif text-[20px] leading-none text-forest">{value}</p>
+      <p className="price font-display text-[20px] leading-none text-forest">{value}</p>
     </div>
   );
 }

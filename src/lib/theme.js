@@ -4,28 +4,30 @@ import { readStore, writeStore } from "./storage";
  * Night explorer theme.
  *
  * The preference is one of "system" | "light" | "dark". "system" follows the
- * OS and keeps following it while the tab is open. The resolved theme is a
- * `dark` class on <html>, which flips the colour tokens in index.css.
+ * OS and keeps following it while the tab is open. The house appearance is the
+ * dark, earthy one, so a first visit lands there. The resolved theme is a
+ * `light` class on <html>, which re-points the colour tokens in index.css.
  */
 const KEY = "theme";
 
 export const THEMES = ["system", "light", "dark"];
 
 export function getThemePreference() {
-  const value = readStore(KEY, "system");
-  return THEMES.includes(value) ? value : "system";
+  const value = readStore(KEY, "dark");
+  return THEMES.includes(value) ? value : "dark";
 }
 
 export function resolveTheme(preference = getThemePreference()) {
   if (preference === "dark" || preference === "light") return preference;
-  if (typeof window === "undefined" || !window.matchMedia) return "light";
+  if (typeof window === "undefined" || !window.matchMedia) return "dark";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 export function applyTheme(preference = getThemePreference()) {
-  if (typeof document === "undefined") return "light";
+  if (typeof document === "undefined") return "dark";
   const resolved = resolveTheme(preference);
   const root = document.documentElement;
+  root.classList.toggle("light", resolved === "light");
   root.classList.toggle("dark", resolved === "dark");
   root.dataset.theme = resolved;
   root.style.colorScheme = resolved;

@@ -185,7 +185,7 @@ export default function Budget() {
                 <p className="label mb-0">{stat.label}</p>
                 <stat.icon size={15} strokeWidth={1.7} className="text-sage" />
               </div>
-              <p className="mt-1.5 font-serif text-[27px] leading-none tracking-[-0.01em] text-ink">
+              <p className="mt-1.5 font-display text-[27px] leading-none tracking-[-0.01em] text-ink">
                 {stat.value}
               </p>
               <p className="mt-1.5 text-[10.5px] leading-snug text-muted">{stat.note}</p>
@@ -262,7 +262,7 @@ export default function Budget() {
             <section className="surface overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
                 <div>
-                  <h2 className="text-[14px] font-bold text-ink">Where the money goes</h2>
+                  <h2 className="h-panel">Where the money goes</h2>
                   <p className="mt-0.5 text-[10.5px] text-muted">
                     Planned lines from your expenses, with the actual spend beside each.
                   </p>
@@ -344,7 +344,7 @@ export default function Budget() {
               ) : null}
 
               {editingPlan ? (
-                <div className="border-t border-line bg-cream/50 p-4">
+                <div className="border-t border-line bg-ground/50 p-4">
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     <MoneyInput
                       id="budget-ceiling"
@@ -394,7 +394,7 @@ export default function Budget() {
             <section className="surface p-4 sm:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <h2 className="text-[14px] font-bold text-ink">Actual spending</h2>
+                  <h2 className="h-panel">Actual spending</h2>
                   <p className="mt-0.5 text-[10.5px] text-muted">
                     What you really paid, split evenly across {travellers} travellers. Nothing here changes
                     the planned lines.
@@ -424,7 +424,7 @@ export default function Budget() {
 
           <aside className="space-y-4">
             <section className="surface p-4">
-              <h2 className="text-[13px] font-bold text-ink">Biggest lines</h2>
+              <h2 className="h-panel">Biggest lines</h2>
               <div className="mt-3 space-y-2.5">
                 {expensiveCategories.slice(0, 5).map((row) => (
                   <div key={row.category.key}>
@@ -500,7 +500,7 @@ export default function Budget() {
               </ul>
             </section>
 
-            <section className="rounded-[10px] border border-line bg-cream/60 p-4">
+            <section className="rounded-[10px] border border-line bg-ground/60 p-4">
               <p className="text-[11.5px] leading-relaxed text-muted">
                 <span className="font-bold text-ink">Source of these numbers:</span> your own trip
                 expenses, the engine&rsquo;s arithmetic and the room rate you selected. Hotel taxes,

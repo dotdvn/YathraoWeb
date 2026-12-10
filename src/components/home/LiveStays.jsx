@@ -72,9 +72,9 @@ function LiveStayCard({ stay, index }) {
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-sage-soft via-shell to-cream" />
+          <div className="h-full w-full bg-gradient-to-br from-sage-soft via-shell to-ground" />
         )}
-        <span className="absolute top-3 left-3 rounded-full bg-cream/95 px-2.5 py-1 text-[10px] font-bold tracking-[0.08em] text-ink uppercase">
+        <span className="absolute top-3 left-3 rounded-full bg-ground/95 px-2.5 py-1 text-[10px] font-bold tracking-[0.08em] text-ink uppercase">
           {stay.city || PLACE}
         </span>
         <span className="absolute top-3 right-3">
@@ -87,7 +87,7 @@ function LiveStayCard({ stay, index }) {
           <h3 className="text-[14.5px] leading-snug font-bold tracking-[-0.01em] text-ink">
             {stay.name}
           </h3>
-          <span className="mt-0.5 shrink-0 font-serif text-[17px] leading-none text-sage/80">
+          <span className="mt-0.5 shrink-0 font-display text-[17px] leading-none text-sage/80">
             0{index + 1}
           </span>
         </div>

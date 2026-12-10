@@ -32,15 +32,18 @@ const Offline = lazy(() => import("./pages/Offline"));
 const SharedTrip = lazy(() => import("./pages/SharedTrip"));
 const Journal = lazy(() => import("./pages/Journal"));
 const ItineraryPrint = lazy(() => import("./pages/ItineraryPrint"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function RouteFallback() {
   return (
-    <div className="mx-auto flex min-h-[55vh] max-w-[1560px] items-center justify-center px-5">
-      <div className="w-full max-w-sm space-y-3" aria-label="Loading page" role="status">
-        <div className="mx-auto h-9 w-9 animate-pulse rounded-full bg-line/70" />
-        <div className="mx-auto h-3 w-40 animate-pulse rounded-full bg-line/70" />
-        <div className="mx-auto h-2.5 w-56 animate-pulse rounded-full bg-line/50" />
+    <div className="mx-auto flex min-h-[55vh] max-w-[1560px] flex-col items-center justify-center px-5">
+      <div role="status" aria-label="Loading page" className="flex flex-col items-center">
+        <span aria-hidden="true" className="block h-px w-16 bg-line-strong" />
+        <p className="mt-4 font-display text-[19px] leading-none text-sage-strong italic">
+          Unfolding the map…
+        </p>
+        <span aria-hidden="true" className="mt-4 block h-1.5 w-1.5 animate-pulse rounded-full bg-terra" />
       </div>
     </div>
   );
@@ -60,24 +63,26 @@ export default function App() {
         <Route path="explore" element={page(Explore)} />
         <Route path="explore/:slug" element={page(DestinationPage)} />
         <Route path="stays" element={page(Stays)} />
-        {/* Making/planning anything requires sign-in */}
-        <Route path="start" element={<RequireAuth>{page(NewTrip)}</RequireAuth>} />
+        {/* Planning is fully available to guests; data stays on this device. */}
+        <Route path="start" element={page(NewTrip)} />
         <Route path="eat" element={page(Eat)} />
-        <Route path="budget" element={<RequireAuth>{page(Budget)}</RequireAuth>} />
+        <Route path="budget" element={page(Budget)} />
         <Route path="profile" element={<RequireAuth>{page(Profile)}</RequireAuth>} />
-        <Route path="plan" element={<RequireAuth>{page(Planner)}</RequireAuth>} />
-        <Route path="command" element={<RequireAuth>{page(CommandCentre)}</RequireAuth>} />
-        <Route path="variants" element={<RequireAuth>{page(Variants)}</RequireAuth>} />
-        <Route path="playback" element={<RequireAuth>{page(Playback)}</RequireAuth>} />
-        <Route path="alerts" element={<RequireAuth>{page(Alerts)}</RequireAuth>} />
-        <Route path="calendar" element={<RequireAuth>{page(Calendar)}</RequireAuth>} />
-        <Route path="checklist" element={<RequireAuth>{page(Checklist)}</RequireAuth>} />
-        <Route path="nearby" element={<RequireAuth>{page(Nearby)}</RequireAuth>} />
-        <Route path="share" element={<RequireAuth>{page(Share)}</RequireAuth>} />
-        <Route path="cover" element={<RequireAuth>{page(Cover)}</RequireAuth>} />
-        <Route path="offline" element={<RequireAuth>{page(Offline)}</RequireAuth>} />
-        <Route path="trips" element={<RequireAuth>{page(Trips)}</RequireAuth>} />
-        <Route path="journal" element={<RequireAuth>{page(Journal)}</RequireAuth>} />
+        <Route path="plan" element={page(Planner)} />
+        <Route path="command" element={page(CommandCentre)} />
+        <Route path="variants" element={page(Variants)} />
+        <Route path="playback" element={page(Playback)} />
+        <Route path="alerts" element={page(Alerts)} />
+        <Route path="calendar" element={page(Calendar)} />
+        <Route path="checklist" element={page(Checklist)} />
+        <Route path="nearby" element={page(Nearby)} />
+        <Route path="share" element={page(Share)} />
+        <Route path="cover" element={page(Cover)} />
+        <Route path="offline" element={page(Offline)} />
+        <Route path="trips" element={page(Trips)} />
+        <Route path="journal" element={page(Journal)} />
+        <Route path="login" element={page(AuthPage)} />
+        <Route path="signup" element={page(AuthPage)} />
         {/* Browsing is free */}
         <Route path="about" element={page(About)} />
         <Route path="legal" element={page(Legal)} />
@@ -85,6 +90,8 @@ export default function App() {
       </Route>
       <Route path="s/:token" element={page(SharedTrip)} />
       <Route path="plan/print" element={page(ItineraryPrint)} />
+      <Route path="plan/print/:tripId" element={page(ItineraryPrint)} />
+
     </Routes>
   );
 }

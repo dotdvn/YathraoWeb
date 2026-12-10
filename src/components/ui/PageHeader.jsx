@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import cx from "../../lib/cx";
 import PageHeaderMarks from "./PageHeaderMarks";
+import WordBlur from "./WordBlur";
 
 /**
  * The page opener shared by every page. A small breadcrumb, an editorial serif
@@ -22,7 +23,7 @@ export default function PageHeader({
   return (
     <section
       className={cx(
-        "relative overflow-hidden border-b border-line bg-shell/55",
+        "relative overflow-hidden border-b border-line bg-shell/40",
         className,
       )}
     >
@@ -30,14 +31,14 @@ export default function PageHeader({
 
       <div
         className={cx(
-          contained && "mx-auto max-w-[1560px] px-5 lg:px-8",
-          "relative pt-7 pb-12 lg:pt-9 lg:pb-14",
+          contained && "mx-auto max-w-[1460px] px-5 lg:px-10",
+          "relative pt-14 pb-12 lg:pt-20 lg:pb-16",
         )}
       >
         {index ? (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-6 hidden -translate-y-1/2 font-serif text-[150px] leading-none text-sage/25 select-none lg:block"
+            className="pointer-events-none absolute -top-4 right-6 hidden text-[190px] leading-none font-extrabold tracking-[-0.06em] text-ink/5 select-none lg:block"
           >
             {index}
           </span>
@@ -74,10 +75,10 @@ export default function PageHeader({
         ) : null}
 
         {index ? (
-          <p className="mb-3 flex items-center gap-2 font-serif text-[13px] leading-none text-terra-strong">
+          <p className="mb-4 flex items-center gap-2 text-[10px] font-bold tracking-[0.22em] text-terra-strong uppercase">
             <span
               aria-hidden="true"
-              className="inline-block h-px w-5 bg-current opacity-60"
+              className="inline-block h-px w-6 bg-current opacity-50"
             />
             {index}
           </p>
@@ -86,8 +87,12 @@ export default function PageHeader({
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             {eyebrow ? <p className="geo-label mb-3">{eyebrow}</p> : null}
-            <h1 className="page-title max-w-[25ch] text-ink">
-              {title}
+            <h1 className="page-title max-w-[22ch] text-ink">
+              {typeof title === "string" ? (
+                <WordBlur as="span" text={title} stagger={40} className="inline" />
+              ) : (
+                title
+              )}
               {accent ? (
                 <>
                   {" "}

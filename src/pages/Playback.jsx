@@ -296,7 +296,7 @@ export default function Playback() {
 
               <div className="rounded-[11px] border border-line bg-surface">
                 <div className="border-b border-line px-3 py-2">
-                  <h2 className="text-[12.5px] font-bold text-ink">Stop sequence</h2>
+                  <h2 className="h-panel">Stop sequence</h2>
                   <p className="mt-0.5 text-[10px] text-muted">
                     Playback position is the walking estimate; it is not GPS.
                   </p>
@@ -310,7 +310,7 @@ export default function Playback() {
                         <span
                           className={cx(
                             "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
-                            done ? "bg-forest text-cream" : "border border-line bg-cream text-muted",
+                            done ? "bg-forest text-cream" : "border border-line bg-ground text-muted",
                           )}
                         >
                           {index + 1}
@@ -338,7 +338,7 @@ export default function Playback() {
                 </ol>
               </div>
 
-              <p className="rounded-[9px] border border-line bg-cream/60 px-3 py-2 text-[10px] leading-relaxed text-muted">
+              <p className="rounded-[9px] border border-line bg-ground/60 px-3 py-2 text-[10px] leading-relaxed text-muted">
                 <Timer size={11} className="mr-1 inline" />
                 {route.segments.some((seg) => seg.geometry)
                   ? "Some legs use stored road geometry; the rest are straight-line estimates."

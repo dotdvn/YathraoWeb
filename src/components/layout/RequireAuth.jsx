@@ -27,7 +27,7 @@ export default function RequireAuth({ children, title, description }) {
         <Lock size={20} />
       </span>
       <div className="space-y-2">
-        <h1 className="font-serif text-[26px] leading-tight text-ink">
+        <h1 className="font-display text-[26px] leading-tight text-ink">
           {title || "Sign in to continue"}
         </h1>
         <p className="text-[13.5px] leading-relaxed text-muted">

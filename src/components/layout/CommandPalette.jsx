@@ -333,7 +333,7 @@ export default function CommandPalette({ open, onClose }) {
             autoComplete="off"
             className="h-7 min-w-0 flex-1 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-muted/75"
           />
-          <kbd className="hidden rounded-[5px] border border-line bg-cream px-1.5 py-0.5 text-[9.5px] font-bold text-muted sm:block">
+          <kbd className="hidden rounded-[5px] border border-line bg-ground px-1.5 py-0.5 text-[9.5px] font-bold text-muted sm:block">
             Esc
           </kbd>
         </div>
@@ -361,13 +361,13 @@ export default function CommandPalette({ open, onClose }) {
                     onClick={() => go(item)}
                     className={cx(
                       "flex w-full items-center gap-3 rounded-[8px] px-2.5 py-2 text-left transition-colors",
-                      active === index ? "bg-sage-soft/80" : "hover:bg-cream",
+                      active === index ? "bg-sage-soft/80" : "hover:bg-ground",
                     )}
                   >
                     <span
                       className={cx(
                         "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                        active === index ? "bg-forest text-cream" : "bg-cream text-sage-strong",
+                        active === index ? "bg-forest text-cream" : "bg-ground text-sage-strong",
                       )}
                     >
                       <Icon size={14} strokeWidth={1.8} />
@@ -395,7 +395,7 @@ export default function CommandPalette({ open, onClose }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-line bg-cream/60 px-4 py-2 text-[9.5px] text-muted">
+        <div className="flex items-center justify-between gap-3 border-t border-line bg-ground/60 px-4 py-2 text-[9.5px] text-muted">
           <span className="flex items-center gap-2">
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-line bg-surface px-1 py-0.5">↑</kbd>

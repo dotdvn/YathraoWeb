@@ -108,7 +108,7 @@ export default function Legal() {
                   </a>
                 ))}
               </nav>
-              <p className="mt-6 font-serif text-[17px] leading-tight text-forest italic">
+              <p className="mt-6 font-display text-[17px] leading-tight text-forest italic">
                 Plain words, few of them.
               </p>
             </div>
@@ -193,7 +193,7 @@ export default function Legal() {
                 </ul>
               </div>
 
-              <div className="rounded-[12px] border border-line bg-cream/70 p-4">
+              <div className="rounded-[12px] border border-line bg-ground/70 p-4">
                 <p className="text-[11.5px] leading-relaxed text-muted">
                   Something here wrong, out of date, or harder to read than it
                   needs to be?

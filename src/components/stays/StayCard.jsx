@@ -66,7 +66,7 @@ export default function StayCard({
             <span className="px-2 text-center text-[9.5px]">No photo</span>
           </div>
         )}
-        <span className="absolute top-2 left-2 z-[2] max-w-[calc(100%-16px)] truncate rounded-full bg-cream/95 px-1.5 py-0.5 text-[8.5px] font-bold tracking-[0.06em] text-ink uppercase">
+        <span className="absolute top-2 left-2 z-[2] max-w-[calc(100%-16px)] truncate rounded-full bg-ground/95 px-1.5 py-0.5 text-[8.5px] font-bold tracking-[0.06em] text-ink uppercase">
           {stay.category || stay.type}
         </span>
         <div className="absolute top-2 right-2 z-[2] flex items-center gap-1">
@@ -95,7 +95,7 @@ export default function StayCard({
                 dense ? "h-6 w-6" : "h-8 w-8",
                 shortlisted
                   ? "border-forest bg-forest text-cream"
-                  : "border-line bg-cream/95 text-forest hover:border-sage",
+                  : "border-line bg-ground/95 text-forest hover:border-sage",
               )}
             >
               <Bookmark size={dense ? 10 : 13} />
@@ -184,7 +184,7 @@ export default function StayCard({
             <Amenity key={a} name={a} />
           ))}
           {stay.amenities.length > shownAmenities.length && (
-            <span className="inline-flex items-center rounded-full border border-line bg-cream/60 px-2 py-1 text-[10px] font-medium text-muted">
+            <span className="inline-flex items-center rounded-full border border-line bg-ground/60 px-2 py-1 text-[10px] font-medium text-muted">
               +{stay.amenities.length - shownAmenities.length}
             </span>
           )}

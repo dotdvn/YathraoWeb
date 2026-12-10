@@ -353,7 +353,7 @@ export default function PlaceDiscovery() {
             </p>
           </div>
 
-          <div className="rounded-[10px] border border-line bg-cream/40 p-3">
+          <div className="rounded-[10px] border border-line bg-ground/40 p-3">
             {selected ? (
               <>
                 <p className="text-[10px] font-bold tracking-[0.1em] text-sage-strong uppercase">

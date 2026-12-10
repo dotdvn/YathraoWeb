@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
+  ArrowUpRight,
   ChevronDown,
+  Cloud,
+  CloudOff,
   LogOut,
   Menu,
   Search,
@@ -10,9 +13,9 @@ import {
   X,
 } from "lucide-react";
 import Logo from "../brand/Logo";
-import Button from "../ui/Button";
 import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../../context/AuthContext";
+import { useTrip } from "../../context/TripContext";
 import cx from "../../lib/cx";
 
 const primary = [
@@ -49,6 +52,7 @@ export default function Navbar({ onOpenSearch }) {
   const moreRef = useRef(null);
   const menuRef = useRef(null);
   const { user, openAuth, signOut } = useAuth();
+  const { localTrips, sync } = useTrip();
   const location = useLocation();
 
   useEffect(() => {
@@ -87,86 +91,89 @@ export default function Navbar({ onOpenSearch }) {
   }, [moreOpen, menuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-cream/94 backdrop-blur-md supports-[backdrop-filter]:bg-cream/85">
-      <div className="mx-auto flex h-[68px] max-w-[1560px] items-center justify-between gap-4 px-5 lg:px-8">
-        <Link to="/" aria-label="Yathrao home" className="rounded-sm">
-          <Logo />
-        </Link>
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
+      <div className="nav-pill mx-auto flex max-w-[1120px] items-center justify-between gap-2 pr-1.5 pl-1.5">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-1 lg:flex-none lg:justify-start lg:pr-3">
+          <Link to="/" aria-label="Yathrao home" className="shrink-0 rounded-full px-1.5 py-1">
+            <Logo />
+          </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {primary.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                cx(
-                  "relative rounded-[6px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
-                  isActive
-                    ? "bg-sage-soft/60 text-forest after:absolute after:inset-x-3.5 after:-bottom-[6px] after:h-[2px] after:rounded-full after:bg-terra"
-                    : "text-ink/75 hover:bg-shell/70 hover:text-forest",
-                )
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:ml-2 lg:flex">
+            {primary.map((link) => (
+              <NavLink key={link.to} to={link.to} className="nav-link">
+                {link.label}
+              </NavLink>
+            ))}
 
-          <div className="relative" ref={moreRef}>
+            <div className="relative" ref={moreRef}>
+              <button
+                type="button"
+                onClick={() => setMoreOpen((value) => !value)}
+                aria-expanded={moreOpen}
+                aria-haspopup="true"
+                className={cx("nav-link gap-1", moreOpen && "text-ink")}
+              >
+                More
+                <ChevronDown size={13} className={cx("transition-transform", moreOpen && "rotate-180")} />
+              </button>
+              {moreOpen ? (
+                <div className="absolute top-full left-0 mt-3 max-h-[70vh] w-[330px] overflow-y-auto rounded-[18px] border border-line bg-surface p-2 shadow-lift animate-fade">
+                  {more.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="block rounded-[10px] px-3 py-2 transition-colors hover:bg-sage-soft"
+                    >
+                      <span className="block text-[12.5px] font-semibold text-ink">{item.label}</span>
+                      <span className="mt-0.5 block text-[10.5px] leading-snug text-muted">{item.detail}</span>
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </nav>
+
+          <div className="flex items-center gap-1 lg:hidden">
             <button
               type="button"
-              onClick={() => setMoreOpen((value) => !value)}
-              aria-expanded={moreOpen}
-              aria-haspopup="true"
-              className={cx(
-                "flex items-center gap-1 rounded-[6px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
-                moreOpen ? "bg-sage-soft/60 text-forest" : "text-ink/75 hover:bg-shell/70 hover:text-forest",
-              )}
+              onClick={onOpenSearch}
+              aria-label="Search Yathrao"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sage-soft"
             >
-              More
-              <ChevronDown size={14} className={cx("transition-transform", moreOpen && "rotate-180")} />
+              <Search size={17} />
             </button>
-            {moreOpen ? (
-              <div className="absolute top-full right-0 mt-2 max-h-[70vh] w-[326px] overflow-y-auto rounded-[12px] border border-line bg-surface p-2 shadow-lift animate-fade">
-                {more.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="block rounded-[7px] px-3 py-2 transition-colors hover:bg-shell"
-                  >
-                    <span className="block text-[12.5px] font-semibold text-ink">{item.label}</span>
-                    <span className="mt-0.5 block text-[10.5px] leading-snug text-muted">{item.detail}</span>
-                  </Link>
-                ))}
-              </div>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((value) => !value)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-sage-soft/70 text-ink transition-colors hover:bg-sage-soft"
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-        </nav>
+        </div>
 
-        <div className="hidden items-center gap-2.5 lg:flex lg:border-l lg:border-line/80 lg:pl-3.5">
-          <ThemeToggle />
+        <div className="hidden items-center gap-1 lg:flex">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1.5 pr-2 pl-3 text-[12px] font-semibold text-muted transition-colors hover:border-sage hover:text-forest"
+            className="nav-link gap-1.5"
             aria-label="Search Yathrao (Ctrl K)"
           >
             <Search size={13} />
             Search
-            <kbd className="ml-1 hidden rounded-[4px] border border-line bg-cream px-1 py-0.5 text-[9px] font-bold text-muted xl:block">
+            <kbd className="ml-0.5 hidden rounded-full border border-line bg-shell px-1.5 py-0.5 text-[9px] font-bold text-muted-soft xl:inline">
               Ctrl K
             </kbd>
           </button>
-
+          <ThemeToggle />
           <NavLink
             to="/trips"
-            className={({ isActive }) =>
-              cx(
-                "flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold transition-colors",
-                isActive ? "text-forest" : "text-ink/75 hover:text-forest",
-              )
-            }
+            className={({ isActive }) => cx("nav-link gap-1.5", isActive && "text-ink")}
           >
-            <Wallet size={14} /> My trips
+            <Wallet size={13} /> My trips
           </NavLink>
 
           {user ? (
@@ -176,18 +183,18 @@ export default function Navbar({ onOpenSearch }) {
                 onClick={() => setMenuOpen((value) => !value)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-2.5 pl-1.5 text-[13px] font-semibold text-ink transition-colors hover:border-sage"
+                className="nav-link gap-1.5 text-ink"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-forest text-[11px] font-bold text-cream">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-[10px] font-bold text-forest-deep">
                   {user.name.slice(0, 1).toUpperCase()}
                 </span>
                 {user.name.split(" ")[0]}
-                <ChevronDown size={14} className={cx("text-muted transition-transform", menuOpen && "rotate-180")} />
+                <ChevronDown size={13} className={cx("text-muted transition-transform", menuOpen && "rotate-180")} />
               </button>
               {menuOpen ? (
                 <div
                   role="menu"
-                  className="absolute top-full right-0 mt-2 w-60 overflow-hidden rounded-[10px] border border-line bg-surface p-1.5 shadow-lift animate-fade"
+                  className="absolute top-full right-0 mt-3 w-60 overflow-hidden rounded-[14px] border border-line bg-surface p-1.5 shadow-lift animate-fade"
                 >
                   <div className="px-2.5 py-2">
                     <p className="truncate text-[12.5px] font-semibold text-ink">{user.name}</p>
@@ -202,11 +209,26 @@ export default function Navbar({ onOpenSearch }) {
                       key={item.to}
                       to={item.to}
                       role="menuitem"
-                      className="flex items-center gap-2 rounded-[6px] px-2.5 py-2 text-[13px] text-ink hover:bg-shell"
+                      className="flex items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-ink hover:bg-sage-soft"
                     >
                       <item.icon size={14} /> {item.label}
                     </Link>
                   ))}
+                  {localTrips.length ? (
+                    <Link
+                      to="/trips"
+                      role="menuitem"
+                      className="flex items-center gap-2 rounded-[8px] px-2.5 py-2 text-[13px] text-forest hover:bg-sage-soft"
+                    >
+                      <CloudOff size={14} /> Import {localTrips.length} device{" "}
+                      {localTrips.length === 1 ? "trip" : "trips"}
+                    </Link>
+                  ) : null}
+                  {sync.state === "saving" ? (
+                    <p className="flex items-center gap-2 px-2.5 py-1.5 text-[11px] text-muted">
+                      <Cloud size={13} /> Saving changes…
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     role="menuitem"
@@ -214,7 +236,7 @@ export default function Navbar({ onOpenSearch }) {
                       signOut();
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] text-ink hover:bg-shell"
+                    className="flex w-full items-center gap-2 rounded-[8px] px-2.5 py-2 text-left text-[13px] text-ink hover:bg-sage-soft"
                   >
                     <LogOut size={14} /> Sign out
                   </button>
@@ -223,43 +245,29 @@ export default function Navbar({ onOpenSearch }) {
             </div>
           ) : (
             <>
-              <Button variant="ghost" size="sm" onClick={openAuth}>
+              <Link
+                to="/trips"
+                className="nav-link hidden gap-1.5 text-muted xl:inline-flex"
+                title="Guest mode: trips are stored in this browser only"
+              >
+                <CloudOff size={12} /> Guest
+              </Link>
+              <button type="button" onClick={openAuth} className="nav-link">
                 Sign in
-              </Button>
-              <Button size="sm" to="/start">
-                Start a trip
-              </Button>
+              </button>
+              <Link to="/start" className="nav-cta gap-2">
+                Plan a trip
+                <ArrowUpRight size={12} aria-hidden="true" />
+              </Link>
             </>
           )}
-        </div>
-
-        <div className="flex items-center gap-0.5 lg:hidden">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Search Yathrao"
-            className="flex min-h-10 min-w-10 items-center justify-center rounded-md p-2 text-ink transition-colors hover:bg-shell"
-          >
-            <Search size={19} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileOpen((value) => !value)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="-mr-1 flex min-h-10 min-w-10 items-center justify-center rounded-md p-2 text-ink transition-colors hover:bg-shell"
-          >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
       </div>
 
       {mobileOpen ? (
         <div
           id="mobile-nav"
-          className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-line bg-cream px-5 pt-3 pb-6 lg:hidden animate-fade"
+          className="mx-auto mt-2 max-h-[calc(100dvh-90px)] max-w-[1460px] overflow-y-auto rounded-[20px] border border-line bg-surface px-4 pt-4 pb-5 shadow-lift lg:hidden animate-fade"
         >
           <nav aria-label="Mobile" className="grid grid-cols-2 gap-1.5">
             {allLinks.map((link) => (
@@ -268,10 +276,8 @@ export default function Navbar({ onOpenSearch }) {
                 to={link.to}
                 className={({ isActive }) =>
                   cx(
-                    "rounded-[8px] border px-3 py-2.5 text-[13.5px] font-semibold transition-colors",
-                    isActive
-                      ? "border-sage/50 bg-sage-soft text-forest"
-                      : "border-line text-ink hover:border-sage",
+                    "rounded-[10px] px-3 py-2.5 text-[13px] font-semibold transition-colors",
+                    isActive ? "bg-forest text-forest-deep" : "bg-shell text-ink hover:bg-sage-soft",
                   )
                 }
               >
@@ -281,28 +287,50 @@ export default function Navbar({ onOpenSearch }) {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-            <div className="flex items-center justify-between gap-2 rounded-[8px] border border-line px-3 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-[10px] bg-shell px-3 py-2">
               <span className="text-[12.5px] font-semibold text-ink">Appearance</span>
               <ThemeToggle withLabel />
             </div>
             {user ? (
               <>
                 <p className="text-[12px] text-muted">Signed in as {user.name}</p>
-                <Button variant="secondary" size="md" to="/profile">
+                {localTrips.length ? (
+                  <Link
+                    to="/trips"
+                    className="flex items-center justify-center gap-2 rounded-full bg-sage-soft py-2.5 text-[13px] font-semibold text-forest"
+                  >
+                    <CloudOff size={13} /> Import {localTrips.length} device{" "}
+                    {localTrips.length === 1 ? "trip" : "trips"}
+                  </Link>
+                ) : null}
+                <Link to="/profile" className="nav-cta justify-center">
                   Your preferences
-                </Button>
-                <Button variant="ghost" size="md" onClick={signOut}>
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="rounded-full border border-line-strong py-2.5 text-[13px] font-semibold text-ink"
+                >
                   Sign out
-                </Button>
+                </button>
               </>
             ) : (
               <>
-                <Button variant="secondary" size="md" onClick={openAuth}>
+                <p className="flex items-start gap-2 rounded-[10px] bg-shell px-3 py-2 text-[11.5px] leading-relaxed text-muted">
+                  <CloudOff size={14} className="mt-0.5 shrink-0" />
+                  Guest mode: trips are stored in this browser only. Sign in to sync them.
+                </p>
+                <button
+                  type="button"
+                  onClick={openAuth}
+                  className="rounded-full border border-line-strong py-2.5 text-[13px] font-semibold text-ink"
+                >
                   Sign in
-                </Button>
-                <Button size="md" to="/start">
-                  Start a trip
-                </Button>
+                </button>
+                <Link to="/start" className="nav-cta justify-center gap-2 py-2.5">
+                  Plan a trip
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>
               </>
             )}
           </div>

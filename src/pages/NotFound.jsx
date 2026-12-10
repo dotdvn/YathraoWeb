@@ -30,7 +30,7 @@ export default function NotFound() {
         </Button>
       </div>
 
-      <p className="mt-8 font-serif text-[15px] leading-tight text-sage-strong italic">
+      <p className="mt-8 font-display text-[15px] leading-tight text-sage-strong italic">
         Sometimes the detour is the point.
       </p>
       </div>

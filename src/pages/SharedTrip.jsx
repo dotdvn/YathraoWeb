@@ -48,8 +48,8 @@ export default function SharedTrip() {
   );
 
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="border-b border-line bg-cream/90">
+    <div className="min-h-screen bg-ground">
+      <header className="border-b border-line bg-ground/90">
         <div className="mx-auto flex h-[64px] max-w-[1100px] items-center justify-between gap-4 px-5">
           <Link to="/" aria-label="Yathrao home"><Logo /></Link>
           <Badge tone="sage">Read-only trip</Badge>
@@ -66,7 +66,7 @@ export default function SharedTrip() {
       ) : state.status === "missing" ? (
         <div className="mx-auto max-w-lg px-5 py-20 text-center">
           <AlertCircle size={26} className="mx-auto text-terra" />
-          <h1 className="mt-3 font-serif text-[30px] text-ink">This link has been revoked</h1>
+          <h1 className="mt-3 font-display text-[30px] text-ink">This link has been revoked</h1>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             The traveller removed this shared trip, or the link is incorrect. Nothing about the trip is stored at
             this address any more.
@@ -76,7 +76,7 @@ export default function SharedTrip() {
       ) : state.status === "error" ? (
         <div className="mx-auto max-w-lg px-5 py-20 text-center">
           <AlertCircle size={26} className="mx-auto text-terra" />
-          <h1 className="mt-3 font-serif text-[28px] text-ink">The link could not be opened</h1>
+          <h1 className="mt-3 font-display text-[28px] text-ink">The link could not be opened</h1>
           <p className="mt-2 text-[13px] text-muted">{state.error}</p>
           <Button variant="secondary" size="sm" className="mt-4" onClick={() => window.location.reload()}>Try again</Button>
         </div>
@@ -93,16 +93,16 @@ export default function SharedTrip() {
               <p className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
                 {snapshot.destination || "A trip"} {snapshot.startDate ? `· ${dateLabel(snapshot.startDate)} – ${dateLabel(snapshot.endDate)}` : ""}
               </p>
-              <h1 className="mt-2 max-w-[24ch] font-serif text-[34px] leading-[1.02] text-cream sm:text-[46px]">
+              <h1 className="mt-2 max-w-[24ch] font-display text-[34px] leading-[1.02] text-cream sm:text-[46px]">
                 {snapshot.cover?.title || snapshot.name}
               </h1>
               {snapshot.cover?.subtitle ? (
                 <p className="mt-2 max-w-lg text-[12.5px] leading-relaxed text-cream/75">{snapshot.cover.subtitle}</p>
               ) : null}
               <div className="mt-4 flex flex-wrap gap-2 text-[10.5px] font-semibold text-cream/90">
-                <span className="rounded-full bg-cream/12 px-2.5 py-1">{snapshot.days.length} days</span>
-                <span className="rounded-full bg-cream/12 px-2.5 py-1">{totalStops} stops</span>
-                <span className="rounded-full bg-cream/12 px-2.5 py-1">
+                <span className="rounded-full bg-ground/12 px-2.5 py-1">{snapshot.days.length} days</span>
+                <span className="rounded-full bg-ground/12 px-2.5 py-1">{totalStops} stops</span>
+                <span className="rounded-full bg-ground/12 px-2.5 py-1">
                   {snapshot.travellers} traveller{snapshot.travellers === 1 ? "" : "s"}
                 </span>
               </div>
@@ -115,7 +115,7 @@ export default function SharedTrip() {
                 const stops = stopsFor(day);
                 return (
                   <section key={`${day.date}-${index}`} className="overflow-hidden rounded-[12px] border border-line bg-surface">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-cream/50 px-4 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ground/50 px-4 py-2.5">
                       <div>
                         <p className="text-[10px] font-bold tracking-[0.1em] text-muted uppercase">Day {index + 1}</p>
                         <h2 className="text-[13.5px] font-bold text-ink">
@@ -130,7 +130,7 @@ export default function SharedTrip() {
                       <ol className="divide-y divide-line">
                         {stops.map((stop, stopIndex) => (
                           <li key={`${stop.name}-${stopIndex}`} className="flex items-start gap-3 px-4 py-2.5">
-                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-cream text-[9.5px] font-bold text-muted">
+                            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-ground text-[9.5px] font-bold text-muted">
                               {stopIndex + 1}
                             </span>
                             <span className="min-w-0 flex-1">
@@ -188,7 +188,7 @@ export default function SharedTrip() {
                 </section>
               ) : null}
 
-              <section className="rounded-[11px] border border-line bg-cream/60 p-4">
+              <section className="rounded-[11px] border border-line bg-ground/60 p-4">
                 <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
                   <MapPin size={12} /> About this link
                 </p>

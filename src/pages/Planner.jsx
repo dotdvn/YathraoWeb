@@ -31,6 +31,7 @@ import AddStopDialog from "../components/planner/AddStopDialog";
 import BudgetCalculator from "../components/budget/BudgetCalculator";
 import cx from "../lib/cx";
 import { useTrip } from "../context/TripContext";
+import { useAuth } from "../context/AuthContext";
 import {
   DISCOVERY_RADII,
   PACE_PROFILES,
@@ -140,7 +141,7 @@ function DayBlock({
       id={`day-${day.id}`}
       className="scroll-mt-[92px] overflow-hidden rounded-[12px] border border-line bg-surface sm:rounded-lg"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cream/40 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-ground/40 px-4 py-3">
         <div>
           <p className="text-[10px] font-bold tracking-[0.16em] text-sage-strong uppercase">
             Day {index + 1}
@@ -190,7 +191,7 @@ function DayBlock({
                 cap.status === "full"
                   ? "bg-terra-soft text-[#a4471f]"
                   : cap.status === "open"
-                    ? "bg-cream text-muted"
+                    ? "bg-ground text-muted"
                     : "bg-sage-soft text-forest",
               )}
             >
@@ -203,7 +204,7 @@ function DayBlock({
                     : "Comfortable"}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-cream">
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ground">
             <div
               className={cx(
                 "h-full rounded-full",
@@ -279,7 +280,7 @@ function DayBlock({
             compact
             icon={Ticket}
             title="A blank day"
-            className="bg-cream/40"
+            className="bg-ground/40"
           >
             Tap \"Add a stop\" to pick attractions, or use Auto-plan to fill
             this day automatically. Leave room for lunch.
@@ -324,7 +325,7 @@ function DayBlock({
         ) : null}
 
         {optionalNearby.length ? (
-          <div className="mt-2.5 rounded-[10px] border border-dashed border-line-strong/70 bg-cream/30 p-2.5">
+          <div className="mt-2.5 rounded-[10px] border border-dashed border-line-strong/70 bg-ground/30 p-2.5">
             <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
               <Compass size={11} /> Optional nearby places
             </p>
@@ -405,6 +406,7 @@ export default function Planner() {
     stopCount,
     tripEnd,
   } = useTrip();
+  const { user } = useAuth();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
 
@@ -1350,7 +1352,7 @@ export default function Planner() {
                 onChange={(event) => setField("name", event.target.value)}
                 aria-label="Trip name"
                 size={Math.min(26, Math.max(6, trip.name.length))}
-                className="block w-[min(100%,26ch)] rounded-[4px] border-0 bg-transparent p-0 font-serif text-[30px] leading-tight tracking-[-0.02em] text-ink focus:bg-surface focus:outline-none focus:ring-2 focus:ring-forest/20 sm:text-[38px]"
+                className="block w-[min(100%,26ch)] rounded-[4px] border-0 bg-transparent p-0 font-display text-[30px] leading-tight tracking-[-0.02em] text-ink focus:bg-surface focus:outline-none focus:ring-2 focus:ring-forest/20 sm:text-[38px]"
               />
               <p className="mt-1.5 text-[12.5px] text-muted">
                 {dateLabel(trip.startDate, { day: "numeric", month: "short" })}{" "}
@@ -1364,6 +1366,12 @@ export default function Planner() {
                 {trip.travellers} {plural(trip.travellers, "traveller")} ·{" "}
                 {inr(budget.total)} estimated
               </p>
+              {!user ? (
+                <p className="mt-1.5 text-[10.5px] text-muted">
+                  Guest mode · this trip is saved in this browser only. Export or share from My
+                  trips at any time.
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -1402,7 +1410,7 @@ export default function Planner() {
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[12px] border border-line bg-surface px-4 py-3">
             <div>
               <p className="caption uppercase tracking-[0.14em]">Days</p>
-              <p className="price font-serif text-[21px] leading-none text-forest">
+              <p className="price font-display text-[21px] leading-none text-forest">
                 {trip.days.length}
               </p>
             </div>
@@ -1412,7 +1420,7 @@ export default function Planner() {
             />
             <div>
               <p className="caption uppercase tracking-[0.14em]">Travellers</p>
-              <p className="price font-serif text-[21px] leading-none text-forest">
+              <p className="price font-display text-[21px] leading-none text-forest">
                 {trip.travellers}
               </p>
             </div>
@@ -1422,7 +1430,7 @@ export default function Planner() {
             />
             <div>
               <p className="caption uppercase tracking-[0.14em]">Stops</p>
-              <p className="price font-serif text-[21px] leading-none text-forest">
+              <p className="price font-display text-[21px] leading-none text-forest">
                 {stopCount}
               </p>
             </div>
@@ -1434,7 +1442,7 @@ export default function Planner() {
               <p className="caption uppercase tracking-[0.14em]">
                 Estimated budget
               </p>
-              <p className="price font-serif text-[21px] leading-none text-terra-strong">
+              <p className="price font-display text-[21px] leading-none text-terra-strong">
                 {inr(budget.total)}
               </p>
             </div>
@@ -1624,7 +1632,7 @@ export default function Planner() {
                 </span>
               </button>
               {prefsOpen ? (
-                <div className="mt-2 grid gap-x-4 gap-y-2 rounded-[10px] border border-line bg-cream/40 p-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="mt-2 grid gap-x-4 gap-y-2 rounded-[10px] border border-line bg-ground/40 p-3 sm:grid-cols-2 lg:grid-cols-5">
                   {[
                     {
                       key: "cuisine",
@@ -1803,7 +1811,7 @@ export default function Planner() {
                           onClick={() => jumpToDay(day.id)}
                           className={cx(
                             "flex w-full items-center gap-2.5 rounded-[8px] px-1.5 py-1.5 text-left transition-colors",
-                            isActive ? "bg-sage-soft/70" : "hover:bg-cream",
+                            isActive ? "bg-sage-soft/70" : "hover:bg-ground",
                           )}
                         >
                           <span
@@ -1872,7 +1880,7 @@ export default function Planner() {
                   </div>
                 </dl>
                 {metrics.emptyDays > 0 && (
-                  <p className="mt-2.5 rounded-[6px] bg-cream px-2 py-1.5 text-[10px] leading-relaxed text-muted">
+                  <p className="mt-2.5 rounded-[6px] bg-ground px-2 py-1.5 text-[10px] leading-relaxed text-muted">
                     {metrics.emptyDays} {plural(metrics.emptyDays, "day")} still
                     open.
                   </p>
@@ -1953,8 +1961,8 @@ export default function Planner() {
                 )}
               </div>
 
-              <div className="mt-3 rounded-[12px] border border-line bg-cream/70 p-3.5">
-                <p className="font-serif text-[16px] leading-tight text-forest">
+              <div className="mt-3 rounded-[12px] border border-line bg-ground/70 p-3.5">
+                <p className="font-display text-[16px] leading-tight text-forest">
                   Leave an afternoon loose.
                 </p>
                 <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
@@ -2070,7 +2078,7 @@ export default function Planner() {
                     {compareStays.map((stay) => (
                       <li
                         key={stay.id}
-                        className="rounded-[7px] border border-line bg-cream/30 px-2 py-1.5"
+                        className="rounded-[7px] border border-line bg-ground/30 px-2 py-1.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="min-w-0 truncate text-[11px] font-semibold text-ink">
@@ -2163,7 +2171,7 @@ export default function Planner() {
                           className="h-11 w-14 shrink-0 rounded-[5px] object-cover"
                         />
                       ) : (
-                        <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-[5px] border border-line bg-cream text-sage">
+                        <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-[5px] border border-line bg-ground text-sage">
                           <BedDouble size={15} />
                         </span>
                       )}
@@ -2328,7 +2336,7 @@ export default function Planner() {
                 {(adjustDay?.stops || []).map((stop) => (
                   <li
                     key={stop.id}
-                    className="flex items-center justify-between gap-2 rounded-[7px] border border-line bg-cream/35 px-2.5 py-1.5"
+                    className="flex items-center justify-between gap-2 rounded-[7px] border border-line bg-ground/35 px-2.5 py-1.5"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[11.5px] font-semibold text-ink">

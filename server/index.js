@@ -11,6 +11,7 @@ const root = resolve(here, "..");
 const app = express();
 
 app.disable("x-powered-by");
+if (env.nodeEnv === "production") app.set("trust proxy", 1);
 app.use(express.json({ limit: "1mb" }));
 
 app.use("/api", createApi());
@@ -29,7 +30,7 @@ app.use((req, res) => {
   res.status(404).json({ error: "not_found", message: `Nothing at ${req.path}` });
 });
 
-const server = app.listen(env.port, "127.0.0.1", () => {
+const server = app.listen(env.port, env.host, () => {
   const s = providerStatus();
   const firebase = firebaseStatus();
   console.log(

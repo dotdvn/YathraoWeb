@@ -77,7 +77,7 @@ export default function CompareDrawer() {
             {items.map((item) => (
               <span
                 key={item.key}
-                className="flex max-w-[190px] items-center gap-1 rounded-full border border-line bg-cream px-2 py-1 text-[10.5px] font-semibold text-ink"
+                className="flex max-w-[190px] items-center gap-1 rounded-full border border-line bg-ground px-2 py-1 text-[10.5px] font-semibold text-ink"
               >
                 <span className="truncate">{item.name}</span>
                 <button
@@ -132,7 +132,7 @@ export default function CompareDrawer() {
             </thead>
             <tbody>
               {fieldsFor(items[0]).map((field, rowIndex) => (
-                <tr key={field.label} className={rowIndex % 2 ? "bg-cream/40" : ""}>
+                <tr key={field.label} className={rowIndex % 2 ? "bg-ground/40" : ""}>
                   <th
                     scope="row"
                     className={cx(

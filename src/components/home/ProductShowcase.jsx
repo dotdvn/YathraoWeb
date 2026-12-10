@@ -22,7 +22,7 @@ function StayPreview() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-line bg-cream/70">
+    <div className="overflow-hidden rounded-[10px] border border-line bg-ground/70">
       <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
         <span className="text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
           Fort Kochi · 3 nights · 2 guests
@@ -68,7 +68,7 @@ function StayPreview() {
           <span className="absolute top-[70%] left-[30%] rounded-full border border-forest bg-forest px-1.5 py-0.5 text-[8.5px] font-bold text-cream shadow-sm">
             2
           </span>
-          <span className="absolute right-2 bottom-2 rounded-[3px] bg-cream/90 px-1 text-[7.5px] text-muted">
+          <span className="absolute right-2 bottom-2 rounded-[3px] bg-ground/90 px-1 text-[7.5px] text-muted">
             © OpenStreetMap
           </span>
         </div>
@@ -86,7 +86,7 @@ function ItineraryPreview() {
   ];
 
   return (
-    <div className="rounded-[10px] border border-line bg-cream/70 p-3">
+    <div className="rounded-[10px] border border-line bg-ground/70 p-3">
       <div className="flex items-center gap-1.5" aria-hidden="true">
         {["Day 1", "Day 2", "Day 3"].map((day, index) => (
           <span
@@ -132,7 +132,7 @@ function ChoicesPreview() {
   ];
 
   return (
-    <div className="rounded-[10px] border border-line bg-cream/70 p-3">
+    <div className="rounded-[10px] border border-line bg-ground/70 p-3">
       <ul className="space-y-1.5">
         {choices.map((choice, index) => (
           <li
@@ -143,7 +143,7 @@ function ChoicesPreview() {
               className={
                 index < 3
                   ? "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] bg-forest text-cream"
-                  : "h-3.5 w-3.5 shrink-0 rounded-[3px] border border-line-strong bg-cream"
+                  : "h-3.5 w-3.5 shrink-0 rounded-[3px] border border-line-strong bg-ground"
               }
             >
               {index < 3 ? <Check size={9} strokeWidth={3.5} aria-hidden="true" /> : null}
@@ -169,7 +169,7 @@ function BudgetPreview() {
   ];
 
   return (
-    <div className="rounded-[10px] border border-line bg-cream/70 p-3">
+    <div className="rounded-[10px] border border-line bg-ground/70 p-3">
       <div className="flex items-baseline justify-between">
         <span className="text-[9.5px] font-bold tracking-[0.12em] text-muted uppercase">Trip total</span>
         <span className="price text-[15px] font-bold text-forest">₹45,000</span>
@@ -198,7 +198,7 @@ function Panel({ kicker, title, copy, preview, note, action, className }) {
       className={`flex flex-col rounded-[14px] border border-line bg-surface p-4 sm:p-5 ${className || ""}`}
     >
       <p className="text-[9.5px] font-bold tracking-[0.16em] text-terra-strong uppercase">{kicker}</p>
-      <h3 className="mt-1.5 font-serif text-[21px] leading-[1.1] text-ink">{title}</h3>
+      <h3 className="mt-1.5 font-display text-[21px] leading-[1.1] text-ink">{title}</h3>
       <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{copy}</p>
       <div className="mt-3.5">{preview}</div>
       {action ? (

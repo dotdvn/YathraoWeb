@@ -1,160 +1,85 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import SearchPanel from "./SearchPanel";
+import { ArrowUpRight } from "lucide-react";
+import WordBlur from "../ui/WordBlur";
 
-const promises = [
-  "Look around without signing up",
-  "Every price says where it came from",
-  "We suggest. You decide.",
-];
-
+/**
+ * Editorial opener modelled on the reference: a framed, full-bleed photograph
+ * with the floating navigation sitting over it, an oversized left-aligned
+ * statement, a quiet badge and two pill actions.
+ */
 export default function Hero() {
   const [photoFailed, setPhotoFailed] = useState(false);
 
   return (
-    <section className="paper relative overflow-hidden border-b border-line">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="paper-grid absolute inset-0 opacity-40" />
-        <div className="absolute -top-48 -left-40 h-[480px] w-[480px] rounded-full bg-sage-soft/60 blur-3xl" />
-        <div className="absolute top-24 -right-32 h-[400px] w-[400px] rounded-full bg-terra-soft/50 blur-3xl" />
-      </div>
+    <section className="relative -mt-[74px] bg-[#11120c] px-2 pt-2 pb-2 sm:-mt-[82px] sm:px-3 sm:pt-3 sm:pb-3">
+      <div className="relative overflow-hidden rounded-[24px] bg-[#e8e0d0] sm:rounded-[30px]">
+        <div className="relative min-h-[calc(100svh-1rem)] sm:min-h-[calc(100svh-1.5rem)]">
+          {photoFailed ? (
+            <div className="tile-fallback absolute inset-0" aria-hidden="true" />
+          ) : (
+            <img
+              src="/images/dest-varkala.jpg"
+              alt="The red laterite cliff and long beach at Varkala, Kerala"
+              width="1600"
+              height="1069"
+              fetchPriority="high"
+              onError={() => setPhotoFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover object-center brightness-[1.08] saturate-[0.72]"
+            />
+          )}
 
-      <div className="relative mx-auto max-w-[1560px] px-5 pt-3.5 pb-6 lg:px-8 lg:pt-4 lg:pb-7">
-        <div className="flex items-center justify-between gap-4 border-b border-line/80 pb-3">
-          <span className="geo-label">
-            <MapPin size={11} className="text-terra" aria-hidden="true" />
-            South India · field guide
-          </span>
-          <span className="caption hidden items-center gap-2 sm:flex">
-            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-terra" />
-            Kerala · Karnataka · Goa
-          </span>
-        </div>
+          {/* A washed, warm light keeps the typography dark and legible while
+              the photograph still carries the right-hand side of the frame. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(247,242,231,0.95)_0%,rgba(247,242,231,0.82)_28%,rgba(247,242,231,0.38)_56%,rgba(247,242,231,0.04)_82%,rgba(20,20,15,0.06)_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.55)_0%,rgba(247,242,231,0.02)_38%,rgba(20,20,15,0.14)_100%)]"
+          />
+          <div aria-hidden="true" className="grain-overlay absolute inset-0 opacity-25" />
 
-        <div className="mt-5 grid gap-6 lg:mt-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-12">
-          <div className="animate-rise order-1">
-            <p className="font-serif text-[16px] text-sage-strong italic">Yathrao — est. on a train</p>
-            <h1 className="h-hero mt-1.5 max-w-[12ch] text-ink">
-              Every journey,{" "}
-              <span className="text-forest italic">made easier.</span>
-            </h1>
+          <div className="relative mx-auto flex min-h-[calc(100svh-1rem)] max-w-[1480px] flex-col justify-center px-6 pt-32 pb-16 sm:min-h-[calc(100svh-1.5rem)] sm:px-10 sm:pb-20 lg:px-14 lg:pt-28 lg:pb-24">
+            <div className="max-w-[900px]">
+              <p className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/55 px-3.5 py-1.5 text-[10.5px] font-semibold text-[#272a22] shadow-[0_1px_0_rgba(255,255,255,0.65)_inset] backdrop-blur-md">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#6e8a5e]" />
+                YOUR NEXT JOURNEY STARTS HERE
+              </p>
 
-            <p className="lede mt-4 max-w-[44ch] text-[14.5px] leading-[1.65] text-ink/75">
-              Look up the places worth your time. Compare rooms from real booking providers. Keep
-              your cafés, the distances between them and the day plan in one place — and watch the
-              total as you build it.
-            </p>
-
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5">
-              {promises.map((promise) => (
-                <li key={promise} className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink/75">
-                  <Check size={12} strokeWidth={3} className="text-sage-strong" aria-hidden="true" />
-                  {promise}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <figure className="order-2 animate-rise">
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="absolute -top-2.5 -right-2.5 bottom-8 left-7 rounded-[120px_120px_12px_12px] border border-sage/40"
+              <WordBlur
+                as="h1"
+                text="Every journey, made easier."
+                className="mt-5 max-w-[17ch] text-[clamp(2.9rem,6.4vw,6.7rem)] leading-[0.94] font-semibold tracking-[-0.055em] text-[#171913]"
+                stagger={65}
               />
-              <div className="photo-zoom tile-fallback relative overflow-hidden rounded-[120px_120px_12px_12px] border border-line bg-shell shadow-soft">
-                {photoFailed ? (
-                  <span className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 sm:aspect-[16/9] md:aspect-auto md:h-[320px] lg:h-[300px]">
-                    <MapPin size={20} strokeWidth={1.5} className="text-sage-strong" aria-hidden="true" />
-                    <span className="px-6 text-center text-[11px] font-semibold text-sage-strong">
-                      Photograph not published — Vembanad Lake, Alappuzha
-                    </span>
-                  </span>
-                ) : (
-                  <img
-                    src="/images/hero.jpg"
-                    alt="A wooden houseboat moving through palm-lined backwaters in Kerala"
-                    className="aspect-[16/10] w-full object-cover sm:aspect-[16/9] md:aspect-auto md:h-[320px] lg:h-[300px]"
-                    width="1600"
-                    height="1069"
-                    fetchPriority="high"
-                    onError={() => setPhotoFailed(true)}
-                  />
-                )}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-forest-deep/45 via-transparent to-transparent"
-                />
 
+              <p className="mt-5 max-w-[48ch] text-[14px] leading-[1.7] text-[#3e4036] sm:text-[15.5px]">
+                Look up the places worth your time. Compare rooms from real booking
+                providers. Keep your cafés, the distances between them and the day
+                plan in one place — and watch the total as you build it.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-2.5">
                 <Link
-                  to="/explore/fort-kochi"
-                  className="group absolute bottom-3 left-3 hidden w-[248px] rounded-[10px] border border-line/70 bg-surface/95 p-3 shadow-lift backdrop-blur-sm transition-transform duration-300 hover:-translate-y-0.5 sm:bottom-4 sm:left-4 sm:block"
+                  to="/start"
+                  className="group inline-flex items-center gap-3 rounded-full bg-[#a9c39a] py-1.5 pr-1.5 pl-5 text-[13px] font-bold text-[#141a12] shadow-[0_10px_30px_-16px_rgba(17,18,12,0.8)] transition-colors hover:bg-[#b9d2aa]"
                 >
-                  <div className="flex items-start gap-2.5">
-                    <img
-                      src="/images/street-kochi.jpg"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-14 w-16 shrink-0 rounded-[6px] border border-line/60 object-cover"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-[9px] font-bold tracking-[0.16em] text-terra-strong uppercase">
-                        Editor&rsquo;s walk
-                      </span>
-                      <span className="mt-0.5 block font-serif text-[15px] leading-[1.15] text-ink">
-                        Fort Kochi, end to end
-                      </span>
-                      <span className="mt-0.5 block text-[10px] font-medium text-muted">
-                        About two hours on foot
-                      </span>
-                    </span>
-                  </div>
-                  <span className="mt-2 flex items-center justify-between border-t border-line/80 pt-2 text-[10px] font-semibold text-forest">
-                    Open the walk
-                    <ArrowUpRight
-                      size={12}
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
+                  Start planning
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#141a12]/10 transition-transform group-hover:translate-x-0.5">
+                    <ArrowUpRight size={13} aria-hidden="true" />
                   </span>
                 </Link>
-
-                <span className="absolute top-3 right-3 rounded-full bg-forest/85 px-2.5 py-1 text-[9.5px] font-bold tracking-[0.12em] text-cream uppercase backdrop-blur">
-                  Alappuzha, Kerala
-                </span>
+                <Link
+                  to="/explore"
+                  className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/65 px-5 py-3 text-[13px] font-semibold text-[#1b1d17] backdrop-blur-md transition-colors hover:bg-white/85"
+                >
+                  Explore destinations
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>
               </div>
             </div>
-
-            <Link
-              to="/explore/fort-kochi"
-              className="mt-3 flex items-start gap-2.5 rounded-[10px] border border-line bg-surface/80 p-2.5 sm:hidden"
-            >
-              <img
-                src="/images/street-kochi.jpg"
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-12 w-14 shrink-0 rounded-[5px] object-cover"
-              />
-              <span className="min-w-0">
-                <span className="block text-[9px] font-bold tracking-[0.16em] text-terra-strong uppercase">
-                  Editor&rsquo;s walk
-                </span>
-                <span className="mt-0.5 block font-serif text-[15px] leading-tight text-ink">
-                  Fort Kochi, end to end
-                </span>
-              </span>
-              <ArrowRight size={14} className="mt-1 ml-auto shrink-0 text-sage-strong" aria-hidden="true" />
-            </Link>
-
-            <figcaption className="mt-2 pl-1 text-[10px] text-muted-soft">
-              Vembanad Lake, before the afternoon rain · Photo: Pexels
-            </figcaption>
-          </figure>
-
-          <div className="relative z-10 order-3 lg:col-span-2">
-            <SearchPanel />
           </div>
         </div>
       </div>

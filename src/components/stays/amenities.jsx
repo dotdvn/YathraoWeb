@@ -66,7 +66,7 @@ export function Amenity({ name, subtle = false }) {
       className={
         subtle
           ? "inline-flex items-center gap-1.5 text-[11.5px] text-muted"
-          : "inline-flex items-center gap-1.5 rounded-full border border-line bg-cream/60 px-2.5 py-1 text-[11px] font-medium text-ink/80"
+          : "inline-flex items-center gap-1.5 rounded-full border border-line bg-ground/60 px-2.5 py-1 text-[11px] font-medium text-ink/80"
       }
     >
       <Icon size={12} strokeWidth={1.8} className="text-sage" />

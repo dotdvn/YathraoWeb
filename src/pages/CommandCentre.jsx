@@ -166,22 +166,22 @@ export default function CommandCentre() {
               <p className="text-[10px] font-bold tracking-[0.18em] text-cream/65 uppercase">
                 {trip.destination || "Destination not set"} · {tripDateRange(trip)}
               </p>
-              <h2 className="mt-2 max-w-[22ch] font-serif text-[34px] leading-[0.98] text-cream sm:text-[44px]">
+              <h2 className="mt-2 max-w-[22ch] font-display text-[34px] leading-[0.98] text-cream sm:text-[44px]">
                 {cover.title}
               </h2>
               <p className="mt-2 max-w-lg text-[12px] leading-relaxed text-cream/75">
                 {cover.subtitle || destination?.blurb || "A trip you are still shaping."}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-cream/12 px-2.5 py-1 text-[10.5px] font-semibold text-cream/90">
+                <span className="rounded-full bg-ground/12 px-2.5 py-1 text-[10.5px] font-semibold text-cream/90">
                   {trip.travellers} traveller{trip.travellers === 1 ? "" : "s"}
                 </span>
-                <span className="rounded-full bg-cream/12 px-2.5 py-1 text-[10.5px] font-semibold text-cream/90">
+                <span className="rounded-full bg-ground/12 px-2.5 py-1 text-[10.5px] font-semibold text-cream/90">
                   {trip.days.length} day{trip.days.length === 1 ? "" : "s"}
                 </span>
                 <Link
                   to="/cover"
-                  className="rounded-full border border-cream/25 px-2.5 py-1 text-[10.5px] font-semibold text-cream transition-colors hover:bg-cream/10"
+                  className="rounded-full border border-cream/25 px-2.5 py-1 text-[10.5px] font-semibold text-cream transition-colors hover:bg-ground/10"
                 >
                   Design the cover
                 </Link>
@@ -193,7 +193,7 @@ export default function CommandCentre() {
                 <p className="text-[10px] font-bold tracking-[0.14em] text-cream/65 uppercase">Progress</p>
                 <p className="text-[12px] font-bold text-cream">{progress.percent}%</p>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/20">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ground/20">
                 <div className="h-full rounded-full bg-terra transition-[width] duration-500" style={{ width: `${progress.percent}%` }} />
               </div>
               <p className="mt-2 text-[11px] text-cream/75">
@@ -264,7 +264,7 @@ export default function CommandCentre() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="eyebrow mb-1">Next up</p>
-                  <h2 className="text-[18px] font-bold tracking-[-0.02em] text-ink">
+                  <h2 className="font-display text-[27px] leading-tight tracking-[-0.01em] text-ink">
                     {next ? next.stop.name : "Nothing left for today"}
                   </h2>
                 </div>
@@ -307,7 +307,7 @@ export default function CommandCentre() {
             {/* Day outline */}
             <section className="rounded-[12px] border border-line bg-surface">
               <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-                <h2 className="text-[13.5px] font-bold text-ink">Daily itinerary</h2>
+                <h2 className="h-panel">Daily itinerary</h2>
                 <Link to="/plan" className="text-[11px] font-semibold text-forest hover:underline">
                   Edit in planner
                 </Link>
@@ -323,12 +323,12 @@ export default function CommandCentre() {
                       <button
                         type="button"
                         onClick={() => openDay(index)}
-                        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-cream"
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-ground"
                       >
                         <span
                           className={cx(
                             "flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-[8px] border text-[9px] leading-none font-bold",
-                            isToday ? "border-terra/50 bg-terra-soft text-[#8c431e]" : "border-line bg-cream text-muted",
+                            isToday ? "border-terra/50 bg-terra-soft text-[#8c431e]" : "border-line bg-ground text-muted",
                           )}
                         >
                           <span className="text-[12px]">{index + 1}</span>
@@ -357,7 +357,7 @@ export default function CommandCentre() {
             {/* Restaurants */}
             <section className="rounded-[12px] border border-line bg-surface p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                <h2 className="h-panel flex items-center gap-1.5">
                   <UtensilsCrossed size={14} className="text-terra" /> Chosen meals
                 </h2>
                 <Link to="/eat" className="text-[11px] font-semibold text-forest hover:underline">
@@ -367,7 +367,7 @@ export default function CommandCentre() {
               {restaurants.length ? (
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {restaurants.slice(0, 6).map((row) => (
-                    <li key={row.id} className="rounded-[8px] border border-line bg-cream/60 px-3 py-2">
+                    <li key={row.id} className="rounded-[8px] border border-line bg-ground/60 px-3 py-2">
                       <p className="truncate text-[12px] font-semibold text-ink">{row.name}</p>
                       <p className="mt-0.5 truncate text-[10px] text-muted">
                         {row.meal} · Day {row.day}
@@ -390,7 +390,7 @@ export default function CommandCentre() {
             {/* Attention */}
             <section className="rounded-[12px] border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                <h2 className="h-panel flex items-center gap-1.5">
                   <Bell size={14} className="text-gold" /> Needs attention
                 </h2>
                 <Link to="/alerts" className="text-[11px] font-semibold text-forest hover:underline">
@@ -406,7 +406,7 @@ export default function CommandCentre() {
                       <li key={alert.id}>
                         <Link
                           to={alert.actionTo || "/alerts"}
-                          className="flex gap-2 rounded-[8px] border border-line bg-cream/50 p-2.5 transition-colors hover:border-sage/60"
+                          className="flex gap-2 rounded-[8px] border border-line bg-ground/50 p-2.5 transition-colors hover:border-sage/60"
                         >
                           <Icon size={14} className="mt-0.5 shrink-0 text-terra" />
                           <span className="min-w-0">
@@ -428,12 +428,12 @@ export default function CommandCentre() {
             {/* Upcoming bookings */}
             <section className="rounded-[12px] border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[13.5px] font-bold text-ink">Upcoming bookings</h2>
+                <h2 className="h-panel">Upcoming bookings</h2>
               </div>
               {bookings.length ? (
                 <ul className="mt-3 space-y-2">
                   {bookings.slice(0, 4).map((row) => (
-                    <li key={row.id} className="rounded-[8px] border border-line bg-cream/50 px-3 py-2">
+                    <li key={row.id} className="rounded-[8px] border border-line bg-ground/50 px-3 py-2">
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate text-[11.5px] font-semibold text-ink">{row.label}</p>
                         <span className="shrink-0 text-[10px] text-muted">{dateLabel(row.date)}</span>
@@ -453,7 +453,7 @@ export default function CommandCentre() {
 
             {/* Quick actions */}
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="text-[13.5px] font-bold text-ink">Trip tools</h2>
+              <h2 className="h-panel">Trip tools</h2>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {[
                   { to: "/variants", label: "Compare plans", icon: ListChecks },
@@ -469,7 +469,7 @@ export default function CommandCentre() {
                   <Link
                     key={tool.to}
                     to={tool.to}
-                    className="group flex items-center gap-2 rounded-[8px] border border-line bg-cream/50 px-2.5 py-2 text-[11.5px] font-semibold text-ink transition-colors hover:border-sage/60 hover:bg-sage-soft/40"
+                    className="group flex items-center gap-2 rounded-[8px] border border-line bg-ground/50 px-2.5 py-2 text-[11.5px] font-semibold text-ink transition-colors hover:border-sage/60 hover:bg-sage-soft/40"
                   >
                     <tool.icon size={13} className="text-sage-strong" />
                     <span className="min-w-0 flex-1 truncate">{tool.label}</span>

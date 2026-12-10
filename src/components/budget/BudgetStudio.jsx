@@ -111,7 +111,7 @@ export default function BudgetStudio({
                   </p>
                   <p className="price text-[11.5px] font-semibold text-ink">{inr(category.value)}</p>
                 </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-cream">
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-ground">
                   <div
                     className="h-full rounded-full transition-[width] duration-700 ease-out"
                     style={{
@@ -161,7 +161,7 @@ export default function BudgetStudio({
               ) : null}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p className="price font-serif text-[26px] leading-none text-ink">{Math.round(usedPct * 100)}%</p>
+              <p className="price font-display text-[26px] leading-none text-ink">{Math.round(usedPct * 100)}%</p>
               <p className="mt-1 text-[9px] font-bold tracking-[0.12em] text-muted uppercase">of ceiling</p>
             </div>
           </div>

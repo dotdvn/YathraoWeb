@@ -32,7 +32,7 @@ const rowCount = (trip) =>
 
 export default function Share() {
   const { user, openAuth, mode } = useAuth();
-  const { trip, setShare } = useTrip();
+  const { trip, budget, setShare } = useTrip();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -48,9 +48,46 @@ export default function Share() {
 
   const preview = useMemo(() => sanitizeSharedTrip(trip), [trip]);
 
+  // Guests cannot write a public Firestore snapshot, so they can still send
+  // the plan as a text summary through the device's own share sheet.
+  const shareSummary = async () => {
+    const lines = [
+      `${trip.name}${trip.destination ? ` — ${trip.destination}` : ""}`,
+      `${dateLabel(trip.startDate)} – ${dateLabel(trip.endDate || trip.startDate)} · ${trip.travellers} traveller${trip.travellers === 1 ? "" : "s"}`,
+      "",
+    ];
+    (trip.days || []).forEach((day, index) => {
+      const stops = (day.stops || []).filter((stop) => !stop.skipped);
+      lines.push(`Day ${index + 1}`);
+      stops.forEach((stop) =>
+        lines.push(`  ${stop.time || "--:--"}  ${stop.name}${stop.notes ? ` — ${stop.notes}` : ""}`),
+      );
+      if (!stops.length) lines.push("  Nothing planned yet.");
+      lines.push("");
+    });
+    if (trip.stay?.name) lines.push(`Stay: ${trip.stay.name}`);
+    if (trip.transport?.operator) lines.push(`Travel: ${trip.transport.operator}`);
+    lines.push(`Estimated: ${inr(budget.total)} for ${trip.travellers}`);
+    lines.push("Shared from Yathrao. Costs are planning estimates.");
+    const text = lines.join("\n");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: trip.name, text });
+        toast("Trip summary shared.");
+      } else {
+        await navigator.clipboard.writeText(text);
+        toast("Trip summary copied — paste it anywhere.");
+      }
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        setError("Could not open the share sheet. Try the print view or copy the plan manually.");
+      }
+    }
+  };
+
   const publish = async () => {
     if (!user) {
-      openAuth();
+      await shareSummary();
       return;
     }
     setBusy(true);
@@ -219,27 +256,35 @@ export default function Share() {
                 <Button
                   size="sm"
                   onClick={publish}
-                  disabled={busy || mode !== "firebase" || !user}
+                  disabled={busy || (user && mode !== "firebase")}
                 >
                   {busy ? (
                     <Loader2 size={13} className="animate-spin" />
-                  ) : (
+                  ) : user ? (
                     <Link2 size={13} />
+                  ) : (
+                    <Share2 size={13} />
                   )}{" "}
-                  Create read-only link
+                  {user ? "Create read-only link" : "Share a summary"}
                 </Button>
-                {!user ? (
-                  <p className="mt-2 text-[10.5px] text-muted">
-                    <button
-                      type="button"
-                      onClick={openAuth}
-                      className="font-semibold text-forest underline-offset-2 hover:underline"
-                    >
-                      Sign in
-                    </button>{" "}
-                    to create a link for this trip.
-                  </p>
-                ) : null}
+                <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
+                  {user ? (
+                    "A private snapshot is stored separately so only the link can read it."
+                  ) : (
+                    <>
+                      Guest mode: send the plan through your device&apos;s share sheet without an
+                      account.{" "}
+                      <button
+                        type="button"
+                        onClick={openAuth}
+                        className="font-semibold text-forest underline-offset-2 hover:underline"
+                      >
+                        Sign in
+                      </button>{" "}
+                      if you want a permanent read-only link.
+                    </>
+                  )}
+                </p>
               </div>
             )}
 
@@ -249,7 +294,7 @@ export default function Share() {
               </p>
             ) : null}
 
-            <div className="mt-5 rounded-[9px] border border-line bg-cream/50 p-3">
+            <div className="mt-5 rounded-[9px] border border-line bg-ground/50 p-3">
               <p className="flex items-center gap-1.5 text-[11px] font-bold text-ink">
                 <ShieldCheck size={12} className="text-sage-strong" /> What the
                 snapshot contains
@@ -267,7 +312,7 @@ export default function Share() {
 
           <aside className="space-y-3">
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+              <h2 className="h-panel flex items-center gap-1.5">
                 <EyeOff size={13} className="text-terra" /> Never shared
               </h2>
               <ul className="mt-2 space-y-1 text-[10.5px] text-muted">
@@ -288,7 +333,7 @@ export default function Share() {
               <p className="text-[10px] font-bold tracking-[0.14em] text-cream/60 uppercase">
                 Preview
               </p>
-              <p className="mt-1.5 font-serif text-[22px] leading-tight">
+              <p className="mt-1.5 font-display text-[22px] leading-tight">
                 {preview.name}
               </p>
               <p className="mt-1 text-[11px] text-cream/70">

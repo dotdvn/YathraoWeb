@@ -18,7 +18,7 @@ export default function MobileTabBar() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-cream/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-3 bottom-3 z-[60] rounded-full border border-line bg-ground/92 pb-[env(safe-area-inset-bottom)] shadow-lift backdrop-blur-xl lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
         {tabs.map((tab) => (
@@ -39,8 +39,8 @@ export default function MobileTabBar() {
                       "relative flex h-7 w-9 items-center justify-center rounded-full transition-all duration-200",
                       isActive
                         ? tab.primary
-                          ? "bg-forest text-cream shadow-soft"
-                          : "bg-sage-soft text-forest"
+                          ? "bg-forest text-forest-deep shadow-soft"
+                          : "bg-sage-soft text-sage-strong"
                         : "text-muted group-hover:bg-shell",
                     )}
                   >

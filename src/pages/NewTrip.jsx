@@ -226,7 +226,7 @@ export default function NewTrip() {
                         : "border-line text-muted",
                   )}
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-cream/20 text-[9px]">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-ground/20 text-[9px]">
                     {done ? <Check size={10} /> : index + 1}
                   </span>
                   {entry.label}
@@ -511,7 +511,7 @@ export default function NewTrip() {
                   />
                 </div>
 
-                <div className="rounded-[10px] border border-line bg-cream/60 p-4">
+                <div className="rounded-[10px] border border-line bg-ground/60 p-4">
                   <p className="text-[10px] font-bold tracking-[0.14em] text-sage-strong uppercase">Review</p>
                   <p className="mt-1.5 text-[13px] font-semibold text-ink">
                     {form.origin || "Somewhere"} → {form.destination} · {nights + 1} days ·{" "}
@@ -558,7 +558,7 @@ export default function NewTrip() {
               />
               <div className="p-4">
                 <p className="text-[10px] font-bold tracking-[0.14em] text-sage-strong uppercase">Your draft</p>
-                <h2 className="mt-1 font-serif text-[22px] leading-tight text-ink">
+                <h2 className="mt-1 font-display text-[22px] leading-tight text-ink">
                   {form.destination || "Where to?"}
                 </h2>
                 <p className="mt-2 text-[11.5px] leading-relaxed text-muted">

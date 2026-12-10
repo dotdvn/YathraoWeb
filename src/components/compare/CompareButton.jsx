@@ -30,7 +30,7 @@ export default function CompareButton({ kind, item, className, compact = false }
         compact ? "h-7 w-7" : "h-7 px-2 text-[10px]",
         active
           ? "border-forest bg-forest text-cream"
-          : "border-line bg-cream/95 text-forest hover:border-sage",
+          : "border-line bg-ground/95 text-forest hover:border-sage",
         className,
       )}
     >

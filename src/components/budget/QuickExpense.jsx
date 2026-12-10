@@ -136,7 +136,7 @@ export default function QuickExpense({ label = "Add expense", variant = "seconda
           </label>
         </div>
 
-        <div className="mt-4 rounded-[9px] border border-line bg-cream/50 p-3">
+        <div className="mt-4 rounded-[9px] border border-line bg-ground/50 p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-[11px] font-bold text-ink">
               <Wallet size={12} className="text-sage-strong" /> Recorded so far

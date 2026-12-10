@@ -218,7 +218,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
               type="button"
               onClick={() => setPhoto((p) => (p - 1 + images.length) % images.length)}
               aria-label="Previous photo"
-              className="absolute top-1/2 left-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-cream/90 text-ink shadow-soft hover:bg-cream"
+              className="absolute top-1/2 left-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-ground/90 text-ink shadow-soft hover:bg-ground"
             >
               <ChevronLeft size={16} />
             </button>
@@ -226,7 +226,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
               type="button"
               onClick={() => setPhoto((p) => (p + 1) % images.length)}
               aria-label="Next photo"
-              className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-cream/90 text-ink shadow-soft hover:bg-cream"
+              className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-ground/90 text-ink shadow-soft hover:bg-ground"
             >
               <ChevronRight size={16} />
             </button>
@@ -282,7 +282,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
         <p className="mt-3 text-[12.5px] leading-relaxed text-ink/85">{view.description}</p>
       )}
 
-      <div className="mt-3 grid gap-2 rounded-[8px] border border-line bg-cream/50 px-3 py-2.5 text-[11.5px] text-muted sm:grid-cols-3">
+      <div className="mt-3 grid gap-2 rounded-[8px] border border-line bg-ground/50 px-3 py-2.5 text-[11.5px] text-muted sm:grid-cols-3">
         <p>
           <span className="font-semibold text-ink">Check-in</span>{" "}
           {checkIn ? new Date(`${checkIn}T12:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "—"}
@@ -342,7 +342,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
         </div>
 
         {state === "loading" && (
-          <div className="mt-3 flex items-center gap-2 rounded-[8px] border border-line bg-cream/40 px-3 py-6 text-[12px] text-muted">
+          <div className="mt-3 flex items-center gap-2 rounded-[8px] border border-line bg-ground/40 px-3 py-6 text-[12px] text-muted">
             <Loader2 size={14} className="animate-spin" /> Loading live offers…
           </div>
         )}
@@ -398,10 +398,10 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
                           src={offer.logo}
                           alt=""
                           loading="lazy"
-                          className="h-7 w-7 shrink-0 rounded-[6px] border border-line bg-cream object-contain p-0.5"
+                          className="h-7 w-7 shrink-0 rounded-[6px] border border-line bg-ground object-contain p-0.5"
                         />
                       ) : (
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-line bg-cream text-[10px] font-bold text-muted">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-line bg-ground text-[10px] font-bold text-muted">
                           {String(label).slice(0, 1)}
                         </span>
                       )}
@@ -461,7 +461,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
         )}
 
         {unavailable && (
-          <div className="mt-3 rounded-[8px] border border-line bg-cream/50 p-3">
+          <div className="mt-3 rounded-[8px] border border-line bg-ground/50 p-3">
             <p className="text-[12px] font-semibold text-ink">
               {view?.isCurated ? "Curated estimate only" : "No booking offers for these dates"}
             </p>
@@ -483,7 +483,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
           </div>
         )}
 
-        <div className="mt-2 rounded-[8px] border border-line bg-cream/40 px-3 py-2">
+        <div className="mt-2 rounded-[8px] border border-line bg-ground/40 px-3 py-2">
           <p className="flex items-start gap-1.5 text-[10.5px] leading-relaxed text-muted">
             <Info size={11} className="mt-0.5 shrink-0" />
             <span>
@@ -516,7 +516,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
       </section>
 
       {/* Times */}
-      <div className="mt-4 grid gap-2 rounded-[8px] border border-line bg-cream/50 p-3 text-[12px] text-muted sm:grid-cols-3">
+      <div className="mt-4 grid gap-2 rounded-[8px] border border-line bg-ground/50 p-3 text-[12px] text-muted sm:grid-cols-3">
         <p>
           <span className="font-semibold text-ink">Check-in time</span>{" "}
           {view?.checkInTime || "Not published — ask the property"}
@@ -628,7 +628,7 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
                 { label: "Food < 1 km", value: around.counts.restaurants1km },
                 { label: "Transport < 1 km", value: around.counts.transport1km },
               ].map((stat) => (
-                <div key={stat.label} className="rounded-[8px] border border-line bg-cream/50 px-2.5 py-2">
+                <div key={stat.label} className="rounded-[8px] border border-line bg-ground/50 px-2.5 py-2">
                   <p className="text-[9px] tracking-[0.06em] text-muted uppercase">{stat.label}</p>
                   <p className="text-[15px] font-extrabold text-ink">{stat.value ?? "—"}</p>
                 </div>

@@ -59,8 +59,8 @@ export default function DayNavigator({
           {days.length} {plural(days.length, "day")} · scroll sideways
         </p>
       </div>
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-cream to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-cream to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-ground to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-ground to-transparent" />
       <div
         ref={railRef}
         className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-2 px-1 pt-0.5 pb-1.5"
@@ -130,7 +130,7 @@ export default function DayNavigator({
                   <WeatherChip day={{ ...day, _date: date }} weather={weather} />
                 )}
               </div>
-              <p className="mt-1 font-serif text-[15px] leading-tight tracking-[-0.01em]">
+              <p className="mt-1 font-display text-[15px] leading-tight tracking-[-0.01em]">
                 {dateLabel(date, { weekday: "short", day: "numeric", month: "short" })}
               </p>
               <p className={cx("mt-0.5 truncate text-[10.5px]", isActive ? "text-cream/75" : "text-muted")}>
@@ -147,7 +147,7 @@ export default function DayNavigator({
                 aria-hidden="true"
                 className={cx(
                   "mt-1.5 block h-[3px] overflow-hidden rounded-full",
-                  isActive ? "bg-cream/20" : "bg-cream",
+                  isActive ? "bg-ground/20" : "bg-ground",
                 )}
               >
                 <span

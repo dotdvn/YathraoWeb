@@ -23,7 +23,7 @@ export default function StaysNearby({
   if (!items.length) return null;
 
   return (
-    <div className="mt-2 rounded-[8px] border border-dashed border-line-strong/70 bg-cream/20 px-2 py-1.5">
+    <div className="mt-2 rounded-[8px] border border-dashed border-line-strong/70 bg-ground/20 px-2 py-1.5">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -55,7 +55,7 @@ export default function StaysNearby({
                   {photo ? (
                     <img src={photo} alt="" className="h-12 w-14 shrink-0 rounded-[5px] object-cover" loading="lazy" />
                   ) : (
-                    <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-[5px] bg-cream text-sage">
+                    <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-[5px] bg-ground text-sage">
                       <BedDouble size={15} />
                     </span>
                   )}

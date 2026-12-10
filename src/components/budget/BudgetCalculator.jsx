@@ -57,7 +57,7 @@ export default function BudgetCalculator({ totals, values, onChange, locked, nig
                   type="number"
                   min="0"
                   step="100"
-                  className={cx("input pl-7", isLocked("accommodation") && "bg-cream/60 text-muted")}
+                  className={cx("input pl-7", isLocked("accommodation") && "bg-ground/60 text-muted")}
                   value={values.accommodationPerNight}
                   onChange={(e) => onChange("accommodationPerNight", Number(e.target.value))}
                   readOnly={isLocked("accommodation")}
@@ -290,7 +290,7 @@ export default function BudgetCalculator({ totals, values, onChange, locked, nig
                     </span>
                     <span className="font-semibold text-cream">{inr(amount)}</span>
                   </div>
-                  <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-cream/12">
+                  <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-ground/12">
                     <div
                       className={cx("h-full rounded-full", barTones[category.tone] || "bg-sage")}
                       style={{ width: `${Math.max(share * 100, amount > 0 ? 2 : 0)}%` }}
@@ -302,12 +302,12 @@ export default function BudgetCalculator({ totals, values, onChange, locked, nig
           </div>
 
           {totals.remaining < 0 ? (
-            <p className="mt-4 rounded-[8px] bg-cream/10 px-3 py-2 text-[11px] leading-relaxed text-[#f6d3bd]">
+            <p className="mt-4 rounded-[8px] bg-ground/10 px-3 py-2 text-[11px] leading-relaxed text-[#f6d3bd]">
               This plan is {inr(Math.abs(totals.remaining))} over your ceiling. Trim the stay or the transport
               first — they carry the most weight.
             </p>
           ) : (
-            <p className="mt-4 rounded-[8px] bg-cream/10 px-3 py-2 text-[11px] leading-relaxed text-cream/80">
+            <p className="mt-4 rounded-[8px] bg-ground/10 px-3 py-2 text-[11px] leading-relaxed text-cream/80">
               You have {inr(totals.remaining)} of breathing room. A buffer of 10% of the trip is a sensible
               target.
             </p>

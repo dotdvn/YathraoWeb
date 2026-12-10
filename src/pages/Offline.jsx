@@ -132,7 +132,7 @@ export default function Offline() {
             {snapshot ? (
               <section className="rounded-[12px] border border-line bg-surface p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                  <h2 className="h-panel flex items-center gap-1.5">
                     <HardDrive size={14} className="text-sage-strong" /> Saved
                     copy
                   </h2>
@@ -175,7 +175,7 @@ export default function Offline() {
                   ].map((row) => (
                     <div
                       key={row.label}
-                      className="rounded-[8px] border border-line bg-cream/50 px-2.5 py-2"
+                      className="rounded-[8px] border border-line bg-ground/50 px-2.5 py-2"
                     >
                       <p className="flex items-center gap-1 text-[9px] font-bold tracking-[0.08em] text-muted uppercase">
                         <row.icon size={10} /> {row.label}
@@ -188,7 +188,7 @@ export default function Offline() {
                 </div>
 
                 {snapshot.trip.stay?.name ? (
-                  <p className="mt-3 flex items-start gap-1.5 rounded-[8px] border border-line bg-cream/50 px-2.5 py-2 text-[10.5px] text-muted">
+                  <p className="mt-3 flex items-start gap-1.5 rounded-[8px] border border-line bg-ground/50 px-2.5 py-2 text-[10.5px] text-muted">
                     <MapPin
                       size={11}
                       className="mt-0.5 shrink-0 text-sage-strong"
@@ -223,7 +223,7 @@ export default function Offline() {
                           <details
                             key={day.id || index}
                             open={index === 0}
-                            className="rounded-[8px] border border-line bg-cream/40 px-2.5 py-2"
+                            className="rounded-[8px] border border-line bg-ground/40 px-2.5 py-2"
                           >
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11px] font-bold text-ink">
                               <span>
@@ -289,7 +289,7 @@ export default function Offline() {
                   </div>
                 ) : null}
 
-                <div className="mt-3 rounded-[9px] border border-line bg-cream/60 p-3">
+                <div className="mt-3 rounded-[9px] border border-line bg-ground/60 p-3">
                   <p className="text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
                     Snapshot contains
                   </p>
@@ -327,7 +327,7 @@ export default function Offline() {
 
           <aside className="space-y-3">
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <h2 className="text-[12.5px] font-bold text-ink">
+              <h2 className="h-panel">
                 What stays honest offline
               </h2>
               <ul className="mt-2 space-y-1.5 text-[10.5px] leading-relaxed text-muted">

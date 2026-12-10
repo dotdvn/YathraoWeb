@@ -136,10 +136,10 @@ export default function DestinationPage() {
           />
 
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-4 sm:p-5">
-            <span className="rounded-full bg-cream/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] text-cream uppercase backdrop-blur">
+            <span className="rounded-full bg-ground/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] text-cream uppercase backdrop-blur">
               {destination.region} field guide
             </span>
-            <span className="flex items-center gap-1.5 rounded-full bg-cream/15 px-2.5 py-1 text-[9.5px] font-semibold text-cream backdrop-blur">
+            <span className="flex items-center gap-1.5 rounded-full bg-ground/15 px-2.5 py-1 text-[9.5px] font-semibold text-cream backdrop-blur">
               <MapPin size={10} /> {destination.lat.toFixed(3)}° N · {destination.lng.toFixed(3)}° E
             </span>
           </div>
@@ -148,7 +148,7 @@ export default function DestinationPage() {
             <p className="text-[9.5px] font-bold tracking-[0.22em] text-cream/70 uppercase">
               {destination.state} · {destination.tags.join(" · ")}
             </p>
-            <h1 className="mt-1.5 font-serif text-[42px] leading-[0.95] tracking-[-0.025em] sm:text-[62px] lg:text-[74px]">
+            <h1 className="mt-1.5 font-display text-[42px] leading-[0.95] tracking-[-0.025em] sm:text-[62px] lg:text-[74px]">
               {destination.name}
             </h1>
             <p className="mt-2.5 max-w-[54ch] text-[13px] leading-relaxed text-cream/85 text-pretty sm:text-[14px]">
@@ -239,7 +239,7 @@ export default function DestinationPage() {
             <button
               type="button"
               onClick={() => setLightbox(null)}
-              className="rounded-full border border-cream/25 p-2 text-cream transition-colors hover:bg-cream/10"
+              className="rounded-full border border-cream/25 p-2 text-cream transition-colors hover:bg-ground/10"
               aria-label="Close photograph"
             >
               <X size={16} />
@@ -259,14 +259,14 @@ export default function DestinationPage() {
             <button
               type="button"
               onClick={() => setLightbox((value) => (value - 1 + destination.gallery.length) % destination.gallery.length)}
-              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-cream/10"
+              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-ground/10"
             >
               <ChevronLeft size={14} /> Previous
             </button>
             <button
               type="button"
               onClick={() => setLightbox((value) => (value + 1) % destination.gallery.length)}
-              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-cream/10"
+              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-ground/10"
             >
               Next <ChevronRight size={14} />
             </button>

@@ -16,7 +16,7 @@ export default function StayTile({ stay, nights = 3, to = "/stays" }) {
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
         />
-        <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-cream/95 px-2 py-1 text-[10.5px] font-bold text-ink">
+        <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-ground/95 px-2 py-1 text-[10.5px] font-bold text-ink">
           <Star size={10} className="fill-gold text-gold" /> {stay.rating.toFixed(1)}
         </span>
       </div>

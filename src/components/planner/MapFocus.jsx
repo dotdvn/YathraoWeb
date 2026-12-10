@@ -112,11 +112,11 @@ export default function MapFocus({
   const routePoints = visible.filter((point) => !point.optional);
 
   return createPortal(
-    <div className="fixed inset-0 z-[94] flex flex-col bg-cream animate-fade" role="dialog" aria-modal="true" aria-label="Map focus mode">
+    <div className="fixed inset-0 z-[94] flex flex-col bg-ground animate-fade" role="dialog" aria-modal="true" aria-label="Map focus mode">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 sm:px-6">
         <div className="min-w-0">
           <p className="geo-label">Map focus</p>
-          <p className="mt-0.5 truncate font-serif text-[20px] leading-tight text-ink">
+          <p className="mt-0.5 truncate font-display text-[20px] leading-tight text-ink">
             {scope === "trip"
               ? `Whole trip · ${points.length} ${plural(points.length, "pin")}`
               : `Day ${activeIndex + 1} · ${points.filter((p) => !p.optional).length} ${plural(points.filter((p) => !p.optional).length, "stop")}`}
@@ -170,7 +170,7 @@ export default function MapFocus({
         </div>
       </header>
 
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-line bg-cream/60 px-4 py-2 sm:px-6">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-line bg-ground/60 px-4 py-2 sm:px-6">
         <button
           type="button"
           onClick={() => setHidden([])}

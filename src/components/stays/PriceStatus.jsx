@@ -8,7 +8,7 @@ const COPY = {
   },
   cached: {
     label: "Cached rate",
-    className: "border-line bg-cream text-ink/80",
+    className: "border-line bg-ground text-ink/80",
     title: "A real provider rate that is more than 15 minutes old. Confirm before booking.",
   },
   estimated: {
@@ -18,7 +18,7 @@ const COPY = {
   },
   unavailable: {
     label: "No rate published",
-    className: "border-line bg-cream/60 text-muted",
+    className: "border-line bg-ground/60 text-muted",
     title: "The data source does not publish a price for this property.",
   },
 };

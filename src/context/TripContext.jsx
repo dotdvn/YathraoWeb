@@ -136,6 +136,7 @@ function emptyTrip() {
 function fromServer(serverTrip) {
   return {
     id: serverTrip.id,
+    sourceLocalId: serverTrip.sourceLocalId || null,
     name: serverTrip.name,
     destination: serverTrip.destination || "",
     startDate: serverTrip.startDate || todayISO(14),
@@ -194,6 +195,7 @@ function fromServer(serverTrip) {
 
 const toSavedRecord = (summary) => ({
   id: summary.id,
+  sourceLocalId: summary.sourceLocalId || null,
   name: summary.name,
   destination: summary.destination,
   startDate: summary.startDate,
@@ -205,17 +207,30 @@ const toSavedRecord = (summary) => ({
   perPerson: summary.perPerson ?? Math.round(summary.budgetSummary?.perPerson || 0),
   days: Array.from({ length: Math.max(1, (summary.nightCount || 0) + 1) }, () => ({ stops: [] })),
   stay: summary.stay || null,
+  cover: summary.cover || null,
   savedAt: summary.updatedAt,
 });
 
 /** Identity of the itinerary documents; header-only edits skip those writes. */
 const itinerarySignature = (trip) => JSON.stringify({ days: trip.days, expenses: trip.expenses });
 
+const countStops = (trip) =>
+  (trip?.days || []).reduce((sum, day) => sum + (day.stops?.length || 0), 0);
+
+/** A trip is a duplicate when it came from the same device record, or is the
+ * same plan (name + dates). Name-only matches are too loose to be safe. */
+const localTripKey = (trip) =>
+  `${String(trip.name || "").trim().toLowerCase()}|${trip.startDate || ""}|${trip.endDate || ""}`;
+
 export function TripProvider({ children }) {
   const { user, ready: authReady, mode } = useAuth();
   const cloud = mode === "firebase";
   const [trip, setTrip] = useState(() => {
-    const stored = readStore("draft", null);
+    // Guest work and signed-in work have separate draft keys so signing in or
+    // out never overwrites the other side's unsaved itinerary.
+    const stored = user
+      ? readStore("draft", null)
+      : readStore("guestDraft", null) || readStore("draft", null);
     if (!stored) return sampleTrip();
     const startDate = stored.startDate || todayISO(14);
     const endDate =
@@ -228,19 +243,34 @@ export function TripProvider({ children }) {
       journal: Array.isArray(stored.journal) ? stored.journal : [],
     };
   });
-  const [savedTrips, setSavedTrips] = useState(() => readStore("savedTrips", []));
+  const [localTrips, setLocalTrips] = useState(() => readStore("savedTrips", []));
+  const [cloudTrips, setCloudTrips] = useState([]);
   const [serverId, setServerId] = useState(null);
   const [syncState, setSyncState] = useState("local"); // local | loading | saving | saved | error
   const [syncError, setSyncError] = useState("");
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const hydratedFor = useRef(null);
   const lastItinerary = useRef(null);
-  const tripRef = useRef(trip);
-  tripRef.current = trip;
+  const wasSignedIn = useRef(Boolean(user));
 
+  // Guests own everything in this browser. Signed-in travellers read the cloud
+  // list; the local list is kept untouched for an explicit import.
+  const savedTrips = useMemo(
+    () => (user && cloud ? cloudTrips : localTrips),
+    [user, cloud, cloudTrips, localTrips],
+  );
+
+  // Drafts are always persisted, to the side that owns them. A guest's draft
+  // must survive signing in and out untouched.
   useEffect(() => {
-    const timer = setTimeout(() => writeStore("draft", { ...trip, updatedAt: new Date().toISOString() }), 250);
+    const key = user ? "draft" : "guestDraft";
+    const timer = setTimeout(
+      () => writeStore(key, { ...trip, updatedAt: new Date().toISOString() }),
+      250,
+    );
     return () => clearTimeout(timer);
-  }, [trip]);
+  }, [trip, user]);
+
 
   // Keep a local offline copy fresh. It is a snapshot with its own timestamp,
   // never presented as live data.
@@ -252,42 +282,61 @@ export function TripProvider({ children }) {
     return () => clearTimeout(timer);
   }, [trip]);
 
-  // Load (or create) the signed-in traveller's trip.
+  // Load the signed-in traveller's cloud trips. New accounts are NOT given an
+  // automatic copy of the device draft: importing guest work is an explicit,
+  // reviewable choice handled by importLocalTrips().
   useEffect(() => {
     if (!authReady) return undefined;
     if (!user || !cloud) {
       hydratedFor.current = null;
       setServerId(null);
       setSyncState("local");
-      setSavedTrips(readStore("savedTrips", []));
+      setCloudTrips([]);
+      setLocalTrips(readStore("savedTrips", []));
+      // Returning to guest mode restores the draft this device was building,
+      // without touching the guest's saved trips.
+      if (wasSignedIn.current) {
+        const stored = readStore("guestDraft", null) || readStore("draft", null);
+        if (stored) {
+          const startDate = stored.startDate || todayISO(14);
+          setTrip({
+            ...stored,
+            id: stored.id || "draft",
+            startDate,
+            endDate:
+              stored.endDate || addDays(startDate, Math.max(0, (stored.days?.length || 1) - 1)),
+            expenses: migrateExpenses(stored.expenses),
+            journal: Array.isArray(stored.journal) ? stored.journal : [],
+          });
+        }
+      }
+      wasSignedIn.current = false;
       return undefined;
     }
+    wasSignedIn.current = true;
     if (hydratedFor.current === user.id) return undefined;
     let alive = true;
     setSyncState("loading");
     (async () => {
       const trips = await listTrips(user.id);
       if (!alive) return;
-      let current;
+      setCloudTrips(trips.map(toSavedRecord));
       if (trips.length) {
-        setSavedTrips(trips.map(toSavedRecord));
         const full = await loadTripDoc(user.id, trips[0].id);
         if (!alive) return;
-        current = fromServer(full);
+        const current = fromServer(full);
+        setTrip(current);
+        lastItinerary.current = itinerarySignature(current);
         setServerId(full.id);
+        setSyncState("saved");
+        setLastSyncedAt(new Date().toISOString());
       } else {
-        // Carry the draft the traveller was building into the new account instead
-        // of handing them an empty trip.
-        const created = await createTripDoc(user.id, tripRef.current);
-        if (!alive) return;
-        current = fromServer(created);
-        setServerId(created.id);
-        setSavedTrips([toSavedRecord(created)]);
+        // No cloud trips yet. Keep the local draft open and let the traveller
+        // decide whether to import the trips found on this device.
+        setServerId(null);
+        setSyncState("local");
       }
-      setTrip(current);
-      lastItinerary.current = itinerarySignature(current);
       hydratedFor.current = user.id;
-      setSyncState("saved");
     })().catch((err) => {
       if (!alive) return;
       setSyncState("error");
@@ -313,6 +362,7 @@ export function TripProvider({ children }) {
           lastItinerary.current = signature;
           setSyncState("saved");
           setSyncError("");
+          setLastSyncedAt(new Date().toISOString());
         })
         .catch((err) => {
           setSyncState("error");
@@ -744,6 +794,7 @@ export function TripProvider({ children }) {
 
   const resetTrip = useCallback(() => {
     removeStore("draft");
+    removeStore("guestDraft");
     setTrip(emptyTrip());
   }, []);
 
@@ -761,9 +812,15 @@ export function TripProvider({ children }) {
   }, [trip]);
 
   const refreshSaved = useCallback(async () => {
-    if (!user || !cloud) return;
+    if (!user || !cloud) {
+      const local = readStore("savedTrips", []);
+      setLocalTrips(local);
+      return local;
+    }
     const list = await listTrips(user.id);
-    setSavedTrips(list.map(toSavedRecord));
+    setCloudTrips(list.map(toSavedRecord));
+    setLastSyncedAt(new Date().toISOString());
+    return list;
   }, [user, cloud]);
 
   const saveCurrentTrip = useCallback(async () => {
@@ -771,7 +828,12 @@ export function TripProvider({ children }) {
     if (user && cloud) {
       let id = serverId;
       if (!id) {
-        const created = await createTripDoc(user.id, trip);
+        // The first explicit save of a guest draft becomes a new cloud trip.
+        // sourceLocalId lets the import flow recognise and not duplicate it.
+        const created = await createTripDoc(user.id, {
+          ...trip,
+          sourceLocalId: trip.id && trip.id !== "draft" ? trip.id : null,
+        });
         id = created.id;
         setServerId(id);
       } else {
@@ -780,10 +842,13 @@ export function TripProvider({ children }) {
       lastItinerary.current = itinerarySignature(trip);
       const updated = await loadTripDoc(user.id, id);
       setSyncState("saved");
+      setLastSyncedAt(new Date().toISOString());
       await refreshSaved().catch(() => {});
       setTrip(fromServer(updated));
       return updated;
     }
+    // A guest save keeps one stable record per itinerary, so pressing Save
+    // twice updates the trip instead of creating duplicates.
     const id = trip.id && trip.id !== "draft" ? trip.id : uid("trip");
     const record = {
       ...trip,
@@ -794,8 +859,8 @@ export function TripProvider({ children }) {
       perPerson: Math.round(budget.perPerson),
     };
     setTrip(record);
-    setSavedTrips((prevSaved) => {
-      const next = [record, ...prevSaved.filter((item) => item.id !== id)];
+    setLocalTrips((prev) => {
+      const next = [record, ...prev.filter((item) => item.id !== id)];
       writeStore("savedTrips", next);
       return next;
     });
@@ -812,7 +877,13 @@ export function TripProvider({ children }) {
         lastItinerary.current = itinerarySignature(next);
         return;
       }
-      setTrip({ ...saved, id: saved.id });
+      setTrip({
+        ...emptyTrip(),
+        ...saved,
+        id: saved.id,
+        expenses: migrateExpenses(saved.expenses),
+        journal: Array.isArray(saved.journal) ? saved.journal : [],
+      });
     },
     [user, cloud],
   );
@@ -828,7 +899,7 @@ export function TripProvider({ children }) {
         }
         return;
       }
-      setSavedTrips((prev) => {
+      setLocalTrips((prev) => {
         const next = prev.filter((item) => item.id !== id);
         writeStore("savedTrips", next);
         return next;
@@ -836,6 +907,106 @@ export function TripProvider({ children }) {
     },
     [user, cloud, serverId, refreshSaved, newTrip],
   );
+
+  /**
+   * Copy selected device-only trips into the signed-in account.
+   *
+   * Nothing is deleted locally until the server list confirms every import, and
+   * trips that already exist (same device record or same name + dates) are
+   * skipped rather than duplicated. A failure leaves the local copy untouched
+   * so the traveller can retry.
+   */
+  const importLocalTrips = useCallback(
+    async (ids = []) => {
+      if (!user || !cloud) throw new Error("Sign in to import trips to your account.");
+      const wanted = new Set(ids);
+      const records = localTrips.filter((item) => wanted.has(item.id));
+      if (!records.length) return { imported: [], skipped: [], failed: [] };
+
+      const cloudList = await listTrips(user.id);
+      const existingLocal = new Set(
+        cloudList.map((row) => row.sourceLocalId).filter(Boolean),
+      );
+      const existingKeys = new Set(cloudList.map(localTripKey));
+      const imported = [];
+      const skipped = [];
+      const failed = [];
+
+      for (const record of records) {
+        const key = localTripKey(record);
+        if (existingLocal.has(record.id) || existingKeys.has(key)) {
+          skipped.push({ id: record.id, name: record.name, reason: "Already in your account." });
+          continue;
+        }
+        try {
+          const created = await createTripDoc(user.id, { ...record, sourceLocalId: record.id });
+          // Verify the itinerary actually landed before touching local data.
+          const full = await loadTripDoc(user.id, created.id);
+          if (countStops(full) !== countStops(record)) {
+            throw new Error("The imported itinerary did not match. Your local copy is untouched.");
+          }
+          imported.push({ id: record.id, cloudId: created.id, name: record.name });
+          existingLocal.add(record.id);
+          existingKeys.add(key);
+        } catch (err) {
+          failed.push({
+            id: record.id,
+            name: record.name,
+            message: err.message || "Import failed. Your local copy is untouched.",
+          });
+        }
+      }
+
+      // Final verification from the server list, then remove only confirmed
+      // copies. If verification itself fails, keep every local record.
+      if (imported.length) {
+        try {
+          const after = await listTrips(user.id);
+          const confirmed = new Set(after.map((row) => row.sourceLocalId).filter(Boolean));
+          const safe = imported.filter((row) => confirmed.has(row.id));
+          if (safe.length) {
+            const safeIds = new Set(safe.map((row) => row.id));
+            setLocalTrips((prev) => {
+              const next = prev.filter((item) => !safeIds.has(item.id));
+              writeStore("savedTrips", next);
+              return next;
+            });
+          }
+          setCloudTrips(after.map(toSavedRecord));
+          setLastSyncedAt(new Date().toISOString());
+          return {
+            imported: safe,
+            skipped,
+            failed: [
+              ...failed,
+              ...imported
+                .filter((row) => !confirmed.has(row.id))
+                .map((row) => ({
+                  ...row,
+                  message: "Could not verify the import. Your local copy was kept.",
+                })),
+            ],
+          };
+        } catch {
+          return {
+            imported: [],
+            skipped,
+            failed: [
+              ...failed,
+              ...imported.map((row) => ({
+                ...row,
+                message: "Could not verify the import. Your local copy was kept.",
+              })),
+            ],
+          };
+        }
+      }
+
+      return { imported, skipped, failed };
+    },
+    [user, cloud, localTrips],
+  );
+
 
   const stopCount = useMemo(
     () => trip.days.reduce((sum, day) => sum + day.stops.length, 0),
@@ -880,12 +1051,25 @@ export function TripProvider({ children }) {
       loadSample,
       saveCurrentTrip,
       savedTrips,
+      localTrips,
+      cloudTrips,
+      importLocalTrips,
       loadTrip,
       deleteSavedTrip,
       budget,
       stopCount,
       tripEnd: trip.endDate || addDays(trip.startDate, Math.max(0, trip.days.length - 1)),
-      sync: { state: syncState, error: syncError, signedIn: Boolean(user), cloud, serverId },
+      sync: {
+        state: syncState,
+        error: syncError,
+        signedIn: Boolean(user),
+        cloud,
+        serverId,
+        lastSyncedAt,
+        guest: !user,
+        localCount: localTrips.length,
+        cloudCount: cloudTrips.length,
+      },
     }),
     [
       trip,
@@ -924,12 +1108,16 @@ export function TripProvider({ children }) {
       loadSample,
       saveCurrentTrip,
       savedTrips,
+      localTrips,
+      cloudTrips,
+      importLocalTrips,
       loadTrip,
       deleteSavedTrip,
       budget,
       stopCount,
       syncState,
       syncError,
+      lastSyncedAt,
       user,
       serverId,
     ],
