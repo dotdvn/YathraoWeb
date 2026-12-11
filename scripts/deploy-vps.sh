@@ -40,8 +40,11 @@ fi
 
 runuser -u yathrao -- npm ci --no-audit --no-fund
 runuser -u yathrao -- npm run build
-runuser -u yathrao -- pm2 restart yathrao --update-env
-sleep 2
+# Start from the ecosystem file so a mode change (fork) takes effect.
+runuser -u yathrao -- pm2 delete yathrao >/dev/null 2>&1 || true
+runuser -u yathrao -- pm2 start ecosystem.config.cjs
+runuser -u yathrao -- pm2 save >/dev/null
+sleep 3
 curl -fsS http://127.0.0.1:8787/api/health >/dev/null
 echo "Deployed \$(runuser -u yathrao -- git log -1 --oneline) and the API answers."
 REMOTE
