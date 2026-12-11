@@ -20,6 +20,7 @@ const Eat = lazy(() => import("./pages/Eat"));
 const Budget = lazy(() => import("./pages/Budget"));
 const Profile = lazy(() => import("./pages/Profile"));
 const CommandCentre = lazy(() => import("./pages/CommandCentre"));
+const VpsDashboard = lazy(() => import("./pages/VpsDashboard"));
 const Variants = lazy(() => import("./pages/Variants"));
 const Playback = lazy(() => import("./pages/Playback"));
 const Alerts = lazy(() => import("./pages/Alerts"));
@@ -72,6 +73,7 @@ export default function App() {
         <Route path="profile" element={guarded(Profile)} />
         <Route path="plan" element={guarded(Planner)} />
         <Route path="command" element={guarded(CommandCentre)} />
+        <Route path="dashboard" element={guarded(VpsDashboard)} />
         <Route path="variants" element={guarded(Variants)} />
         <Route path="playback" element={guarded(Playback)} />
         <Route path="alerts" element={guarded(Alerts)} />

@@ -9,6 +9,10 @@
  * serialised into a response.
  */
 import express from "express";
+import { resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { statfsSync } from "node:fs";
+import os from "node:os";
 import { env, publicConfig, providerStatus } from "./env.js";
 import { CATEGORIES } from "./providers/categories.js";
 import { googleConfigured, photoUrl } from "./providers/google.js";
@@ -314,6 +318,102 @@ export function createApi() {
     "/admin/usage",
     requireUser,
     h(async (_req, res) => res.json({ usage: await recentUsage(50) })),
+  );
+
+  r.get(
+    "/admin/vps",
+    requireUser,
+    h(async (_req, res) => {
+      // server runs from the project root in production (pm2 cwd).
+      const projectRoot = process.cwd().endsWith("server")
+        ? resolve(process.cwd(), "..")
+        : process.cwd();
+
+      const safe = (fn, fallback) => {
+        try {
+          return fn();
+        } catch {
+          return fallback;
+        }
+      };
+
+      const git = (args) =>
+        safe(() => execFileSync("git", args, { cwd: projectRoot, encoding: "utf8", timeout: 5000 }).trim(), null);
+
+      const commit = git(["rev-parse", "HEAD"]);
+      const commitMsg = git(["log", "-1", "--format=%s"]);
+      const commitDate = git(["log", "-1", "--format=%cI"]);
+      const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+
+      let pm2 = null;
+      safe(() => {
+        const raw = execFileSync("pm2", ["jlist"], { encoding: "utf8", timeout: 5000 });
+        const list = JSON.parse(raw);
+        const app = Array.isArray(list)
+          ? list.find((p) => p && p.name === "yathrao")
+          : null;
+        if (app) {
+          pm2 = {
+            status: app.pm2_env?.status || app.status || "unknown",
+            pid: app.pid,
+            uptimeMs: app.pm2_env?.pm_uptime ? Date.now() - app.pm2_env.pm_uptime : null,
+            restarts: app.pm2_env?.restart_time ?? null,
+            memoryBytes: app.monit?.memory ?? null,
+            cpu: app.monit?.cpu ?? null,
+            execMode: app.pm2_env?.exec_mode || null,
+          };
+        }
+        return true;
+      }, null);
+
+      let disk = null;
+      safe(() => {
+        const st = statfsSync("/");
+        const total = st.blocks * st.bsize;
+        const free = st.bfree * st.bsize;
+        disk = { totalBytes: total, freeBytes: free, usedBytes: total - free };
+        return true;
+      }, null);
+
+      res.json({
+        host: {
+          hostname: os.hostname(),
+          platform: `${os.type()} ${os.release()}`,
+          arch: os.arch(),
+          nodeVersion: process.version,
+          uptimeSeconds: Math.floor(os.uptime()),
+        },
+        cpu: {
+          model: (os.cpus()[0] && os.cpus()[0].model) || "unknown",
+          cores: os.cpus().length,
+          load1: os.loadavg()[0],
+          load5: os.loadavg()[1],
+          load15: os.loadavg()[2],
+        },
+        memory: {
+          totalBytes: os.totalmem(),
+          freeBytes: os.freemem(),
+          usedBytes: os.totalmem() - os.freemem(),
+        },
+        disk,
+        process: {
+          pid: process.pid,
+          uptimeSeconds: Math.floor(process.uptime()),
+          rssBytes: process.memoryUsage().rss,
+          heapUsedBytes: process.memoryUsage().heapUsed,
+          heapTotalBytes: process.memoryUsage().heapTotal,
+        },
+        deploy: {
+          commit,
+          commitMessage: commitMsg,
+          commitDate,
+          branch,
+        },
+        pm2,
+        usage: await recentUsage(20),
+        time: new Date().toISOString(),
+      });
+    }),
   );
 
   r.use((req, res) => {
