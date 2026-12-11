@@ -9,6 +9,7 @@
     "dev:all": "node scripts/dev.mjs",
     "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.js",
     "deploy": "npm run build && npm start",
+    "deploy:vps": "bash scripts/deploy-vps.sh",
     "seed:firebase": "node --env-file-if-exists=.env scripts/seed-firebase.mjs",
     "rules:deploy": "npx --yes firebase-tools@latest deploy --only firestore:rules,firestore:indexes",
     "test:api": "SESSION_SECRET=test-secret NODE_ENV=test node --test server/tests/*.test.js",
