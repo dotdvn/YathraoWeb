@@ -10,3 +10,6 @@ server/data/
 
 # local Firebase Admin key — never commit
 .secrets/
+.cloud-attachments/
+*service-account*.json
+*yathrao-firebase-adminsdk*.json

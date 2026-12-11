@@ -15,7 +15,12 @@
  * Blaze upgrade, no automatic billing.
  */
 import { readFileSync } from "node:fs";
-import admin from "firebase-admin";
+// firebase-admin 14 has no `admin.credential` or `admin.apps` shim. Use the
+// modular entry points so a service-account file actually initialises.
+import { initializeApp, getApps, getApp, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
 import { env } from "../env.js";
 
 let state;
@@ -48,20 +53,20 @@ export function firebaseAdmin() {
     return state;
   }
   try {
-    const app = admin.apps.length
-      ? admin.app()
-      : admin.initializeApp({
-          credential: admin.credential.cert(account),
+    const app = getApps().length
+      ? getApp()
+      : initializeApp({
+          credential: cert(account),
           projectId: account.project_id || env.firebaseProjectId || undefined,
           storageBucket: env.firebaseStorageBucket || undefined,
         });
-    const db = admin.firestore(app);
+    const db = getFirestore(app);
     try {
       db.settings({ ignoreUndefinedProperties: true });
     } catch {
       /* settings can only be applied once per instance */
     }
-    state = { app, db, auth: admin.auth(app), storage: admin.storage(app) };
+    state = { app, db, auth: getAuth(app), storage: getStorage(app) };
     console.log(`[firebase] admin ready for project ${account.project_id || env.firebaseProjectId}`);
   } catch (err) {
     console.error(`[firebase] admin init failed: ${err.message}`);
