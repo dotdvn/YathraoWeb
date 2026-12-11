@@ -39,7 +39,7 @@ function SectionLabel({ index, children, className }) {
 
 export function Statement() {
   return (
-    <section id="statement" className="border-y border-line bg-shell/60 px-5 py-20 lg:px-10 lg:py-32">
+    <section id="statement" className="border-y border-line bg-shell/60 px-5 py-12 lg:px-10 lg:py-20">
       <div className="mx-auto max-w-[1200px]">
         <SectionLabel>Our promise</SectionLabel>
         <CharFill
@@ -79,7 +79,7 @@ const principles = [
 
 export function Why() {
   return (
-    <section id="why" className="px-5 py-20 lg:px-10 lg:py-28">
+    <section id="why" className="px-5 py-12 lg:px-10 lg:py-18">
       <div className="mx-auto grid max-w-[1460px] gap-10 lg:grid-cols-[1fr_0.8fr_0.9fr] lg:items-start lg:gap-12">
         <div className="lg:sticky lg:top-28">
           <SectionLabel index="01">Why Yathrao</SectionLabel>
@@ -148,7 +148,7 @@ export function Why() {
 
 export function DestinationRail() {
   return (
-    <section id="destinations" className="border-y border-line bg-shell/40 py-16 lg:py-24">
+    <section id="destinations" className="border-y border-line bg-shell/40 py-10 lg:py-16">
       <div className="mx-auto max-w-[1460px] px-5 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -207,7 +207,7 @@ export function DestinationRail() {
 
 export function PlannerSection() {
   return (
-    <section id="planner" className="px-5 py-20 lg:px-10 lg:py-28">
+    <section id="planner" className="px-5 py-12 lg:px-10 lg:py-18">
       <div className="mx-auto grid max-w-[1460px] gap-8 lg:grid-cols-[0.62fr_1.38fr] lg:items-start lg:gap-12">
         <div>
           <SectionLabel index="03">The planner</SectionLabel>
@@ -330,7 +330,7 @@ export function Discovery() {
   const current = categories.find((item) => item.id === active) || categories[0];
 
   return (
-    <section id="discover" className="border-y border-line bg-shell/40 py-16 lg:py-24">
+    <section id="discover" className="border-y border-line bg-shell/40 py-10 lg:py-16">
       <div className="mx-auto max-w-[1460px] px-5 lg:px-10">
         <SectionLabel index="04">Ways to travel</SectionLabel>
         <h2 className="h-section mt-4 max-w-[20ch] text-ink">
@@ -440,7 +440,7 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section id="how" className="px-5 py-20 lg:px-10 lg:py-28">
+    <section id="how" className="px-5 py-12 lg:px-10 lg:py-18">
       <div className="mx-auto grid max-w-[1460px] gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
         <Reveal className="wipe-reveal relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-shell sm:aspect-[5/4] lg:aspect-[4/5]">
           <SmartImage
@@ -563,7 +563,7 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" className="border-y border-line bg-shell/40 px-5 py-16 lg:px-10 lg:py-24">
+    <section id="features" className="border-y border-line bg-shell/40 px-5 py-10 lg:px-10 lg:py-16">
       <div className="mx-auto max-w-[1460px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -621,7 +621,7 @@ export function Principles() {
   const example = experiences[1];
 
   return (
-    <section id="control" className="px-5 py-20 lg:px-10 lg:py-28">
+    <section id="control" className="px-5 py-12 lg:px-10 lg:py-18">
       <div className="mx-auto grid max-w-[1460px] gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16">
         <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-shell">
           <SmartImage
@@ -667,7 +667,7 @@ const guides = destinations.slice(0, 3);
 
 export function Journal() {
   return (
-    <section id="guides" className="border-t border-line px-5 py-16 lg:px-10 lg:py-24">
+    <section id="guides" className="border-t border-line px-5 py-10 lg:px-10 lg:py-16">
       <div className="mx-auto max-w-[1460px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -736,7 +736,7 @@ export function Faq() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="border-t border-line bg-shell/40 px-5 py-16 lg:px-10 lg:py-24">
+    <section id="faq" className="border-t border-line bg-shell/40 px-5 py-10 lg:px-10 lg:py-16">
       <div className="mx-auto grid max-w-[1460px] gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <SectionLabel index="09">Straight answers</SectionLabel>

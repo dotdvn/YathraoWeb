@@ -44,15 +44,11 @@ function useHomeTheme() {
 import { ArrowUpRight, X } from "lucide-react";
 import Hero from "../components/home/Hero";
 import {
-  Statement,
   Why,
   DestinationRail,
   PlannerSection,
-  Discovery,
   HowItWorks,
-  Inspiration,
   Features,
-  Principles,
   Journal,
   Faq,
   ClosingCta,
@@ -78,7 +74,7 @@ function RecentlyExplored() {
   if (!places.length) return null;
 
   return (
-    <section className="border-t border-line px-5 py-10 lg:px-10 lg:py-14">
+    <section className="border-t border-line px-5 py-6 lg:px-10 lg:py-8">
       <div className="mx-auto max-w-[1460px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <p className="flex items-center gap-2.5 text-[10px] font-bold tracking-[0.22em] text-muted-soft uppercase">
@@ -124,7 +120,7 @@ function HomeSearch() {
   return (
     <section
       aria-labelledby="home-search-title"
-      className="border-b border-line bg-ground px-4 py-7 sm:px-5 lg:px-10 lg:py-10"
+      className="border-b border-line bg-ground px-4 py-5 sm:px-5 lg:px-10 lg:py-7"
     >
       <div className="mx-auto max-w-[1460px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -155,16 +151,12 @@ export default function Home() {
     <>
       <Hero />
       <HomeSearch />
-      <Statement />
       <Why />
       <DestinationRail />
       <PlannerSection />
-      <Discovery />
       <HowItWorks />
-      <Inspiration />
       <RecentlyExplored />
       <Features />
-      <Principles />
       <Journal />
       <Faq />
       <ClosingCta />
