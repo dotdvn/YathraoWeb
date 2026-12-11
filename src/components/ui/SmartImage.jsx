@@ -53,7 +53,22 @@ export default function SmartImage({
             className,
           )}
         >
-          {Icon ? <Icon size={20} strokeWidth={1.5} className="text-sage-strong" /> : null}
+          {Icon ? (
+            <Icon size={20} strokeWidth={1.5} className="text-sage-strong" />
+          ) : (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 64 48"
+              className="h-8 w-10 text-sage-strong/80"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+            >
+              <path d="M2 42 L18 22 L30 34 L44 14 L62 42" />
+              <circle cx="50" cy="12" r="4" />
+              <path d="M2 42 H62" />
+            </svg>
+          )}
           {label ? (
             <span className="px-3 text-center text-[10px] leading-snug font-semibold text-sage-strong">
               {label}
