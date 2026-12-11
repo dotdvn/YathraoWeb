@@ -323,7 +323,14 @@ export function createApi() {
   r.get(
     "/admin/vps",
     requireUser,
-    h(async (_req, res) => {
+    h(async (req, res) => {
+      const allowed = (env.ownerEmails || []).map((e) => e.toLowerCase());
+      if (allowed.length && !allowed.includes(String(req.user?.email || "").toLowerCase())) {
+        return res.status(403).json({
+          error: "forbidden",
+          message: "This endpoint is restricted to the site owner.",
+        });
+      }
       // server runs from the project root in production (pm2 cwd).
       const projectRoot = process.cwd().endsWith("server")
         ? resolve(process.cwd(), "..")

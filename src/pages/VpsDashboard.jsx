@@ -67,6 +67,13 @@ function StatCard({ icon: Icon, label, value, note, tone = "forest" }) {
 
 export default function VpsDashboard() {
   const { user } = useAuth();
+  const ownerEmails = String(import.meta.env.VITE_OWNER_EMAILS || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const isOwner =
+    ownerEmails.length === 0 ||
+    ownerEmails.includes(String(user?.email || "").toLowerCase());
   const [health, setHealth] = useState(null);
   const [vps, setVps] = useState(null);
   const [error, setError] = useState(null);
@@ -74,6 +81,11 @@ export default function VpsDashboard() {
   const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
+    if (!isOwner) {
+      setError("This dashboard is restricted to the site owner.");
+      setLoading(false);
+      return;
+    }
     setRefreshing(true);
     setError(null);
     try {
@@ -84,6 +96,7 @@ export default function VpsDashboard() {
         fetch("/api/admin/vps", { headers }),
       ]);
       if (!hRes.ok) throw new Error(`health ${hRes.status}`);
+      if (vRes.status === 403) throw new Error("This dashboard is restricted to the site owner.");
       if (!vRes.ok) throw new Error(`vps ${vRes.status}`);
       setHealth(await hRes.json());
       setVps(await vRes.json());
@@ -103,6 +116,17 @@ export default function VpsDashboard() {
   }, []);
 
   const providers = health?.providers || {};
+
+  if (!isOwner) {
+    return (
+      <section className="mx-auto max-w-[640px] px-5 py-16 text-center">
+        <h1 className="text-[20px] font-bold text-ink">Access denied</h1>
+        <p className="mt-2 text-[13px] text-muted">
+          This dashboard is restricted to the site owner.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <>

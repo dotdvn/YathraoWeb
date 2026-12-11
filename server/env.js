@@ -93,6 +93,10 @@ export const env = {
 
   rateLimitPerMinute: num(process.env.RATE_LIMIT_PER_MINUTE, 60),
   debugProviders: bool(process.env.DEBUG_PROVIDERS, false),
+
+  // Owner allowlist for admin-only endpoints (e.g. /api/admin/vps).
+  // Comma-separated email addresses. Empty means "no restriction beyond sign-in".
+  ownerEmails: csv(process.env.OWNER_EMAILS || process.env.ADMIN_EMAILS || ""),
 };
 
 export const providerStatus = () => ({
