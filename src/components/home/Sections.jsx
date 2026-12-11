@@ -238,35 +238,45 @@ export function PlannerSection() {
           </p>
         </div>
 
-        <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell sm:aspect-[16/10]">
-          <SmartImage
-            src="/images/dest-munnar.jpg"
-            alt="Tea terraces disappearing into mist near Munnar"
-            label="Photograph not published"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-forest-deep/25 to-transparent"
-          />
-          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5">
-            <div>
-              <p className="text-[10px] font-bold tracking-[0.18em] text-cream/70 uppercase">
-                About a minute
-              </p>
-              <p className="mt-1.5 max-w-[18ch] font-display text-[24px] leading-[1.05] text-cream">
-                A first plan you can edit.
-              </p>
+        <div className="grid gap-3">
+          <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell sm:aspect-[16/10]">
+            <SmartImage
+              src="/images/dest-munnar.jpg"
+              alt="Tea terraces disappearing into mist near Munnar"
+              label="Photograph not published"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-forest-deep/25 to-transparent"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5">
+              <div>
+                <p className="text-[10px] font-bold tracking-[0.18em] text-cream/70 uppercase">
+                  About a minute
+                </p>
+                <p className="mt-1.5 max-w-[18ch] font-display text-[24px] leading-[1.05] text-cream">
+                  A first plan you can edit.
+                </p>
+              </div>
+              <Button
+                to="/start"
+                size="md"
+                className="border border-cream/25 bg-cream/15 text-cream backdrop-blur-md hover:bg-cream/25 hover:text-cream"
+              >
+                Open the planner
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Button>
             </div>
-            <Button
-              to="/start"
-              size="md"
-              className="border border-cream/25 bg-cream/15 text-cream backdrop-blur-md hover:bg-cream/25 hover:text-cream"
-            >
-              Open the planner
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </Button>
+          </Reveal>
+          <div className="grid grid-cols-2 gap-3">
+            <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell">
+              <SmartImage src="/images/stay-backwater.jpg" alt="A backwater houseboat at dusk" label="Photograph not published" />
+            </Reveal>
+            <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell">
+              <SmartImage src="/images/food-kerala.jpg" alt="A Kerala breakfast spread" label="Photograph not published" />
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -442,13 +452,23 @@ export function HowItWorks() {
   return (
     <section id="how" className="px-5 py-12 lg:px-10 lg:py-18">
       <div className="mx-auto grid max-w-[1460px] gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-        <Reveal className="wipe-reveal relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-shell sm:aspect-[5/4] lg:aspect-[4/5]">
-          <SmartImage
-            src="/images/stay-heritage.jpg"
-            alt="A heritage room with shuttered windows and dark wooden furniture"
-            label="Photograph not published"
-          />
-        </Reveal>
+        <div className="grid gap-3">
+          <Reveal className="wipe-reveal relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-shell sm:aspect-[5/4] lg:aspect-[4/5]">
+            <SmartImage
+              src="/images/stay-heritage.jpg"
+              alt="A heritage room with shuttered windows and dark wooden furniture"
+              label="Photograph not published"
+            />
+          </Reveal>
+          <div className="grid grid-cols-2 gap-3">
+            <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell">
+              <SmartImage src="/images/street-kochi.jpg" alt="A quiet colonial street in Fort Kochi" label="Photograph not published" />
+            </Reveal>
+            <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell">
+              <SmartImage src="/images/nets-sunset.jpg" alt="Chinese fishing nets at sunset" label="Photograph not published" />
+            </Reveal>
+          </div>
+        </div>
 
         <div>
           <SectionLabel index="05">How it works</SectionLabel>
