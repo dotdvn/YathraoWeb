@@ -56,6 +56,7 @@ import {
 import SearchPanel from "../components/home/SearchPanel";
 import SmartImage from "../components/ui/SmartImage";
 import { destinationBySlug } from "../data/destinations";
+import Reveal from "../components/ui/Reveal";
 import { readRecentDestinations, clearRecentDestinations } from "../lib/recent";
 
 function RecentlyExplored() {
@@ -150,16 +151,16 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <HomeSearch />
-      <Why />
-      <DestinationRail />
-      <PlannerSection />
-      <HowItWorks />
-      <RecentlyExplored />
-      <Features />
-      <Journal />
-      <Faq />
-      <ClosingCta />
+      <Reveal><HomeSearch /></Reveal>
+      <Reveal><Why /></Reveal>
+      <Reveal><DestinationRail /></Reveal>
+      <Reveal><PlannerSection /></Reveal>
+      <Reveal><HowItWorks /></Reveal>
+      <Reveal><RecentlyExplored /></Reveal>
+      <Reveal><Features /></Reveal>
+      <Reveal><Journal /></Reveal>
+      <Reveal><Faq /></Reveal>
+      <Reveal><ClosingCta /></Reveal>
     </>
   );
 }
