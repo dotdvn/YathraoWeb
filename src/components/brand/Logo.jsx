@@ -8,7 +8,7 @@ export default function Logo({ className, tone = "dark", compact = false }) {
   const light = tone === "light";
   return (
     <span className={cx("inline-flex items-center gap-2.5", className)}>
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
         <rect width="32" height="32" rx="10" fill="var(--color-forest)" />
         <path
           d="M9 23.4c0-4.1 2.2-6 5.2-7.3 2.6-1.1 4.3-2.2 4.3-4.1"
@@ -23,7 +23,7 @@ export default function Logo({ className, tone = "dark", compact = false }) {
       {!compact && (
         <span
           className={cx(
-            "text-[17px] leading-none font-extrabold tracking-[-0.04em]",
+            "text-[15px] leading-none font-extrabold tracking-[-0.04em]",
             light ? "text-cream" : "text-ink",
           )}
         >

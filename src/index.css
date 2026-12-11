@@ -1026,7 +1026,7 @@ html.light .theme-sun {
     border: 1px solid rgba(244, 240, 227, 0.12);
     border-radius: 999px;
     background: rgba(20, 21, 15, 0.82);
-    padding: 5px;
+    padding: 3px;
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     box-shadow:
@@ -1047,8 +1047,8 @@ html.light .theme-sun {
     display: inline-flex;
     align-items: center;
     border-radius: 999px;
-    padding: 7px 13px;
-    font-size: 12.5px;
+    padding: 5px 10px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-muted);
@@ -1082,8 +1082,8 @@ html.light .theme-sun {
     border-radius: 999px;
     background: var(--color-forest);
     color: var(--color-forest-deep);
-    padding: 8px 15px;
-    font-size: 12.5px;
+    padding: 6px 12px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: -0.01em;
     transition: transform 200ms var(--ease-out-soft), background-color 200ms var(--ease-out-soft);

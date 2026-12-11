@@ -90,9 +90,11 @@ export default function Navbar({ onOpenSearch }) {
     };
   }, [moreOpen, menuOpen]);
 
+  const isHome = location.pathname === "/";
+
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5">
-      <div className="nav-pill mx-auto flex max-w-[1120px] items-center justify-between gap-2 pr-1.5 pl-1.5">
+    <header className="sticky top-0 z-50 px-2 pt-2 sm:px-4">
+      <div className="nav-pill mx-auto flex w-fit max-w-[95vw] items-center justify-between gap-2 pr-1.5 pl-1.5">
         <div className="flex min-w-0 flex-1 items-center justify-between gap-1 lg:flex-none lg:justify-start lg:pr-3">
           <Link to="/" aria-label="Yathrao home" className="shrink-0 rounded-full px-1.5 py-1">
             <Logo />
@@ -168,7 +170,7 @@ export default function Navbar({ onOpenSearch }) {
               Ctrl K
             </kbd>
           </button>
-          <ThemeToggle />
+          {isHome ? null : <ThemeToggle />}
           <NavLink
             to="/trips"
             className={({ isActive }) => cx("nav-link gap-1.5", isActive && "text-ink")}
@@ -260,7 +262,7 @@ export default function Navbar({ onOpenSearch }) {
       {mobileOpen ? (
         <div
           id="mobile-nav"
-          className="fixed inset-x-3 top-[78px] bottom-3 z-40 overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface px-4 pt-4 pb-6 shadow-lift lg:hidden animate-fade"
+          className="fixed inset-x-3 top-[64px] bottom-3 z-40 overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface px-4 pt-4 pb-6 shadow-lift lg:hidden animate-fade"
           style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
         >
           <nav aria-label="Mobile" className="grid grid-cols-2 gap-1.5">
@@ -281,10 +283,12 @@ export default function Navbar({ onOpenSearch }) {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-            <div className="flex items-center justify-between gap-2 rounded-[10px] bg-shell px-3 py-2">
-              <span className="text-[12.5px] font-semibold text-ink">Appearance</span>
-              <ThemeToggle withLabel />
-            </div>
+            {isHome ? null : (
+              <div className="flex items-center justify-between gap-2 rounded-[10px] bg-shell px-3 py-2">
+                <span className="text-[12.5px] font-semibold text-ink">Appearance</span>
+                <ThemeToggle withLabel />
+              </div>
+            )}
             {user ? (
               <>
                 <p className="text-[12px] text-muted">Signed in as {user.name}</p>

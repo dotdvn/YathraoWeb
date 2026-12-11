@@ -12,7 +12,7 @@ export default function Hero() {
   const [photoFailed, setPhotoFailed] = useState(false);
 
   return (
-    <section className="relative -mt-[74px] bg-[#11120c] px-2 pt-2 pb-2 sm:-mt-[82px] sm:px-3 sm:pt-3 sm:pb-3">
+    <section className="relative -mt-[60px] bg-ground px-2 pt-2 pb-2 sm:px-3 sm:pt-3 sm:pb-3 lg:-mt-[54px]">
       <div className="relative overflow-hidden rounded-[24px] bg-[#e8e0d0] sm:rounded-[30px]">
         <div className="relative min-h-[78svh] sm:min-h-[calc(100svh-1.5rem)]">
           {photoFailed ? (

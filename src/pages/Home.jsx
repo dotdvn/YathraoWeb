@@ -1,5 +1,46 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
+/**
+ * On the home page: PC (desktop) is dark, mobile is light.
+ * Apply it while mounted and keep it in sync with the viewport.
+ */
+function useHomeTheme() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const wasLight = root.classList.contains("light");
+    const mq = window.matchMedia("(min-width: 768px)");
+    const apply = () => {
+      if (mq.matches) {
+        root.classList.remove("light");
+        root.classList.add("dark");
+        root.dataset.theme = "dark";
+        root.style.colorScheme = "dark";
+      } else {
+        root.classList.add("light");
+        root.classList.remove("dark");
+        root.dataset.theme = "light";
+        root.style.colorScheme = "light";
+      }
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => {
+      mq.removeEventListener("change", apply);
+      if (wasLight) {
+        root.classList.add("light");
+        root.classList.remove("dark");
+        root.dataset.theme = "light";
+        root.style.colorScheme = "light";
+      } else {
+        root.classList.remove("light");
+        root.classList.add("dark");
+        root.dataset.theme = "dark";
+        root.style.colorScheme = "dark";
+      }
+    };
+  }, []);
+}
 import { ArrowUpRight, X } from "lucide-react";
 import Hero from "../components/home/Hero";
 import {
@@ -109,6 +150,7 @@ function HomeSearch() {
 }
 
 export default function Home() {
+  useHomeTheme();
   return (
     <>
       <Hero />
