@@ -152,8 +152,8 @@ export default function Budget() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
           {[
             {
               label: "Planned total",
@@ -180,15 +180,15 @@ export default function Budget() {
               icon: Wallet,
             },
           ].map((stat) => (
-            <div key={stat.label} className="surface p-4">
-              <div className="flex items-center justify-between">
-                <p className="label mb-0">{stat.label}</p>
-                <stat.icon size={15} strokeWidth={1.7} className="text-sage" />
+            <div key={stat.label} className="surface p-3 sm:p-4">
+              <div className="flex items-start justify-between gap-2">
+                <p className="label mb-0 text-[10px] leading-snug">{stat.label}</p>
+                <stat.icon size={15} strokeWidth={1.7} className="mt-0.5 shrink-0 text-sage" />
               </div>
-              <p className="mt-1.5 font-display text-[27px] leading-none tracking-[-0.01em] text-ink">
+              <p className="mt-1.5 font-display text-[21px] leading-none tracking-[-0.01em] text-ink sm:text-[27px]">
                 {stat.value}
               </p>
-              <p className="mt-1.5 text-[10.5px] leading-snug text-muted">{stat.note}</p>
+              <p className="mt-1.5 text-[11px] leading-snug text-muted sm:text-[10.5px]">{stat.note}</p>
             </div>
           ))}
         </div>
@@ -270,7 +270,7 @@ export default function Budget() {
                 <button
                   type="button"
                   onClick={() => setEditingPlan((value) => !value)}
-                  className="rounded-[6px] border border-line px-2.5 py-1 text-[10.5px] font-semibold text-forest transition-colors hover:border-sage"
+                  className="inline-flex min-h-11 items-center rounded-full border border-line px-3 text-[11.5px] font-semibold text-forest transition-colors hover:border-sage sm:min-h-0 sm:rounded-[6px] sm:px-2.5 sm:py-1 sm:text-[10.5px]"
                 >
                   {editingPlan ? "Hide the line editor" : "Edit the plan"}
                 </button>
@@ -285,14 +285,14 @@ export default function Budget() {
                   const actualOver = spent > planned && planned > 0;
                   return (
                     <div key={category.key} className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[12.5px] font-semibold text-ink">{category.label}</span>
-                          <span className="text-[10px] text-muted">{category.hint}</span>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="block text-[12.5px] font-semibold text-ink">{category.label}</span>
+                          <span className="mt-0.5 block text-[10.5px] leading-snug text-muted">{category.hint}</span>
                         </div>
-                        <div className="text-right">
-                          <span className="text-[13px] font-bold text-ink">{inr(planned)}</span>
-                          <span className="ml-2 text-[10.5px] text-muted">
+                        <div className="shrink-0 text-right">
+                          <span className="block text-[13px] font-bold text-ink">{inr(planned)}</span>
+                          <span className="mt-0.5 block text-[10.5px] text-muted">
                             {actualRow ? `actual ${inr(spent)}` : "no actual line"}
                           </span>
                         </div>

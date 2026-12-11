@@ -1,5 +1,6 @@
 import { ArrowRight, Calculator, Database, MapPinned, ShieldCheck } from "lucide-react";
 import Button from "../components/ui/Button";
+import PageHeader from "../components/ui/PageHeader";
 import DemoNote from "../components/ui/DemoNote";
 
 const principles = [
@@ -23,22 +24,18 @@ const principles = [
 export default function About() {
   return (
     <>
-      <section className="mx-auto max-w-[1560px] px-5 pt-10 pb-6 lg:px-8 lg:pt-14">
-        <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+      <PageHeader
+        eyebrow="About Yathrao"
+        title="Every journey deserves"
+        accent="a better plan."
+        description="Yathrao started with one real trip: finding affordable stays, nearby places, good food and transport meant jumping between countless websites and maps. We wanted it in one place."
+        breadcrumb={[{ label: "Home", to: "/" }, { label: "About" }]}
+      />
+
+      <section className="mx-auto max-w-[1460px] px-5 py-10 lg:px-8 lg:py-14">
+        <div className="grid items-start gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div>
-            <p className="eyebrow mb-2.5">About Yathrao</p>
-            <h1 className="display max-w-[18ch] text-[36px] leading-[1.04] text-ink sm:text-[46px]">
-              Every journey deserves a better plan.
-            </h1>
-            <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
-              Yathrao was born from a real travel-planning challenge. While planning a trip to Fort Kochi,
-              finding affordable stays, nearby places, good food and convenient transport meant jumping
-              between countless websites and maps.
-            </p>
-            <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
-              We wanted to bring it all together in one place.
-            </p>
-            <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
+            <p className="max-w-lg text-[14px] leading-relaxed text-muted text-pretty">
               Yathrao makes travel planning simpler, more transparent and more personal — keeping travellers
               in control of their choices and budgets.
             </p>
@@ -46,7 +43,7 @@ export default function About() {
               Inspired by <em className="font-display text-[15px] text-ink italic">yatra</em>, meaning journey,
               Yathrao is built around one simple idea:
             </p>
-            <p className="mt-4 max-w-lg font-display text-[20px] leading-tight text-forest italic">
+            <p className="mt-5 max-w-lg font-display text-[22px] leading-tight text-forest italic">
               Every journey, made easier.
             </p>
           </div>
@@ -54,7 +51,7 @@ export default function About() {
             <img
               src="/images/street-kochi.jpg"
               alt="A motorbike loaded with sacks on a Fort Kochi street"
-              className="aspect-[4/3] w-full rounded-[14px] border border-line object-cover"
+              className="aspect-[4/3] w-full rounded-[var(--radius-card)] border border-line object-cover"
             />
             <figcaption className="mt-2 text-[11px] text-muted">
               Fort Kochi, 8:40am · photograph from Pexels
@@ -63,7 +60,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto mt-10 max-w-[1560px] px-5 lg:px-8">
+      <section className="mx-auto mt-10 max-w-[1460px] px-5 lg:px-8">
         <div className="grid gap-5 border-y border-line py-8 sm:grid-cols-3">
           {principles.map((item, index) => (
             <div key={item.title} className="flex flex-col">
@@ -78,7 +75,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto mt-10 max-w-[1560px] px-5 lg:px-8">
+      <section className="mx-auto mt-10 max-w-[1460px] px-5 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
             <p className="eyebrow mb-2.5">The honest bit</p>
@@ -118,7 +115,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto mt-12 max-w-[1560px] px-5 lg:mt-16 lg:px-8">
+      <section className="mx-auto mt-12 max-w-[1460px] px-5 lg:mt-16 lg:px-8">
         <div className="rounded-[14px] border border-line bg-surface p-5 sm:p-7">
           <div className="flex items-start gap-3">
             <Database size={18} className="mt-0.5 shrink-0 text-sage" />
@@ -148,7 +145,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto mt-10 max-w-[1560px] px-5 lg:px-8">
+      <section className="mx-auto mt-10 max-w-[1460px] px-5 lg:px-8">
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <h2 className="text-[13px] font-bold tracking-[0.1em] text-muted uppercase">Credits</h2>

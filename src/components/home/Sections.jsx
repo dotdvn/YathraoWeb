@@ -18,7 +18,6 @@ import SmartImage from "../ui/SmartImage";
 import CharFill from "../ui/CharFill";
 import WordBlur from "../ui/WordBlur";
 import Button from "../ui/Button";
-import SearchPanel from "./SearchPanel";
 import { destinations, destinationBySlug } from "../../data/destinations";
 import { experiences } from "../../data/experiences";
 import { inr } from "../../lib/format";
@@ -239,9 +238,35 @@ export function PlannerSection() {
           </p>
         </div>
 
-        <div>
-          <SearchPanel />
-        </div>
+        <Reveal className="wipe-reveal relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-shell sm:aspect-[16/10]">
+          <SmartImage
+            src="/images/dest-munnar.jpg"
+            alt="Tea terraces disappearing into mist near Munnar"
+            label="Photograph not published"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-forest-deep/25 to-transparent"
+          />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5">
+            <div>
+              <p className="text-[10px] font-bold tracking-[0.18em] text-cream/70 uppercase">
+                About a minute
+              </p>
+              <p className="mt-1.5 max-w-[18ch] font-display text-[24px] leading-[1.05] text-cream">
+                A first plan you can edit.
+              </p>
+            </div>
+            <Button
+              to="/start"
+              size="md"
+              className="border border-cream/25 bg-cream/15 text-cream backdrop-blur-md hover:bg-cream/25 hover:text-cream"
+            >
+              Open the planner
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Button>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -13,8 +13,9 @@ const variants = {
 };
 
 const sizes = {
-  xs: "h-8 gap-1.5 px-3 text-[11.5px]",
-  sm: "h-9 gap-1.5 px-4 text-[12.5px]",
+  // On a phone every button is at least 44px tall; desktop keeps the tighter sizes.
+  xs: "h-8 min-h-11 gap-1.5 px-3 text-[11.5px] sm:min-h-0",
+  sm: "h-9 min-h-11 gap-1.5 px-4 text-[12.5px] sm:min-h-0",
   md: "h-11 gap-2 px-5 text-[13.5px]",
   lg: "h-12 gap-2.5 px-7 text-[14px]",
 };
@@ -33,7 +34,7 @@ export default function Button({
     "inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-[-0.01em] transition-[background-color,border-color,color,transform,filter,box-shadow] duration-200 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
     variants[variant],
     sizes[size],
-    variant === "link" && "h-auto p-0",
+    variant === "link" && "h-auto min-h-0 p-0",
     className,
   );
 

@@ -8,9 +8,9 @@ export default function DestinationCard({ destination, index, className }) {
     <article className={cx("group snap-start", className)}>
       <Link
         to={`/explore/${destination.slug}`}
-        className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-sage/70 hover:shadow-lift"
+        className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-sage/70 hover:shadow-lift active:scale-[0.99]"
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-shell">
+        <div className="relative aspect-[16/10] overflow-hidden bg-shell sm:aspect-[4/3]">
           <img
             src={destination.image}
             alt={destination.imageAlt}

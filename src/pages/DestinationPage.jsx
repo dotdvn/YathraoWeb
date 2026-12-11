@@ -91,7 +91,7 @@ export default function DestinationPage() {
 
   if (!destination) {
     return (
-      <section className="mx-auto max-w-[1560px] px-5 py-20 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-20 lg:px-8">
         <EmptyState
           icon={Compass}
           title="That destination is not in our guides yet"
@@ -112,7 +112,7 @@ export default function DestinationPage() {
 
   return (
     <>
-      <section className="mx-auto max-w-[1560px] px-5 pt-8 pb-4 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 pt-8 pb-4 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-[11.5px] text-muted">
           <Link to="/explore" className="hover:text-forest">
             Explore
@@ -122,12 +122,12 @@ export default function DestinationPage() {
         </nav>
       </section>
 
-      <section className="mx-auto max-w-[1560px] px-5 lg:px-8">
-        <figure className="photo-zoom relative overflow-hidden rounded-[16px] border border-line bg-shell">
+      <section className="mx-auto max-w-[1460px] px-5 lg:px-8">
+        <figure className="photo-zoom relative overflow-hidden rounded-[16px] border border-line bg-[#0f231a]">
           <img
             src={destination.image}
             alt={destination.imageAlt}
-            className="h-[340px] w-full object-cover sm:h-[440px] lg:h-[520px]"
+            className="h-[320px] w-full object-cover sm:h-[440px] lg:h-[520px]"
             fetchPriority="high"
           />
           <div
@@ -136,15 +136,16 @@ export default function DestinationPage() {
           />
 
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-4 sm:p-5">
-            <span className="rounded-full bg-ground/15 px-2.5 py-1 text-[9px] font-bold tracking-[0.16em] text-cream uppercase backdrop-blur">
+            <span className="rounded-full bg-[#0f231a]/55 px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-cream uppercase backdrop-blur">
               {destination.region} field guide
             </span>
-            <span className="flex items-center gap-1.5 rounded-full bg-ground/15 px-2.5 py-1 text-[9.5px] font-semibold text-cream backdrop-blur">
+            <span className="flex items-center gap-1.5 rounded-full bg-[#0f231a]/55 px-2.5 py-1 text-[10.5px] font-semibold text-cream backdrop-blur">
               <MapPin size={10} /> {destination.lat.toFixed(3)}° N · {destination.lng.toFixed(3)}° E
             </span>
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 p-5 text-cream sm:p-8">
+          {/* On a phone the copy flows below the photo instead of being clipped inside it. */}
+          <div className="relative z-10 -mt-14 px-5 pb-6 text-cream sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0 sm:p-8">
             <p className="text-[9.5px] font-bold tracking-[0.22em] text-cream/70 uppercase">
               {destination.state} · {destination.tags.join(" · ")}
             </p>
@@ -214,7 +215,7 @@ export default function DestinationPage() {
                     loading="lazy"
                     className={`w-full object-cover transition-transform duration-700 group-hover:scale-[1.04] ${index === 0 ? "h-[220px] sm:h-full sm:min-h-[320px]" : "h-[130px] sm:h-[156px]"}`}
                   />
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0f231a]/80 to-transparent px-2.5 pt-6 pb-1.5 text-left text-[9.5px] font-semibold text-cream opacity-0 transition-opacity group-hover:opacity-100">
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0f231a]/80 to-transparent px-2.5 pt-6 pb-1.5 text-left text-[10.5px] font-semibold text-cream transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                     {photo.caption}
                   </span>
                 </button>
@@ -239,7 +240,7 @@ export default function DestinationPage() {
             <button
               type="button"
               onClick={() => setLightbox(null)}
-              className="rounded-full border border-cream/25 p-2 text-cream transition-colors hover:bg-ground/10"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-ground/10"
               aria-label="Close photograph"
             >
               <X size={16} />
@@ -259,14 +260,14 @@ export default function DestinationPage() {
             <button
               type="button"
               onClick={() => setLightbox((value) => (value - 1 + destination.gallery.length) % destination.gallery.length)}
-              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-ground/10"
+              className="flex min-h-11 items-center gap-1.5 rounded-full border border-cream/25 px-4 py-2 text-[12.5px] font-semibold text-cream hover:bg-ground/10"
             >
               <ChevronLeft size={14} /> Previous
             </button>
             <button
               type="button"
               onClick={() => setLightbox((value) => (value + 1) % destination.gallery.length)}
-              className="flex items-center gap-1.5 rounded-full border border-cream/25 px-3 py-1.5 text-[11.5px] font-semibold text-cream hover:bg-ground/10"
+              className="flex min-h-11 items-center gap-1.5 rounded-full border border-cream/25 px-4 py-2 text-[12.5px] font-semibold text-cream hover:bg-ground/10"
             >
               Next <ChevronRight size={14} />
             </button>
@@ -274,7 +275,7 @@ export default function DestinationPage() {
         </div>
       ) : null}
 
-      <section className="mx-auto mt-12 max-w-[1560px] px-5 lg:mt-16 lg:px-8">
+      <section className="mx-auto mt-12 max-w-[1460px] px-5 lg:mt-16 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12">
           <div>
             <div className="flex items-end justify-between gap-3">
@@ -294,11 +295,11 @@ export default function DestinationPage() {
                         {place.category}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">{place.summary}</p>
+                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted sm:text-[11.5px]">{place.summary}</p>
                   </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-[11px] font-semibold text-ink">{duration(place.duration)}</p>
-                    <p className="text-[10px] text-muted">{place.fee > 0 ? `${inr(place.fee)} entry` : "free"}</p>
+                  <div className="min-w-[58px] shrink-0 text-right">
+                    <p className="text-[11px] font-semibold whitespace-nowrap text-ink">{duration(place.duration)}</p>
+                    <p className="text-[11px] text-muted">{place.fee > 0 ? `${inr(place.fee)} entry` : "free"}</p>
                   </div>
                 </li>
               ))}
@@ -348,7 +349,7 @@ export default function DestinationPage() {
         </div>
       </section>
 
-      <section className="mx-auto mt-12 max-w-[1560px] px-5 lg:mt-16 lg:px-8">
+      <section className="mx-auto mt-12 max-w-[1460px] px-5 lg:mt-16 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="display text-[25px] tracking-[-0.01em] text-ink">Where to stay</h2>
@@ -422,7 +423,7 @@ export default function DestinationPage() {
         </p>
       </section>
 
-      <section className="mx-auto mt-12 max-w-[1560px] px-5 lg:mt-16 lg:px-8">
+      <section className="mx-auto mt-12 max-w-[1460px] px-5 lg:mt-16 lg:px-8">
         <h2 className="text-[16px] font-bold text-ink">Also worth a look</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {others.map((other) => (

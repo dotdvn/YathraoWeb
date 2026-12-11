@@ -38,7 +38,7 @@ export default function FilterDrawer({ open, onClose, title = "Filters", activeC
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[85] flex justify-end">
+    <div className="fixed inset-0 z-[85] flex items-end justify-center sm:items-stretch sm:justify-end">
       <button
         type="button"
         aria-label="Close filters"
@@ -51,8 +51,12 @@ export default function FilterDrawer({ open, onClose, title = "Filters", activeC
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative flex h-full w-[90%] max-w-sm flex-col border-l border-line bg-surface shadow-lift animate-slide-in"
+        className="relative flex max-h-[88dvh] w-full flex-col rounded-t-[22px] border-t border-line bg-surface shadow-lift animate-rise sm:h-full sm:max-h-none sm:w-[90%] sm:max-w-sm sm:rounded-none sm:border-t-0 sm:border-l sm:animate-slide-in"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
+        <div aria-hidden="true" className="flex justify-center pt-2.5 pb-0.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-line-strong" />
+        </div>
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <p className="text-[10px] font-bold tracking-[0.16em] text-sage-strong uppercase">Refine</p>

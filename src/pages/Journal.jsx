@@ -123,7 +123,7 @@ export default function Journal() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">
         <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-[12px] border border-line bg-surface px-4 py-3">
           <Stat label="Pages" value={entries.length} />
           <Divider />
@@ -132,7 +132,7 @@ export default function Journal() {
           <Stat label="Photographs" value={photos} />
           <Divider />
           <Stat label="Places visited" value={stops.filter((stop) => stop.visited).length} />
-          <span className="ml-auto text-[10.5px] text-muted">
+          <span className="w-full text-[10.5px] text-muted sm:ml-auto sm:w-auto">
             {trip.name} · {trip.destination || "no destination set"}
           </span>
         </div>
@@ -144,7 +144,7 @@ export default function Journal() {
                 <PenLine size={12} /> New page
               </p>
 
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="journal-date">Date</label>
                   <input
@@ -239,7 +239,7 @@ export default function Journal() {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="chip !py-1.5 !text-[11px]"
+                  className="chip min-h-11 !py-2 !text-[11.5px]"
                   disabled={busy}
                 >
                   <ImagePlus size={13} /> {busy ? "Preparing…" : draft.photo ? "Replace photo" : "Add a photo"}
@@ -250,10 +250,10 @@ export default function Journal() {
                     <button
                       type="button"
                       onClick={() => setDraft((prev) => ({ ...prev, photo: "" }))}
-                      className="absolute -top-1.5 -right-1.5 rounded-full border border-line bg-surface p-0.5 text-muted hover:text-terra-strong"
+                      className="absolute -top-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-muted hover:text-terra-strong"
                       aria-label="Remove selected photo"
                     >
-                      <X size={10} />
+                      <X size={13} />
                     </button>
                   </span>
                 ) : null}
@@ -269,7 +269,7 @@ export default function Journal() {
               <Button type="submit" size="sm" className="mt-3 w-full" disabled={busy}>
                 <BookOpen size={14} /> Save page
               </Button>
-              <p className="mt-2 text-[9.5px] leading-relaxed text-muted">
+              <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
                 Pages save with the trip draft. Photos go to Firebase Storage when you are signed in;
                 otherwise a compressed copy stays with the trip on this device.
               </p>
@@ -287,7 +287,7 @@ export default function Journal() {
                         type="button"
                         onClick={() => toggleVisited(stop)}
                         className={cx(
-                          "flex w-full items-center gap-2 rounded-[7px] border px-2 py-1.5 text-left transition-colors",
+                          "flex min-h-11 w-full items-center gap-2 rounded-[7px] border px-2 py-2 text-left transition-colors",
                           stop.visited
                             ? "border-sage bg-sage-soft/60 text-forest"
                             : "border-line text-ink hover:border-sage",
@@ -302,7 +302,7 @@ export default function Journal() {
                           {stop.visited ? <Check size={10} strokeWidth={3} /> : null}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold">{stop.name}</span>
-                        <span className="shrink-0 text-[9.5px] text-muted">
+                        <span className="shrink-0 text-[10.5px] text-muted">
                           {dateLabel(plannedDates[trip.days.findIndex((day) => day.id === stop.dayId)] || trip.startDate)}
                         </span>
                       </button>
@@ -356,10 +356,10 @@ export default function Journal() {
                               updateJournalEntry(entry.id, { body: body.slice(0, 4000) });
                               toast("Page updated.");
                             }}
-                            className="rounded p-1.5 text-muted transition-colors hover:bg-shell hover:text-forest"
+                            className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-shell hover:text-forest"
                             aria-label={`Edit ${entry.title}`}
                           >
-                            <PenLine size={13} />
+                            <PenLine size={15} />
                           </button>
                           <button
                             type="button"
@@ -368,10 +368,10 @@ export default function Journal() {
                               removeJournalEntry(entry.id);
                               toast("Page removed.", "info");
                             }}
-                            className="rounded p-1.5 text-muted transition-colors hover:bg-terra-soft hover:text-terra-strong"
+                            className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-terra-soft hover:text-terra-strong"
                             aria-label={`Delete ${entry.title}`}
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={15} />
                           </button>
                         </div>
                       </div>

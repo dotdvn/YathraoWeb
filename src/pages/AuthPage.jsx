@@ -173,17 +173,17 @@ export default function AuthPage() {
   };
 
   return (
-    <section className="mx-auto max-w-[1180px] px-5 py-10 lg:px-8 lg:py-16">
+    <section className="mx-auto max-w-[1180px] px-3 py-6 sm:px-5 sm:py-10 lg:px-8 lg:py-16">
       <div className="grid overflow-hidden rounded-[20px] border border-line bg-surface shadow-soft lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="flex flex-col justify-center px-5 py-9 sm:px-10 lg:px-12">
+        <div className="flex flex-col justify-center px-4 py-7 sm:px-10 sm:py-9 lg:px-12">
           <p className="eyebrow">Your account</p>
           <h1 className="mt-2 font-display text-[32px] leading-[1.04] tracking-[-0.03em] text-ink sm:text-[38px]">
             {tab === "signup" ? "Keep every plan." : "Welcome back."}
           </h1>
           <p className="mt-2 max-w-[42ch] text-[13px] leading-relaxed text-muted">
             {tab === "signup"
-              ? "A free account keeps your itineraries on every device. Your guest trips stay on this device until you choose to import them."
-              : "Sign in to reach your cloud trips. Anything you saved as a guest stays on this device and can be imported afterwards."}
+              ? "A free account keeps your itineraries on every device you sign in to."
+              : "Sign in to open your trips and keep them on every device you use."}
           </p>
 
           {fbMode ? (
@@ -381,7 +381,7 @@ export default function AuthPage() {
           <ul className="relative space-y-3">
             {[
               "Cloud trips that follow you between devices",
-              "Import guest trips only when you say so",
+              "Your trips follow you to every device",
               "Your notes, expenses and preferences preserved",
             ].map((line) => (
               <li key={line} className="flex items-start gap-2.5 text-[12px] leading-relaxed text-cream/80">

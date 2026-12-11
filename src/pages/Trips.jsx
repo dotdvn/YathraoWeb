@@ -8,14 +8,12 @@ import {
   Cloud,
   CloudOff,
   Download,
-  HardDrive,
   Loader2,
   MapPin,
   Plus,
   Ticket,
   Trash2,
   UtensilsCrossed,
-  UserRound,
 } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader";
 import Button from "../components/ui/Button";
@@ -23,7 +21,6 @@ import EmptyState from "../components/ui/EmptyState";
 import Badge from "../components/ui/Badge";
 import CloudSaveDialog from "../components/trips/CloudSaveDialog";
 import { useTrip } from "../context/TripContext";
-import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { dateLabel, inr, plural, todayISO } from "../lib/format";
 import { destinations } from "../data/destinations";
@@ -74,7 +71,6 @@ export default function Trips() {
     newTrip,
     sync,
   } = useTrip();
-  const { user, openAuth } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(null);
@@ -85,7 +81,6 @@ export default function Trips() {
   const [savedStays, setSavedStays] = useState(() => readStore("savedStays", []));
 
   const localCount = localTrips.length;
-  const guest = !user;
 
   const grouped = useMemo(() => {
     const groups = { ongoing: [], upcoming: [], completed: [] };
@@ -157,11 +152,6 @@ export default function Trips() {
         breadcrumb={[{ label: "Home", to: "/" }, { label: "My trips" }]}
         action={
           <div className="flex items-center gap-2">
-            {guest ? (
-              <Button variant="secondary" size="sm" onClick={() => setCloudOpen(true)}>
-                <Cloud size={13} /> Save to cloud
-              </Button>
-            ) : null}
             <Button size="sm" onClick={startNew}>
               <Plus size={13} /> New trip
             </Button>
@@ -169,32 +159,8 @@ export default function Trips() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
-        {guest ? (
-          <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
-              <HardDrive size={15} className="mt-0.5 shrink-0 text-sage-strong" />
-              <span>
-                <span className="font-semibold text-ink">Guest mode · saved on this device only.</span>{" "}
-                Your itineraries, hotels, restaurants, notes and expenses are stored in this browser.
-                They will not sync to another device, and clearing browser data or using private
-                browsing will erase them.{" "}
-                <button
-                  type="button"
-                  onClick={() => setCloudOpen(true)}
-                  className="font-semibold text-forest underline decoration-line-strong underline-offset-4 hover:decoration-forest"
-                >
-                  Keep them with an account
-                </button>
-                .
-              </span>
-            </p>
-            <Button variant="secondary" size="sm" onClick={openAuth} className="shrink-0">
-              <UserRound size={13} /> Sign in
-            </Button>
-          </div>
-        ) : (
-          <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">
+        <div className="mb-5 flex flex-col gap-3 rounded-[10px] border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
               <Cloud size={15} className="mt-0.5 shrink-0 text-sage-strong" />
               <span>
@@ -215,7 +181,6 @@ export default function Trips() {
               <CloudOff size={13} /> {localCount ? "Import device trips" : "Cloud options"}
             </Button>
           </div>
-        )}
 
         <div className="grid gap-6 lg:grid-cols-[1.55fr_0.75fr]">
           <div className="space-y-7">
@@ -541,18 +506,6 @@ export default function Trips() {
               </Button>
             </section>
 
-            {guest ? (
-              <section className="rounded-[10px] border border-line bg-sage-soft/40 p-4">
-                <p className="text-[11.5px] leading-relaxed text-[#3f5748]">
-                  <span className="font-semibold">Device-only notice.</span> Everything here lives in
-                  this browser. It may not sync, and clearing browser data will erase it. Saved
-                  destinations, food and stays are never uploaded, even after you sign in.
-                </p>
-                <Button variant="secondary" size="xs" className="mt-2.5" onClick={() => setCloudOpen(true)}>
-                  <Cloud size={12} /> Keep with an account
-                </Button>
-              </section>
-            ) : null}
           </aside>
         </div>
 
@@ -560,20 +513,18 @@ export default function Trips() {
           <div className="mt-6">
             <EmptyState
               icon={Ticket}
-              title={guest ? "No trips saved on this device yet" : "No cloud trips yet"}
+              title="No cloud trips yet"
               action={
                 <Button size="sm" onClick={startNew}>
                   <CalendarPlus size={13} /> Create a trip
                 </Button>
               }
             >
-              {guest
-                ? "Build an itinerary, then press Save trip in the planner. It stays in this browser with its dates, stops and planned cost — no account needed."
-                : localCount
-                  ? "Save a new trip, or import the ones still stored on this device so they sync across devices."
-                  : "Build an itinerary, then press Save trip in the planner. It will sync to your account automatically."}
+              {localCount
+                ? "Save a new trip, or import the ones still stored on this device so they sync across devices."
+                : "Build an itinerary, then press Save trip in the planner. It will sync to your account automatically."}
             </EmptyState>
-            {!guest && localCount ? (
+            {localCount ? (
               <div className="mt-3 flex justify-center">
                 <Button variant="secondary" size="sm" onClick={() => setCloudOpen(true)}>
                   <CloudOff size={13} /> Import {localCount} device {plural(localCount, "trip")}

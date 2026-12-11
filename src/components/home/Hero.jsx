@@ -14,7 +14,7 @@ export default function Hero() {
   return (
     <section className="relative -mt-[74px] bg-[#11120c] px-2 pt-2 pb-2 sm:-mt-[82px] sm:px-3 sm:pt-3 sm:pb-3">
       <div className="relative overflow-hidden rounded-[24px] bg-[#e8e0d0] sm:rounded-[30px]">
-        <div className="relative min-h-[calc(100svh-1rem)] sm:min-h-[calc(100svh-1.5rem)]">
+        <div className="relative min-h-[78svh] sm:min-h-[calc(100svh-1.5rem)]">
           {photoFailed ? (
             <div className="tile-fallback absolute inset-0" aria-hidden="true" />
           ) : (
@@ -33,15 +33,21 @@ export default function Hero() {
               the photograph still carries the right-hand side of the frame. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(247,242,231,0.95)_0%,rgba(247,242,231,0.82)_28%,rgba(247,242,231,0.38)_56%,rgba(247,242,231,0.04)_82%,rgba(20,20,15,0.06)_100%)]"
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(247,242,231,0.97)_0%,rgba(247,242,231,0.88)_30%,rgba(247,242,231,0.5)_60%,rgba(247,242,231,0.08)_86%,rgba(20,20,15,0.06)_100%)]"
           />
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.55)_0%,rgba(247,242,231,0.02)_38%,rgba(20,20,15,0.14)_100%)]"
           />
+          {/* On a phone the copy runs the full width of the frame, so the pale
+              wash has to cover the whole picture, not only the left edge. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.92)_0%,rgba(247,242,231,0.8)_44%,rgba(247,242,231,0.55)_76%,rgba(247,242,231,0.3)_100%)] sm:hidden"
+          />
           <div aria-hidden="true" className="grain-overlay absolute inset-0 opacity-25" />
 
-          <div className="relative mx-auto flex min-h-[calc(100svh-1rem)] max-w-[1480px] flex-col justify-center px-6 pt-32 pb-16 sm:min-h-[calc(100svh-1.5rem)] sm:px-10 sm:pb-20 lg:px-14 lg:pt-28 lg:pb-24">
+          <div className="relative mx-auto flex min-h-[78svh] max-w-[1480px] flex-col justify-center px-6 pt-28 pb-12 sm:min-h-[calc(100svh-1.5rem)] sm:px-10 sm:pb-20 lg:px-14 lg:pt-28 lg:pb-24">
             <div className="max-w-[900px]">
               <p className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/55 px-3.5 py-1.5 text-[10.5px] font-semibold text-[#272a22] shadow-[0_1px_0_rgba(255,255,255,0.65)_inset] backdrop-blur-md">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#6e8a5e]" />
@@ -81,6 +87,7 @@ export default function Hero() {
               </div>
             </div>
           </div>
+
         </div>
       </div>
     </section>

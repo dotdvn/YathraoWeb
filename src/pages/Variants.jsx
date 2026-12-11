@@ -84,7 +84,7 @@ export default function Variants() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-6 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
         <div className="rounded-[11px] border border-line bg-sage-soft/40 px-4 py-3 text-[11.5px] leading-relaxed text-ink/80">
           <strong className="font-semibold">How this is measured:</strong> every number comes from the generated
           stops — durations, curated entry fees and straight-line legs at the app's usual 24 km/h estimate. Route

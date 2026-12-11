@@ -152,18 +152,18 @@ export default function Calendar() {
               type="button"
               onClick={() => move(-1)}
               aria-label="Previous month"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
             >
-              <ChevronLeft size={15} />
+              <ChevronLeft size={16} />
             </button>
             <h2 className="min-w-[160px] text-center font-display text-[19px] leading-none text-ink">{monthLabel}</h2>
             <button
               type="button"
               onClick={() => move(1)}
               aria-label="Next month"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-sage"
             >
-              <ChevronRight size={15} />
+              <ChevronRight size={16} />
             </button>
             <button
               type="button"
@@ -171,7 +171,7 @@ export default function Calendar() {
                 setCursor(initial);
                 setSelected(trip.startDate || today);
               }}
-              className="ml-1 rounded-full border border-line bg-ground/60 px-2.5 py-1 text-[10.5px] font-semibold text-ink transition-colors hover:border-sage"
+              className="ml-1 flex min-h-11 items-center rounded-full border border-line bg-ground/60 px-3 text-[11.5px] font-semibold text-ink transition-colors hover:border-sage"
             >
               Trip
             </button>
@@ -188,7 +188,7 @@ export default function Calendar() {
               {WEEKDAYS.map((label) => (
                 <div
                   key={label}
-                  className="px-1 py-2 text-center text-[9.5px] font-bold tracking-[0.1em] text-muted uppercase"
+                  className="px-0.5 py-2 text-center text-[10px] font-bold tracking-[0.06em] text-muted uppercase sm:px-1 sm:tracking-[0.1em]"
                 >
                   {label}
                 </div>
@@ -226,15 +226,18 @@ export default function Calendar() {
                         {Number(iso.slice(-2))}
                       </span>
                       {row ? (
-                        <span className="rounded-full bg-forest/10 px-1.5 py-0.5 text-[8px] font-bold text-forest">
+                        <span className="rounded-full bg-forest/10 px-1.5 py-0.5 text-[9px] font-bold text-forest">
                           D{row.index + 1}
                         </span>
                       ) : null}
                     </span>
                     {stops.length ? (
-                      <span className="mt-1 block truncate text-[9px] leading-snug text-muted">
-                        {stops.length} stop{stops.length === 1 ? "" : "s"}
-                        {stops[0]?.time ? ` · ${stops[0].time}` : ""}
+                      <span className="mt-1 block truncate text-[10px] leading-snug text-muted">
+                        {stops.length}
+                        <span className="hidden sm:inline">
+                          {" "}stop{stops.length === 1 ? "" : "s"}
+                          {stops[0]?.time ? ` · ${stops[0].time}` : ""}
+                        </span>
                       </span>
                     ) : null}
                     {events.length ? (
@@ -257,12 +260,12 @@ export default function Calendar() {
 
           <div className="space-y-3">
             <section className="rounded-[12px] border border-line bg-surface p-4">
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="eyebrow mb-1">Selected day</p>
                   <h2 className="mt-0.5 font-display text-[22px] leading-tight text-ink">{longDate(selected)}</h2>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {selectedRow ? (
                     <Button variant="secondary" size="sm" to={`/playback?day=${selectedRow.index}`}>
                       <Route size={12} /> Play
@@ -334,9 +337,9 @@ export default function Calendar() {
                         type="button"
                         onClick={() => removePersonalEvent(event.id)}
                         aria-label={`Remove ${event.title}`}
-                        className="shrink-0 rounded p-1 text-muted transition-colors hover:text-terra"
+                        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-terra after:absolute after:-inset-1 after:content-['']"
                       >
-                        <Trash2 size={12} />
+                        <Trash2 size={14} />
                       </button>
                     </li>
                   ))}
@@ -353,9 +356,9 @@ export default function Calendar() {
                       type="button"
                       onClick={() => setEventOpen(false)}
                       aria-label="Close event form"
-                      className="rounded p-0.5 text-muted hover:text-ink"
+                      className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:text-ink"
                     >
-                      <X size={12} />
+                      <X size={15} />
                     </button>
                   </div>
                   <label className="label mt-2 block" htmlFor="event-title">Title</label>
@@ -368,7 +371,7 @@ export default function Calendar() {
                     maxLength={100}
                     data-autofocus
                   />
-                  <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>
                       <label className="label" htmlFor="event-date">Date</label>
                       <input

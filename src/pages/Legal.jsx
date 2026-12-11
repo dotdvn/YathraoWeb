@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
-import PageHeaderMarks from "../components/ui/PageHeaderMarks";
+import PageHeader from "../components/ui/PageHeader";
 
 const sections = [
   {
@@ -65,29 +65,20 @@ const short = [
 export default function Legal() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-shell/50">
-        <PageHeaderMarks />
-        <div className="relative mx-auto max-w-[1560px] px-5 pt-9 pb-12 lg:px-8 lg:pt-12 lg:pb-14">
-          <p className="eyebrow mb-2.5">Legal</p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="display text-[32px] leading-tight text-ink sm:text-[40px]">
-                Privacy and terms
-              </h1>
-              <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-muted">
-                Written to be read. If something here is unclear, that is a
-                fault in the writing, not in you — tell us and we will fix it.
-              </p>
-            </div>
-            <p className="flex items-center gap-2 text-[11px] font-semibold text-muted">
-              <Scale size={13} className="text-sage" />
-              Two documents · updated 5 December 2026
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="Legal"
+        title="Privacy and terms"
+        description="Written to be read. If something here is unclear, that is a fault in the writing, not in you — tell us and we will fix it."
+        breadcrumb={[{ label: "Home", to: "/" }, { label: "Legal" }]}
+        action={
+          <p className="flex items-center gap-2 text-[11px] font-semibold text-[#3e4036]">
+            <Scale size={13} className="text-[#4d6b46]" />
+            Two documents · updated 5 December 2026
+          </p>
+        }
+      />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-10 lg:px-8 lg:py-14">
+      <section className="mx-auto max-w-[1460px] px-5 py-10 lg:px-8 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[190px_minmax(0,820px)] 2xl:grid-cols-[210px_minmax(0,760px)_minmax(0,1fr)] 2xl:gap-16">
           <aside className="hidden lg:block">
             <div className="sticky top-[92px]">

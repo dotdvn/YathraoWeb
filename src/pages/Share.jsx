@@ -31,7 +31,7 @@ const rowCount = (trip) =>
   (trip.days || []).reduce((sum, day) => sum + (day.stops || []).length, 0);
 
 export default function Share() {
-  const { user, openAuth, mode } = useAuth();
+  const { user, mode } = useAuth();
   const { trip, budget, setShare } = useTrip();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -268,22 +268,7 @@ export default function Share() {
                   {user ? "Create read-only link" : "Share a summary"}
                 </Button>
                 <p className="mt-2 text-[10.5px] leading-relaxed text-muted">
-                  {user ? (
-                    "A private snapshot is stored separately so only the link can read it."
-                  ) : (
-                    <>
-                      Guest mode: send the plan through your device&apos;s share sheet without an
-                      account.{" "}
-                      <button
-                        type="button"
-                        onClick={openAuth}
-                        className="font-semibold text-forest underline-offset-2 hover:underline"
-                      >
-                        Sign in
-                      </button>{" "}
-                      if you want a permanent read-only link.
-                    </>
-                  )}
+                  A private snapshot is stored separately so only the link can read it.
                 </p>
               </div>
             )}

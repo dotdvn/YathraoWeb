@@ -43,7 +43,7 @@ export default function RequireAuth({ children, title, description }) {
         </Button>
       </div>
       <p className="text-[11px] text-muted">
-        Guests can browse every public page. Sign in only when you want to do something with your journey.
+Browsing is open to everyone. Sign in to plan a trip and keep it on every device.
       </p>
     </div>
   );

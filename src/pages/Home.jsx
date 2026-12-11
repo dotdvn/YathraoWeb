@@ -16,6 +16,7 @@ import {
   Faq,
   ClosingCta,
 } from "../components/home/Sections";
+import SearchPanel from "../components/home/SearchPanel";
 import SmartImage from "../components/ui/SmartImage";
 import { destinationBySlug } from "../data/destinations";
 import { readRecentDestinations, clearRecentDestinations } from "../lib/recent";
@@ -78,10 +79,40 @@ function RecentlyExplored() {
   );
 }
 
+function HomeSearch() {
+  return (
+    <section
+      aria-labelledby="home-search-title"
+      className="border-b border-line bg-ground px-4 py-7 sm:px-5 lg:px-10 lg:py-10"
+    >
+      <div className="mx-auto max-w-[1460px]">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow">Start here</p>
+            <h2
+              id="home-search-title"
+              className="mt-1.5 font-display text-[23px] leading-tight tracking-[-0.02em] text-ink sm:text-[30px]"
+            >
+              Where are you going?
+            </h2>
+          </div>
+          <p className="hidden text-[11.5px] text-muted sm:block">
+            Any Indian town or city. Look around without an account.
+          </p>
+        </div>
+        <div className="mt-4">
+          <SearchPanel compact />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <>
       <Hero />
+      <HomeSearch />
       <Statement />
       <Why />
       <DestinationRail />

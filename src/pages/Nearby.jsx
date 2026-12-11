@@ -235,7 +235,7 @@ export default function Nearby() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-6 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
         <div className="rounded-[11px] border border-line bg-surface p-3.5">
           <div className="flex flex-wrap items-end gap-2.5">
             <div className="min-w-[190px] flex-1">

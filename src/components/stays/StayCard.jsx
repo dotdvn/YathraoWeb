@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BedDouble, Bookmark, MapPin, Star } from "lucide-react";
 import Button from "../ui/Button";
 import CompareButton from "../compare/CompareButton";
@@ -24,6 +25,8 @@ export default function StayCard({
   className,
 }) {
   const protect = useProtectedAction();
+  // Provider photo links expire. A dead link must not leave a broken image icon.
+  const [imageFailed, setImageFailed] = useState(false);
   const perNight = stay.pricePerNight;
   const total = perNight && nights > 0 ? perNight * nights : null;
   const offerCount = stay.offerCount || 0;
@@ -52,12 +55,13 @@ export default function StayCard({
           dense ? "h-full min-h-[132px]" : "aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[196px]",
         )}
       >
-        {stay.image ? (
+        {stay.image && !imageFailed ? (
           <img
             src={stay.image}
             alt={stay.imageAlt || stay.name}
             loading="lazy"
             decoding="async"
+            onError={() => setImageFailed(true)}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
         ) : (
@@ -91,8 +95,9 @@ export default function StayCard({
                 shortlisted ? `Remove ${stay.name} from the shortlist` : `Shortlist ${stay.name}`
               }
               className={cx(
-                "flex items-center justify-center rounded-full border shadow-soft transition-colors",
-                dense ? "h-6 w-6" : "h-8 w-8",
+                "relative flex items-center justify-center rounded-full border shadow-soft transition-colors",
+                "after:absolute after:-inset-2 after:content-['']",
+                dense ? "h-8 w-8" : "h-11 w-11",
                 shortlisted
                   ? "border-forest bg-forest text-cream"
                   : "border-line bg-ground/95 text-forest hover:border-sage",

@@ -64,8 +64,8 @@ function StatCard({ icon: Icon, label, value, note, tone = "forest" }) {
         <Icon size={12} className={tone === "terra" ? "text-terra" : "text-sage-strong"} />
         {label}
       </div>
-      <p className="mt-1.5 text-[17px] leading-tight font-bold tracking-[-0.01em] text-ink">{value}</p>
-      {note ? <p className="mt-0.5 truncate text-[10.5px] text-muted">{note}</p> : null}
+      <p className="mt-1.5 text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink sm:text-[17px]">{value}</p>
+      {note ? <p className="mt-0.5 line-clamp-2 text-[10.5px] text-muted">{note}</p> : null}
     </div>
   );
 }
@@ -150,7 +150,7 @@ export default function CommandCentre() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-6 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
         {/* Cover band */}
         <div className="relative overflow-hidden rounded-[14px] border border-line bg-forest-deep">
           <div className="absolute inset-0">
@@ -181,7 +181,7 @@ export default function CommandCentre() {
                 </span>
                 <Link
                   to="/cover"
-                  className="rounded-full border border-cream/25 px-2.5 py-1 text-[10.5px] font-semibold text-cream transition-colors hover:bg-ground/10"
+                  className="inline-flex min-h-11 items-center rounded-full border border-cream/25 px-3 text-[11.5px] font-semibold text-cream transition-colors hover:bg-ground/10 sm:min-h-0 sm:py-1 sm:text-[10.5px]"
                 >
                   Design the cover
                 </Link>
@@ -223,7 +223,7 @@ export default function CommandCentre() {
         ) : null}
 
         {/* Stat row */}
-        <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           <StatCard
             icon={MapPin}
             label="Next stop"
@@ -332,7 +332,7 @@ export default function CommandCentre() {
                           )}
                         >
                           <span className="text-[12px]">{index + 1}</span>
-                          <span className="mt-0.5 text-[7.5px] tracking-wide uppercase">Day</span>
+                          <span className="mt-0.5 text-[9px] tracking-wide uppercase">Day</span>
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2">
@@ -369,7 +369,7 @@ export default function CommandCentre() {
                   {restaurants.slice(0, 6).map((row) => (
                     <li key={row.id} className="rounded-[8px] border border-line bg-ground/60 px-3 py-2">
                       <p className="truncate text-[12px] font-semibold text-ink">{row.name}</p>
-                      <p className="mt-0.5 truncate text-[10px] text-muted">
+                      <p className="mt-0.5 truncate text-[11px] text-muted">
                         {row.meal} · Day {row.day}
                         {row.time ? ` · ${row.time}` : ""}
                         {row.selectedByUser ? " · your pick" : ""}
@@ -438,7 +438,7 @@ export default function CommandCentre() {
                         <p className="truncate text-[11.5px] font-semibold text-ink">{row.label}</p>
                         <span className="shrink-0 text-[10px] text-muted">{dateLabel(row.date)}</span>
                       </div>
-                      <p className="mt-0.5 truncate text-[10px] text-muted">
+                      <p className="mt-0.5 truncate text-[11px] text-muted">
                         {row.type}{row.time ? ` · ${row.time}` : ""}{row.detail ? ` · ${row.detail}` : ""}
                       </p>
                     </li>
@@ -469,7 +469,7 @@ export default function CommandCentre() {
                   <Link
                     key={tool.to}
                     to={tool.to}
-                    className="group flex items-center gap-2 rounded-[8px] border border-line bg-ground/50 px-2.5 py-2 text-[11.5px] font-semibold text-ink transition-colors hover:border-sage/60 hover:bg-sage-soft/40"
+                    className="group flex min-h-11 items-center gap-2 rounded-[8px] border border-line bg-ground/50 px-2.5 py-2 text-[11.5px] font-semibold text-ink transition-colors hover:border-sage/60 hover:bg-sage-soft/40"
                   >
                     <tool.icon size={13} className="text-sage-strong" />
                     <span className="min-w-0 flex-1 truncate">{tool.label}</span>

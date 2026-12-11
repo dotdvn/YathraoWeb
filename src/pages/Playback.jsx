@@ -228,7 +228,7 @@ export default function Playback() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-6 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {trip.days.map((entry, index) => (

@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
-  Check,
   CheckCircle2,
   Cloud,
-  CloudOff,
   Loader2,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import Modal from "../ui/Modal";
@@ -113,76 +110,15 @@ export default function CloudSaveDialog({ open, onClose }) {
     }
   };
 
-  /* ------------------------------------------------------------- guest view */
-  if (!user) {
-    return (
-      <Modal
-        open={open}
-        onClose={onClose}
-        title="Your trips live on this device"
-        description="Yathrao works fully without an account. A free account simply adds sync and a second copy."
-        size="sm"
-      >
-        <div className="space-y-4">
-          <div className="flex gap-3 rounded-[10px] border border-line bg-ground/70 p-3.5">
-            <CloudOff size={18} className="mt-0.5 shrink-0 text-muted" />
-            <div className="space-y-1.5 text-[12px] leading-relaxed text-muted">
-              <p>
-                <span className="font-semibold text-ink">Guest mode.</span> Itineraries, hotels,
-                restaurants, notes and expenses are stored in this browser only.
-              </p>
-              <p>
-                They will not appear on another device, and clearing browser data or using private
-                browsing will erase them.
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            {[
-              "Keep trips on every device you sign in to",
-              "Recover your plans if this browser is cleared",
-              "Nothing is uploaded until you choose to import",
-            ].map((line) => (
-              <p key={line} className="flex items-start gap-2 text-[12px] leading-relaxed text-ink">
-                <Check size={14} className="mt-0.5 shrink-0 text-sage-strong" />
-                {line}
-              </p>
-            ))}
-          </div>
-
-          {localTrips.length ? (
-            <p className="rounded-[8px] border border-line bg-shell/70 px-3 py-2 text-[11.5px] text-muted">
-              {localTrips.length} {plural(localTrips.length, "trip")} found on this device. After
-              signing in you can pick which ones to import — nothing is sent automatically.
-            </p>
-          ) : null}
-
-          <div className="flex flex-col gap-2 pt-1">
-            <Button onClick={signIn}>
-              <Cloud size={15} /> Sign in or create an account
-            </Button>
-            <Button variant="ghost" onClick={onClose}>
-              Keep working without an account
-            </Button>
-          </div>
-
-          <p className="flex items-start gap-2 text-[10.5px] leading-relaxed text-muted">
-            <ShieldCheck size={13} className="mt-0.5 shrink-0" />
-            Public share links are always a separate, sanitised snapshot. Your private trip
-            documents are never exposed.
-          </p>
-        </div>
-      </Modal>
-    );
-  }
+  // Signing in is required to reach this dialog, so there is no device-only view.
+  if (!user) return null;
 
   /* -------------------------------------------------------- signed-in view */
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={importedCount ? "Guest trips imported" : "Bring your guest trips with you"}
+      title={importedCount ? "Device trips imported" : "Bring your device trips with you"}
       description={
         importedCount
           ? "Confirmed trips were removed from this device. Anything that failed is still here."
@@ -318,7 +254,7 @@ export default function CloudSaveDialog({ open, onClose }) {
           <div className="rounded-[10px] border border-dashed border-line-strong bg-shell/50 px-4 py-5 text-center">
             <CheckCircle2 size={20} className="mx-auto text-sage-strong" />
             <p className="mt-2 text-[12.5px] font-semibold text-ink">
-              {importedCount ? "This device is clear" : "No guest trips are waiting"}
+              {importedCount ? "This device is clear" : "No device trips are waiting"}
             </p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
               Trips you save while signed in go straight to your account.

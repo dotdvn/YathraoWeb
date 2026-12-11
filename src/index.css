@@ -311,6 +311,13 @@ html:not(.light) .yatrao-price-pin.is-hovered {
 }
 
 @layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sheet-scroll {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -825,6 +832,13 @@ html.light {
   --shadow-lift: 0 2px 3px rgba(40, 43, 39, 0.05), 0 26px 48px -30px rgba(23, 54, 42, 0.42);
 }
 
+/* In daylight the green fills are deep, so their ink must be ivory. */
+html.light .bg-forest,
+html.light .chip-active,
+html.light .nav-cta {
+  color: var(--color-cream);
+}
+
 html.light ::selection {
   background: #e7c3ac;
   color: #17362a;
@@ -887,6 +901,29 @@ html.light .theme-moon {
 html.light .theme-sun {
   opacity: 0;
   transform: rotate(-40deg) scale(0.6);
+}
+
+/* ------------------------------------------------------------- mobile guards */
+/* iOS zooms the page when a focused field is smaller than 16px. */
+@media (max-width: 639px) {
+  .input {
+    font-size: 16px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    min-height: 44px;
+  }
+  /* Touch devices have no hover: keep reveal controls visible. */
+  .touch-always-visible {
+    opacity: 1 !important;
+  }
+  /* Small segmented switches grow to a comfortable target. */
+  .segmented button {
+    min-height: 44px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /* --------------------------------------------------------- microinteractions */

@@ -7,7 +7,6 @@ import CommandPalette from "./CommandPalette";
 import MobileTabBar from "./MobileTabBar";
 import OfflineNotice from "./OfflineNotice";
 import CompareDrawer from "../compare/CompareDrawer";
-import GuestImportPrompt from "../trips/GuestImportPrompt";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -75,12 +74,15 @@ export default function Layout() {
       </main>
       {/* The stays finder is a full-height split view; a footer would only add a second scroll. */}
       {pathname === "/stays" ? null : <Footer />}
-      <div aria-hidden="true" className="h-[88px] lg:hidden" />
+      <div
+        aria-hidden="true"
+        className="lg:hidden"
+        style={{ height: "calc(84px + env(safe-area-inset-bottom))" }}
+      />
       <MobileTabBar />
       <CompareDrawer />
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <AuthDialog />
-      <GuestImportPrompt />
     </div>
   );
 }

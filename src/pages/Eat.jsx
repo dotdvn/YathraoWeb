@@ -253,7 +253,7 @@ export default function Eat() {
         }
       />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">
         <div className="surface p-4 sm:p-5">
           <div className="grid gap-3 lg:grid-cols-[1.2fr_1.4fr_1.1fr_auto] lg:items-end">
             <div>
@@ -332,7 +332,7 @@ export default function Eat() {
                         onClick={() => group.set(toggle(group.value, option))}
                         aria-pressed={active}
                         className={cx(
-                          "rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize transition-colors",
+                          "min-h-11 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold capitalize transition-colors sm:min-h-8 sm:px-2.5 sm:py-1 sm:text-[10.5px]",
                           active
                             ? "border-forest bg-forest text-cream"
                             : "border-line text-muted hover:border-sage hover:text-forest",
@@ -366,7 +366,7 @@ export default function Eat() {
                   onClick={() => setSort(option.id)}
                   aria-pressed={sort === option.id}
                   className={cx(
-                    "rounded-[6px] border px-2 py-1 text-[10.5px] font-semibold transition-colors",
+                    "min-h-11 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors sm:min-h-8 sm:rounded-[6px] sm:px-2.5 sm:py-1 sm:text-[10.5px]",
                     sort === option.id
                       ? "border-forest bg-forest text-cream"
                       : "border-line text-muted hover:border-sage",
@@ -402,16 +402,16 @@ export default function Eat() {
               {shortlisted.map((place) => (
                 <span
                   key={place.id}
-                  className="inline-flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-0.5 text-[10.5px] font-semibold text-ink"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-surface py-1 pr-1 pl-3 text-[11.5px] font-semibold text-ink sm:min-h-0 sm:py-0.5 sm:pr-1.5 sm:pl-2.5 sm:text-[10.5px]"
                 >
                   {place.name}
                   <button
                     type="button"
                     onClick={() => setShortlist(toggle(shortlist, place.id))}
                     aria-label={`Remove ${place.name} from the shortlist`}
-                    className="text-muted hover:text-[#a4471f]"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-[#a4471f] sm:h-5 sm:w-5"
                   >
-                    <X size={10} />
+                    <X size={12} />
                   </button>
                 </span>
               ))}
@@ -423,7 +423,7 @@ export default function Eat() {
           <div className="mt-4">
             <TravelMap
               points={mapPoints}
-              height="520px"
+              height="clamp(320px, 58vh, 520px)"
               selectedId={selectedId}
               onSelect={(point) => {
                 setSelectedId(point.id);
@@ -462,7 +462,7 @@ export default function Eat() {
                       icon={UtensilsCrossed}
                       label="No photo published for this business"
                     />
-                    <span className="absolute top-2.5 left-2.5 rounded-full bg-ground/95 px-2 py-0.5 text-[9.5px] font-bold tracking-[0.06em] text-ink uppercase">
+                    <span className="absolute top-2.5 left-2.5 rounded-full bg-ground/95 px-2 py-0.5 text-[10.5px] font-bold tracking-[0.06em] text-ink uppercase">
                       {place.destination}
                     </span>
                     <button
@@ -471,7 +471,7 @@ export default function Eat() {
                       aria-pressed={selected}
                       aria-label={selected ? `Remove ${place.name} from shortlist` : `Shortlist ${place.name}`}
                       className={cx(
-                        "absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border transition-colors",
+                        "absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full border transition-colors sm:h-7 sm:w-7",
                         selected
                           ? "border-forest bg-forest text-cream"
                           : "border-line bg-ground/95 text-muted hover:text-forest",
@@ -483,7 +483,7 @@ export default function Eat() {
                       kind="food"
                       item={{ ...place, id: place.id, name: place.name }}
                       compact
-                      className="absolute top-2 right-11"
+                      className="absolute top-2 right-16 sm:right-11"
                     />
                   </div>
 
@@ -494,7 +494,7 @@ export default function Eat() {
                       </h3>
                       {inTrip ? <Badge tone="forest">In your trip</Badge> : null}
                     </div>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-semibold tracking-[0.04em] text-sage-strong uppercase">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold tracking-[0.04em] text-sage-strong uppercase">
                       {place.cuisine.length ? place.cuisine.join(" · ") : place.category}
                       {place.priceRange ? ` · ${PRICE_LABEL[place.priceRange]}` : ""}
                       {place.distanceM != null
@@ -505,7 +505,7 @@ export default function Eat() {
                       {tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-line bg-ground/60 px-2 py-0.5 text-[9.5px] font-medium capitalize text-muted"
+                          className="rounded-full border border-line bg-ground/60 px-2 py-0.5 text-[10.5px] font-medium capitalize text-muted"
                         >
                           {tag.replace("-", " ")}
                         </span>
@@ -531,11 +531,11 @@ export default function Eat() {
                       )}
                     </p>
 
-                    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                      <Button size="xs" onClick={() => openAdd(place)}>
+                    <div className="mt-auto grid grid-cols-2 gap-2 border-t border-line pt-3 sm:flex sm:flex-wrap sm:items-center">
+                      <Button size="xs" onClick={() => openAdd(place)} className="w-full sm:w-auto">
                         Add to a meal
                       </Button>
-                      <Button size="xs" variant="secondary" onClick={() => saveForLater(place)}>
+                      <Button size="xs" variant="secondary" onClick={() => saveForLater(place)} className="w-full sm:w-auto">
                         <Bookmark size={11} /> {isSaved ? "Saved" : "Save for later"}
                       </Button>
                       <button
@@ -544,7 +544,7 @@ export default function Eat() {
                           setView("map");
                           setSelectedId(place.id);
                         }}
-                        className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-forest hover:underline"
+                        className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1 text-[11.5px] font-semibold text-forest hover:underline sm:col-span-1 sm:min-h-0 sm:text-[10.5px]"
                       >
                         <MapPin size={11} /> Map
                       </button>
@@ -582,24 +582,24 @@ export default function Eat() {
       </section>
 
       {saved.length ? (
-        <section className="mx-auto max-w-[1560px] px-5 pb-8 lg:px-8">
+        <section className="mx-auto max-w-[1460px] px-5 pb-8 lg:px-8">
           <h2 className="h-sub border-t border-line pt-7">Saved for later</h2>
           <p className="mt-1 text-[11.5px] text-muted">Kept in this browser so you can come back to them.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {saved.map((place) => (
               <span
                 key={place.id}
-                className="inline-flex items-center gap-2 rounded-[8px] border border-line bg-surface px-2.5 py-1.5 text-[11.5px] text-ink"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[8px] border border-line bg-surface py-1 pr-1 pl-3 text-[11.5px] text-ink sm:min-h-0 sm:py-1.5 sm:pr-1.5 sm:pl-2.5"
               >
                 <span className="font-semibold">{place.name}</span>
                 <span className="text-muted">{place.destination}</span>
                 <button
                   type="button"
                   onClick={() => saveForLater(place)}
-                  className="text-muted hover:text-[#a4471f]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-muted hover:text-[#a4471f] sm:h-5 sm:w-5"
                   aria-label={`Remove ${place.name}`}
                 >
-                  <X size={11} />
+                  <X size={12} />
                 </button>
               </span>
             ))}
@@ -613,11 +613,11 @@ export default function Eat() {
         title={adding ? `Add ${adding.name}` : "Add a food stop"}
         description="Choose the day and the meal. Yathrao will check the day's neighbourhood and time budget before adding it."
         footer={
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[10.5px] text-muted">
               Planned food budget {inr((budget?.lines?.food || 0))} for the group
             </p>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex">
               <Button variant="ghost" size="sm" onClick={() => setAdding(null)}>
                 Cancel
               </Button>
@@ -662,7 +662,7 @@ export default function Eat() {
                   onClick={() => setMealSlot(meal.id)}
                   aria-pressed={mealSlot === meal.id}
                   className={cx(
-                    "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    "min-h-11 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]",
                     mealSlot === meal.id
                       ? "border-forest bg-forest text-cream"
                       : "border-line text-muted hover:border-sage",

@@ -440,7 +440,7 @@ export default function Stays() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="eyebrow">Stay finder</p>
-                  <h1 className="mt-1 truncate font-display text-[23px] leading-tight text-ink">
+                  <h1 className="mt-1 line-clamp-2 font-display text-[20px] leading-[1.12] text-ink sm:text-[23px]">
                     {status === "ready" ? (
                       <>
                         {visibleResults.length}{" "}
@@ -577,15 +577,15 @@ export default function Stays() {
                       ))}
                     </select>
                   </div>
-                  <div className="flex items-end">
+                  <div className="col-span-3 flex items-end sm:col-span-1">
                     <Button
                       type="submit"
                       size="sm"
-                      className="w-full sm:w-auto"
+                      className="min-h-11 w-full sm:w-auto"
                       aria-label="Search stays"
                     >
                       <Search size={14} />
-                      <span className="hidden sm:inline">Search</span>
+                      Search
                     </Button>
                   </div>
                 </div>

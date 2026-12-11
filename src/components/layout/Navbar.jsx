@@ -138,7 +138,7 @@ export default function Navbar({ onOpenSearch }) {
               type="button"
               onClick={onOpenSearch}
               aria-label="Search Yathrao"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sage-soft"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors active:bg-sage-soft"
             >
               <Search size={17} />
             </button>
@@ -148,7 +148,7 @@ export default function Navbar({ onOpenSearch }) {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-sage-soft/70 text-ink transition-colors hover:bg-sage-soft"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-soft/70 text-ink transition-colors active:bg-sage-soft"
             >
               {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -245,13 +245,6 @@ export default function Navbar({ onOpenSearch }) {
             </div>
           ) : (
             <>
-              <Link
-                to="/trips"
-                className="nav-link hidden gap-1.5 text-muted xl:inline-flex"
-                title="Guest mode: trips are stored in this browser only"
-              >
-                <CloudOff size={12} /> Guest
-              </Link>
               <button type="button" onClick={openAuth} className="nav-link">
                 Sign in
               </button>
@@ -267,7 +260,8 @@ export default function Navbar({ onOpenSearch }) {
       {mobileOpen ? (
         <div
           id="mobile-nav"
-          className="mx-auto mt-2 max-h-[calc(100dvh-90px)] max-w-[1460px] overflow-y-auto rounded-[20px] border border-line bg-surface px-4 pt-4 pb-5 shadow-lift lg:hidden animate-fade"
+          className="fixed inset-x-3 top-[78px] bottom-3 z-40 overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface px-4 pt-4 pb-6 shadow-lift lg:hidden animate-fade"
+          style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
         >
           <nav aria-label="Mobile" className="grid grid-cols-2 gap-1.5">
             {allLinks.map((link) => (
@@ -316,10 +310,6 @@ export default function Navbar({ onOpenSearch }) {
               </>
             ) : (
               <>
-                <p className="flex items-start gap-2 rounded-[10px] bg-shell px-3 py-2 text-[11.5px] leading-relaxed text-muted">
-                  <CloudOff size={14} className="mt-0.5 shrink-0" />
-                  Guest mode: trips are stored in this browser only. Sign in to sync them.
-                </p>
                 <button
                   type="button"
                   onClick={openAuth}

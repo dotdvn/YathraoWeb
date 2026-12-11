@@ -55,6 +55,9 @@ const page = (Component) => (
   </Suspense>
 );
 
+// Every planning view needs an account. Browsing stays open to everyone.
+const guarded = (Component) => <RequireAuth>{page(Component)}</RequireAuth>;
+
 export default function App() {
   return (
     <Routes>
@@ -63,24 +66,23 @@ export default function App() {
         <Route path="explore" element={page(Explore)} />
         <Route path="explore/:slug" element={page(DestinationPage)} />
         <Route path="stays" element={page(Stays)} />
-        {/* Planning is fully available to guests; data stays on this device. */}
-        <Route path="start" element={page(NewTrip)} />
-        <Route path="eat" element={page(Eat)} />
-        <Route path="budget" element={page(Budget)} />
-        <Route path="profile" element={<RequireAuth>{page(Profile)}</RequireAuth>} />
-        <Route path="plan" element={page(Planner)} />
-        <Route path="command" element={page(CommandCentre)} />
-        <Route path="variants" element={page(Variants)} />
-        <Route path="playback" element={page(Playback)} />
-        <Route path="alerts" element={page(Alerts)} />
-        <Route path="calendar" element={page(Calendar)} />
-        <Route path="checklist" element={page(Checklist)} />
-        <Route path="nearby" element={page(Nearby)} />
-        <Route path="share" element={page(Share)} />
-        <Route path="cover" element={page(Cover)} />
+        <Route path="start" element={guarded(NewTrip)} />
+        <Route path="eat" element={guarded(Eat)} />
+        <Route path="budget" element={guarded(Budget)} />
+        <Route path="profile" element={guarded(Profile)} />
+        <Route path="plan" element={guarded(Planner)} />
+        <Route path="command" element={guarded(CommandCentre)} />
+        <Route path="variants" element={guarded(Variants)} />
+        <Route path="playback" element={guarded(Playback)} />
+        <Route path="alerts" element={guarded(Alerts)} />
+        <Route path="calendar" element={guarded(Calendar)} />
+        <Route path="checklist" element={guarded(Checklist)} />
+        <Route path="nearby" element={guarded(Nearby)} />
+        <Route path="share" element={guarded(Share)} />
+        <Route path="cover" element={guarded(Cover)} />
         <Route path="offline" element={page(Offline)} />
-        <Route path="trips" element={page(Trips)} />
-        <Route path="journal" element={page(Journal)} />
+        <Route path="trips" element={guarded(Trips)} />
+        <Route path="journal" element={guarded(Journal)} />
         <Route path="login" element={page(AuthPage)} />
         <Route path="signup" element={page(AuthPage)} />
         {/* Browsing is free */}

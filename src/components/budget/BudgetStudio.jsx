@@ -192,7 +192,7 @@ export default function BudgetStudio({
                 const over = value > daily.plannedPerDay;
                 return (
                   <div key={date} className="group relative flex h-full flex-1 flex-col items-center justify-end gap-1">
-                    <span className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 rounded border border-line bg-surface px-1.5 py-0.5 text-[9px] font-semibold whitespace-nowrap text-ink opacity-0 shadow-soft transition-opacity group-hover:opacity-100">
+                    <span className="pointer-events-none absolute -top-4 left-1/2 z-10 -translate-x-1/2 rounded border border-line bg-surface px-1 py-0.5 text-[9px] font-semibold whitespace-nowrap text-ink shadow-soft transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                       {inr(value)} · {dateLabel(date, { day: "numeric", month: "short" })}
                     </span>
                     <span
@@ -206,7 +206,7 @@ export default function BudgetStudio({
                 );
               })}
             </div>
-            <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-[9.5px] text-muted">
+            <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-[10.5px] text-muted">
               <span>{dateLabel(daily.rows[0][0], { day: "numeric", month: "short" })}</span>
               <span className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-sm bg-forest" aria-hidden="true" /> within daily plan
@@ -232,20 +232,62 @@ export default function BudgetStudio({
             <Sparkles size={11} className="text-terra" /> updated as you log
           </span>
         </div>
-        <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-[11.5px]">
+        {/* Phones get a stacked list. A four-column table cannot stay readable at 360px. */}
+        <ul className="divide-y divide-line sm:hidden">
+          {comparisons.map((row) => (
+            <li key={row.key} className="px-4 py-3">
+              <p className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ background: TONE[row.key] || TONE.other }}
+                  aria-hidden="true"
+                />
+                {row.label}
+              </p>
+              <div className="mt-1.5 grid grid-cols-3 gap-2 text-[11px]">
+                <div>
+                  <span className="block text-muted">Planned</span>
+                  <span className="price font-semibold text-ink">{inr(row.value)}</span>
+                </div>
+                <div>
+                  <span className="block text-muted">Actual</span>
+                  <span className="price font-semibold text-ink">{inr(row.actualValue)}</span>
+                </div>
+                <div>
+                  <span className="block text-muted">Difference</span>
+                  {row.actualValue === 0 ? (
+                    <span className="text-muted">—</span>
+                  ) : (
+                    <span
+                      className={cx(
+                        "price inline-flex items-center gap-0.5 font-semibold",
+                        row.diff > 0 ? "text-terra-strong" : "text-forest",
+                      )}
+                    >
+                      {row.diff > 0 ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}
+                      {inr(Math.abs(row.diff))}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden overflow-x-auto sm:block">
+        <table className="w-full text-[11.5px] sm:min-w-[420px]">
           <thead>
-            <tr className="border-b border-line text-left text-[9.5px] font-bold tracking-[0.1em] text-muted uppercase">
-              <th className="px-4 py-2 font-bold">Category</th>
+            <tr className="border-b border-line text-left text-[10px] font-bold tracking-[0.06em] text-muted uppercase sm:tracking-[0.1em]">
+              <th className="px-2 py-2 font-bold sm:px-4">Category</th>
               <th className="px-2 py-2 text-right font-bold">Planned</th>
               <th className="px-2 py-2 text-right font-bold">Actual</th>
-              <th className="px-4 py-2 text-right font-bold">Difference</th>
+              <th className="px-2 py-2 text-right font-bold sm:px-4">Difference</th>
             </tr>
           </thead>
           <tbody>
             {comparisons.map((row) => (
               <tr key={row.key} className="border-b border-line/70 last:border-0">
-                <td className="px-4 py-2 font-semibold text-ink">
+                <td className="px-2 py-2 font-semibold text-ink sm:px-4">
                   <span className="flex items-center gap-2">
                     <span
                       className="h-1.5 w-1.5 rounded-full"
@@ -257,7 +299,7 @@ export default function BudgetStudio({
                 </td>
                 <td className="price px-2 py-2 text-right text-ink">{inr(row.value)}</td>
                 <td className="price px-2 py-2 text-right text-ink">{inr(row.actualValue)}</td>
-                <td className="px-4 py-2 text-right">
+                <td className="px-2 py-2 text-right sm:px-4">
                   {row.actualValue === 0 ? (
                     <span className="text-[10px] text-muted">—</span>
                   ) : (

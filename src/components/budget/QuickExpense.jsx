@@ -152,7 +152,7 @@ export default function QuickExpense({ label = "Add expense", variant = "seconda
                       {budgetCategories.find((row) => row.key === entry.category)?.label || entry.category}
                       {entry.notes ? ` · ${entry.notes}` : ""}
                     </span>
-                    <span className="block text-[9.5px] text-muted">
+                    <span className="block text-[10.5px] text-muted">
                       {entry.date ? dateLabel(entry.date) : "No date"}
                       {entry.paidBy ? ` · ${entry.paidBy}` : ""}
                       {entry.shared ? " · shared" : ""}

@@ -254,7 +254,7 @@ export default function Explore() {
 
       <PlaceDiscovery />
 
-      <section className="mx-auto max-w-[1560px] px-5 py-8 lg:px-8">
+      <section className="mx-auto max-w-[1460px] px-5 py-8 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3 border-t border-line pt-7">
           <div>
             <p className="eyebrow mb-1.5">Editor&rsquo;s shortlist</p>
@@ -302,7 +302,7 @@ export default function Explore() {
           <button
             type="button"
             onClick={() => setFiltersOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-[12px] font-semibold text-ink transition-colors hover:border-sage"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-[12.5px] font-semibold text-ink transition-colors active:border-sage"
           >
             <SlidersHorizontal size={13} /> Filters
             {active ? (
@@ -405,7 +405,7 @@ export default function Explore() {
                   </div>
                   <Link
                     to={`/start?destination=${encodeURIComponent(destination.name)}`}
-                    className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-1 rounded-full border border-line bg-ground/95 px-2.5 py-1 text-[10px] font-bold text-forest opacity-0 shadow-soft transition-opacity duration-300 group-hover:opacity-100 focus:opacity-100"
+                    className="touch-always-visible absolute right-3 bottom-3 z-10 inline-flex items-center gap-1 rounded-full border border-line bg-ground/95 px-2.5 py-1 text-[10px] font-bold text-forest shadow-soft transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                   >
                     <CalendarPlus size={10} /> Add to a trip
                   </Link>

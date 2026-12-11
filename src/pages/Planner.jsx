@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   BedDouble,
+  ChevronDown,
   CloudSun,
   Compass,
   FileText,
@@ -31,7 +32,6 @@ import AddStopDialog from "../components/planner/AddStopDialog";
 import BudgetCalculator from "../components/budget/BudgetCalculator";
 import cx from "../lib/cx";
 import { useTrip } from "../context/TripContext";
-import { useAuth } from "../context/AuthContext";
 import {
   DISCOVERY_RADII,
   PACE_PROFILES,
@@ -135,6 +135,10 @@ function DayBlock({
   const selectedFood = day.stops.filter(
     (entry) => entry.selectedByUser && entry.placeType === "food",
   );
+  // Days start open on desktop and closed on a phone, where the list is long.
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 640,
+  );
 
   return (
     <section
@@ -150,7 +154,7 @@ function DayBlock({
             {longDate(date)}
           </h3>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <div className="text-right">
             <p className="text-[11px] font-semibold text-ink">
               {day.stops.length} {plural(day.stops.length, "stop")}
@@ -162,11 +166,24 @@ function DayBlock({
               {entryFees > 0 ? ` · ${inr(entryFees)} entry` : ""}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-expanded={!collapsed}
+            aria-controls={`day-body-${day.id}`}
+            aria-label={collapsed ? `Open day ${index + 1}` : `Collapse day ${index + 1}`}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-shell hover:text-ink"
+          >
+            <ChevronDown
+              size={15}
+              className={cx("transition-transform", collapsed ? "-rotate-90" : "rotate-0")}
+            />
+          </button>
           {canRemove && (
             <button
               type="button"
               onClick={() => onRemoveDay(day.id)}
-              className="rounded p-1.5 text-muted transition-colors hover:bg-terra-soft hover:text-[#a4471f]"
+              className="rounded-full p-2.5 text-muted transition-colors hover:bg-terra-soft hover:text-[#a4471f]"
               aria-label={`Remove day ${index + 1}`}
             >
               <Trash2 size={13} />
@@ -230,7 +247,11 @@ function DayBlock({
         </div>
       ) : null}
 
-      <div className="px-3 pt-3 pb-3 sm:px-4 sm:pb-4">
+      <div
+        id={`day-body-${day.id}`}
+        hidden={collapsed}
+        className="px-3 pt-3 pb-3 sm:px-4 sm:pb-4"
+      >
         {day.stops.length ? (
           <ol className="space-y-0">
             {day.stops.map((stop, stopIndex) => {
@@ -406,7 +427,6 @@ export default function Planner() {
     stopCount,
     tripEnd,
   } = useTrip();
-  const { user } = useAuth();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
 
@@ -1340,7 +1360,7 @@ export default function Planner() {
           className="paper-grid pointer-events-none absolute inset-0 opacity-80"
         />
         <PageHeaderMarks />
-        <div className="relative mx-auto max-w-[1560px] px-5 py-7 lg:px-8">
+        <div className="relative mx-auto max-w-[1460px] px-5 py-7 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
             <div className="min-w-0 sm:flex-1">
               <p className="geo-label mb-2">
@@ -1366,12 +1386,6 @@ export default function Planner() {
                 {trip.travellers} {plural(trip.travellers, "traveller")} ·{" "}
                 {inr(budget.total)} estimated
               </p>
-              {!user ? (
-                <p className="mt-1.5 text-[10.5px] text-muted">
-                  Guest mode · this trip is saved in this browser only. Export or share from My
-                  trips at any time.
-                </p>
-              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -1726,7 +1740,7 @@ export default function Planner() {
         </div>
       </section>
 
-      <div className="relative mx-auto max-w-[1560px] px-5 py-6 lg:px-8">
+      <div className="relative mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden overflow-hidden 2xl:block"

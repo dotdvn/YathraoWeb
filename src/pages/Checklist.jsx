@@ -162,7 +162,7 @@ export default function Checklist() {
                       <h2 className="font-display text-[19px] leading-none text-ink">
                         {group}
                       </h2>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[11px] text-muted">
                         {list.filter((item) => item.done).length}/{list.length}
                       </span>
                     </div>
@@ -170,7 +170,7 @@ export default function Checklist() {
                       {list.map((item) => (
                         <li
                           key={item.id}
-                          className="flex items-center gap-2.5 px-3.5 py-2"
+                          className="flex min-h-12 items-center gap-1.5 px-2 py-1 sm:gap-2.5 sm:px-3.5 sm:py-2"
                         >
                           <button
                             type="button"
@@ -181,18 +181,22 @@ export default function Checklist() {
                                 ? `Uncheck ${item.label}`
                                 : `Check ${item.label}`
                             }
-                            className={cx(
-                              "flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border transition-colors",
-                              item.done
-                                ? "border-forest bg-forest text-cream"
-                                : "border-line-strong bg-surface hover:border-sage",
-                            )}
+                            className="flex h-11 w-11 shrink-0 items-center justify-center"
                           >
-                            {item.done ? <Check size={12} /> : null}
+                            <span
+                              className={cx(
+                                "flex h-5 w-5 items-center justify-center rounded-[5px] border transition-colors",
+                                item.done
+                                  ? "border-forest bg-forest text-cream"
+                                  : "border-line-strong bg-surface hover:border-sage",
+                              )}
+                            >
+                              {item.done ? <Check size={12} /> : null}
+                            </span>
                           </button>
                           <span
                             className={cx(
-                              "min-w-0 flex-1 text-[12px] leading-snug",
+                              "min-w-0 flex-1 text-[12.5px] leading-snug sm:text-[12px]",
                               item.done
                                 ? "text-muted line-through"
                                 : "text-ink",
@@ -210,9 +214,9 @@ export default function Checklist() {
                             type="button"
                             onClick={() => removeChecklistItem(item.id)}
                             aria-label={`Remove ${item.label}`}
-                            className="shrink-0 rounded p-1 text-muted transition-colors hover:text-terra"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-terra"
                           >
-                            <Trash2 size={12} />
+                            <Trash2 size={14} />
                           </button>
                         </li>
                       ))}
@@ -230,8 +234,8 @@ export default function Checklist() {
                   </Button>
                 }
               >
-                Pick a template on the right, or type your first item above.
-                Everything stays editable.
+                Pick a template, or type your first item above. Everything
+                stays editable.
               </EmptyState>
             )}
           </div>
@@ -266,16 +270,16 @@ export default function Checklist() {
                         <span className="block text-[11.5px] font-semibold text-ink">
                           {template.label}
                         </span>
-                        <span className="mt-0.5 block text-[10px] leading-snug text-muted">
+                        <span className="mt-0.5 block text-[11px] leading-snug text-muted">
                           {template.description}
                         </span>
                       </button>
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className="text-[9.5px] text-muted">
+                        <span className="text-[11px] text-muted">
                           {template.items.length} items
                         </span>
                         <Button
-                          size="xs"
+                          size="sm"
                           variant={active ? "primary" : "secondary"}
                           onClick={() => seed(template)}
                         >
