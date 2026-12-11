@@ -28,7 +28,6 @@ const primary = [
 const more = [
   { to: "/start", label: "Start a trip", detail: "Dates, budget, pace and people" },
   { to: "/command", label: "Command centre", detail: "Progress, next stop and what needs attention" },
-  { to: "/dashboard", label: "VPS dashboard", detail: "Server status, usage and a live site preview" },
   { to: "/variants", label: "Itinerary variants", detail: "Compare relaxed, balanced and explorer plans" },
   { to: "/alerts", label: "Alert centre", detail: "Schedule, budget, closures and live weather" },
   { to: "/calendar", label: "Trip calendar", detail: "Itinerary days and personal reminders" },
