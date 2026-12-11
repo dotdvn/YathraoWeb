@@ -7,12 +7,14 @@ import {
   GitBranch,
   Clock,
   AlertTriangle,
+  Server,
 } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader";
 import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
 import { useAuth } from "../context/AuthContext";
 import cx from "../lib/cx";
+import { currentIdToken } from "../lib/firebase";
 
 function formatBytes(bytes) {
   if (!bytes && bytes !== 0) return "—";
@@ -75,9 +77,11 @@ export default function VpsDashboard() {
     setRefreshing(true);
     setError(null);
     try {
+      const token = await currentIdToken();
+      const headers = token ? { authorization: `Bearer ${token}` } : {};
       const [hRes, vRes] = await Promise.all([
-        fetch("/api/health"),
-        fetch("/api/admin/vps"),
+        fetch("/api/health", { headers }),
+        fetch("/api/admin/vps", { headers }),
       ]);
       if (!hRes.ok) throw new Error(`health ${hRes.status}`);
       if (!vRes.ok) throw new Error(`vps ${vRes.status}`);
