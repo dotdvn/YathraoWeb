@@ -89,6 +89,11 @@ export default function Cover() {
             </Button>
           </>
         }
+        stats={[
+          { label: "Tone", value: theme.label },
+          { label: "Days on the cover", value: trip.days.length },
+          { label: "Title", value: draft.title ? `${draft.title.length}/90` : "Untitled" },
+        ]}
       />
 
       <section className="mx-auto max-w-[1240px] px-5 py-6 lg:px-8">
@@ -180,7 +185,7 @@ export default function Cover() {
                     onClick={() => setDraft((prev) => ({ ...prev, theme: row.id }))}
                     aria-pressed={draft.theme === row.id}
                     className={cx(
-                      "group rounded-[7px] border p-1 transition-colors",
+                      "group rounded-[7px] border p-1 transition-colors hover:-translate-y-0.5",
                       draft.theme === row.id ? "border-forest" : "border-line hover:border-sage",
                     )}
                     title={row.label}

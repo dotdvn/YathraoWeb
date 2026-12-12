@@ -250,6 +250,11 @@ export default function Explore() {
         description="Six places we know well, plus live place search for anywhere else. Read the season, the going rate and the reason to bother — then save it or turn it into a trip."
         breadcrumb={[{ label: "Home", to: "/" }, { label: "Explore" }]}
         action={<Badge tone="demo">Curated guides · honest estimates</Badge>}
+        stats={[
+          { label: "Guides", value: destinations.length },
+          { label: "Matching", value: `${filtered.length} of ${destinations.length}` },
+          { label: "Saved", value: saved.length },
+        ]}
       />
 
       <PlaceDiscovery />
@@ -328,6 +333,45 @@ export default function Explore() {
           {renderFilters("mobile")}
         </FilterDrawer>
 
+        {active ? (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase">
+              Applied
+            </span>
+            {[
+              state !== "All" && { key: "state", label: state, clear: () => setState("All") },
+              budget !== "all" && {
+                key: "budget",
+                label: budgetRule.label,
+                clear: () => setBudget("all"),
+              },
+              interest !== "All" && {
+                key: "interest",
+                label: interest,
+                clear: () => setInterest("All"),
+              },
+              Boolean(term) && {
+                key: "term",
+                label: `“${term}”`,
+                clear: () => setTerm(""),
+              },
+            ]
+              .filter(Boolean)
+              .map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={chip.clear}
+                  aria-label={`Remove ${chip.label} filter`}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-sage hover:text-forest"
+                >
+                  {chip.label}
+                  <X size={11} className="text-muted" />
+                </button>
+              ))}
+          </div>
+        ) : null}
+
         <p className="mt-3 text-[11px] text-muted" aria-live="polite">
           {filtered.length} {filtered.length === 1 ? "destination" : "destinations"}
           {state !== "All" ? ` in ${state}` : ""}
@@ -381,10 +425,14 @@ export default function Explore() {
           </div>
         ) : (
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {sorted.map((destination) => {
+            {sorted.map((destination, cardIndex) => {
               const isSaved = saved.includes(destination.slug);
               return (
-                <div key={destination.slug} className="relative">
+                <div
+                  key={destination.slug}
+                  className="relative animate-rise"
+                  style={{ animationDelay: `${Math.min(cardIndex, 8) * 40}ms` }}
+                >
                   <DestinationCard destination={destination} />
                   <div className="absolute top-3 right-3 z-10 flex gap-1.5">
                     <CompareButton kind="destination" item={destination} compact />
@@ -394,7 +442,7 @@ export default function Explore() {
                       aria-pressed={isSaved}
                       aria-label={isSaved ? `Remove ${destination.name} from saved` : `Save ${destination.name}`}
                       className={cx(
-                        "flex h-7 w-7 items-center justify-center rounded-full border shadow-soft transition-colors",
+                        "flex h-10 w-10 items-center justify-center rounded-full border shadow-soft transition-colors sm:h-7 sm:w-7",
                         isSaved
                           ? "border-forest bg-forest text-cream"
                           : "border-line bg-ground/95 text-forest hover:border-sage",

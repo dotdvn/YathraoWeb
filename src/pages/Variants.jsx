@@ -82,6 +82,11 @@ export default function Variants() {
             <Button to="/plan" variant="ghost" size="sm">Back to planner</Button>
           </>
         }
+        stats={[
+          { label: "Days compared", value: trip.days.length },
+          { label: "Stops", value: trip.days.reduce((sum, day) => sum + (day.stops || []).length, 0) },
+          { label: "Plans offered", value: variants.length },
+        ]}
       />
 
       <section className="mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
@@ -111,7 +116,7 @@ export default function Variants() {
                   <article
                     key={variant.id}
                     className={cx(
-                      "flex flex-col rounded-[12px] border bg-surface p-4 transition-[border-color,box-shadow]",
+                      "flex flex-col rounded-[12px] border bg-surface p-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5",
                       isSelected ? `${tone.ring} shadow-soft` : "border-line hover:border-sage/50",
                     )}
                   >

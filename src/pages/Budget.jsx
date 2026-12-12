@@ -150,6 +150,15 @@ export default function Budget() {
             </Badge>
           </>
         }
+        stats={[
+          { label: "Planned", value: inr(plan.total) },
+          { label: "Per person", value: inr(Math.round(plan.perPerson)) },
+          { label: "Nights", value: nights },
+          {
+            label: overBudget ? "Over ceiling" : "Left",
+            value: inr(Math.abs(remaining)),
+          },
+        ]}
       />
 
       <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">

@@ -233,6 +233,11 @@ export default function Nearby() {
             <LocateFixed size={13} /> {geoState === "loading" ? "Finding you…" : "Use my location"}
           </Button>
         }
+        stats={[
+          { label: "Found", value: loading ? "…" : cards.length },
+          { label: "Radius", value: RADII.find((row) => row.value === radius)?.label || "—" },
+          { label: "Anchor", value: anchor ? anchor.label.split(" · ")[0] : "None" },
+        ]}
       />
 
       <section className="mx-auto max-w-[1460px] px-5 py-6 lg:px-8">
@@ -299,7 +304,7 @@ export default function Nearby() {
                 onClick={() => setFilter(entry.id)}
                 aria-pressed={filter === entry.id}
                 className={cx(
-                  "rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition-colors",
+                  "inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors sm:min-h-0 sm:px-2.5 sm:text-[10.5px]",
                   filter === entry.id
                     ? "border-forest bg-forest text-cream"
                     : "border-line bg-ground/60 text-ink hover:border-sage",

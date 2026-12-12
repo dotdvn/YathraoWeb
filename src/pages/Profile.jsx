@@ -127,6 +127,11 @@ export default function Profile() {
             {user ? `Signed in as ${user.name?.split(" ")[0] || "you"}` : "Local preferences"}
           </Badge>
         }
+        stats={[
+          { label: "Choices saved", value: count },
+          { label: "Pace", value: preferences.pace },
+          { label: "Interests", value: preferences.interests.length },
+        ]}
       />
 
       <section className="mx-auto max-w-[1180px] px-5 py-8 lg:px-8">

@@ -36,6 +36,27 @@ const PHOTOS = {
   "/legal": { src: "/images/street-kochi.jpg", alt: "A quiet colonial street in Fort Kochi" },
 };
 
+const STAMPS = {
+  "/explore": "Field guide",
+  "/eat": "Curated",
+  "/stays": "Rooms",
+  "/start": "Begin",
+  "/budget": "Ledger",
+  "/trips": "Journeys",
+  "/command": "In order",
+  "/variants": "Options",
+  "/playback": "The route",
+  "/alerts": "Notices",
+  "/calendar": "Dates",
+  "/checklist": "Packed",
+  "/nearby": "Around you",
+  "/share": "Pass it on",
+  "/cover": "The cover",
+  "/offline": "On paper",
+  "/profile": "Yours",
+  "/journal": "The record",
+};
+
 export default function PageHeader({
   eyebrow,
   title,
@@ -47,10 +68,14 @@ export default function PageHeader({
   motif,
   className,
   contained = true,
+  stats = [],
+  stamp,
 }) {
   const { pathname } = useLocation();
   const [failed, setFailed] = useState(false);
-  const photo = PHOTOS[pathname.replace(/\/+$/, "") || "/"];
+  const route = pathname.replace(/\/+$/, "") || "/";
+  const photo = PHOTOS[route];
+  const stampLabel = stamp ?? STAMPS[route];
 
   return (
     <section className={cx("bg-[#11120c] px-2 pt-2 pb-2 sm:px-3 sm:pt-3 sm:pb-3", className)}>
@@ -60,7 +85,7 @@ export default function PageHeader({
             src={photo.src}
             alt=""
             onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover brightness-[1.08] saturate-[0.72]"
+            className="hero-photo absolute inset-0 h-full w-full object-cover brightness-[1.08] saturate-[0.72]"
           />
         ) : (
           <div aria-hidden="true" className="tile-fallback absolute inset-0" />
@@ -85,9 +110,26 @@ export default function PageHeader({
         <div
           className={cx(
             contained ? "mx-auto max-w-[1460px]" : "",
-            "relative flex min-h-[300px] flex-col justify-end px-5 py-10 sm:min-h-[340px] sm:px-8 lg:min-h-[400px] lg:px-8 lg:py-14",
+            "on-light relative flex min-h-[300px] flex-col justify-end px-5 py-10 sm:min-h-[340px] sm:px-8 lg:min-h-[400px] lg:px-8 lg:py-14",
           )}
         >
+          {stampLabel ? (
+            <span
+              aria-hidden="true"
+              className="trip-stamp right-6 bottom-6 hidden opacity-80 lg:flex"
+            >
+              <span className="text-[7.5px] font-bold tracking-[0.24em] text-[#54574b] uppercase">
+                Yathrao
+              </span>
+              <span className="font-serif text-[16px] leading-none text-[#171913] italic">
+                {stampLabel}
+              </span>
+              <span className="mt-1 text-[7px] tracking-[0.2em] text-[#54574b] uppercase">
+                India
+              </span>
+            </span>
+          ) : null}
+
           {index ? (
             <span
               aria-hidden="true"
@@ -152,6 +194,17 @@ export default function PageHeader({
               <div className="flex flex-wrap items-center gap-2">{action}</div>
             ) : null}
           </div>
+
+          {stats.length ? (
+            <dl className="stat-strip mt-7 max-w-[34rem] border-[#171913]/15">
+              {stats.slice(0, 4).map((stat) => (
+                <div key={stat.label}>
+                  <dt className="text-[#54574b]">{stat.label}</dt>
+                  <dd className="text-[#171913]">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
 
           {motif ? (
             <p className="mt-6 flex items-center gap-2 text-[10.5px] text-[#54574b]">

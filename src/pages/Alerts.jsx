@@ -171,6 +171,11 @@ export default function Alerts() {
             </Button>
           </>
         }
+        stats={[
+          { label: "Act now", value: counts.critical || 0 },
+          { label: "To check", value: counts.warning || 0 },
+          { label: "Unread", value: unreadCount },
+        ]}
       />
 
       <section className="mx-auto max-w-[1280px] px-5 py-6 lg:px-8">
@@ -201,7 +206,7 @@ export default function Alerts() {
                 }}
                 aria-pressed={filter === entry.id && !showDismissed}
                 className={cx(
-                  "rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
+                  "inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors sm:min-h-0 sm:text-[11px]",
                   filter === entry.id && !showDismissed
                     ? "border-forest bg-forest text-cream"
                     : "border-line bg-ground/60 text-ink hover:border-sage",
@@ -216,7 +221,7 @@ export default function Alerts() {
               onClick={() => setShowDismissed((value) => !value)}
               aria-pressed={showDismissed}
               className={cx(
-                "rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
+                "inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-[11.5px] font-semibold transition-colors sm:min-h-0 sm:text-[11px]",
                 showDismissed
                   ? "border-forest bg-forest text-cream"
                   : "border-line bg-ground/60 text-ink hover:border-sage",

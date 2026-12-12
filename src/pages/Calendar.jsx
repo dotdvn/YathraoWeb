@@ -143,6 +143,14 @@ export default function Calendar() {
             </Button>
           </>
         }
+        stats={[
+          { label: "Itinerary days", value: tripDays.length },
+          {
+            label: "Stops",
+            value: tripDays.reduce((sum, row) => sum + row.stops.length, 0),
+          },
+          { label: "Personal events", value: (trip.personalEvents || []).length },
+        ]}
       />
 
       <section className="mx-auto max-w-[1280px] px-5 py-6 lg:px-8">

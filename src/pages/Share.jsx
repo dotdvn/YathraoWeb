@@ -150,6 +150,11 @@ export default function Share() {
             <Share2 size={13} /> Cover designer
           </Button>
         }
+        stats={[
+          { label: "Status", value: isPublic ? "Live" : "Private" },
+          { label: "Days shared", value: preview.days.length },
+          { label: "Stops shared", value: rowCount(trip) },
+        ]}
       />
 
       <section className="mx-auto max-w-[1080px] px-5 py-6 lg:px-8">

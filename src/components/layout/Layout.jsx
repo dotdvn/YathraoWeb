@@ -6,6 +6,7 @@ import AuthDialog from "./AuthDialog";
 import CommandPalette from "./CommandPalette";
 import MobileTabBar from "./MobileTabBar";
 import OfflineNotice from "./OfflineNotice";
+import ScrollProgress from "./ScrollProgress";
 import CompareDrawer from "../compare/CompareDrawer";
 
 function ScrollManager() {
@@ -65,10 +66,11 @@ export default function Layout() {
         Skip to content
       </a>
       <ScrollManager />
+      <ScrollProgress />
       <Navbar onOpenSearch={() => setSearchOpen(true)} />
       <OfflineNotice />
       <main id="main" className="flex-1">
-        <div key={pathname} className="animate-fade">
+        <div key={pathname} className="page-enter">
           <Outlet />
         </div>
       </main>

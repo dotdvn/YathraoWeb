@@ -89,6 +89,11 @@ export default function Checklist() {
             <ListChecks size={13} /> Command centre
           </Button>
         }
+        stats={[
+          { label: "Packed", value: `${done} of ${items.length}` },
+          { label: "Progress", value: `${percent}%` },
+          { label: "Categories", value: grouped.length },
+        ]}
       />
 
       <section className="mx-auto max-w-[1120px] px-5 py-6 lg:px-8">

@@ -251,6 +251,11 @@ export default function Eat() {
             </Button>
           </>
         }
+        stats={[
+          { label: "Curated places", value: foodPlaces.length },
+          { label: "Showing", value: rows.length },
+          { label: "Shortlisted", value: shortlist.length },
+        ]}
       />
 
       <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">

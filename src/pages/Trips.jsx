@@ -157,6 +157,11 @@ export default function Trips() {
             </Button>
           </div>
         }
+        stats={[
+          { label: "Saved trips", value: savedTrips.length },
+          { label: "Coming up", value: grouped.upcoming.length },
+          { label: "On device", value: localCount },
+        ]}
       />
 
       <section className="mx-auto max-w-[1460px] px-5 py-7 lg:px-8">

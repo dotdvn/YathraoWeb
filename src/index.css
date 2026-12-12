@@ -1248,3 +1248,174 @@ html.light .theme-sun {
     }
   }
 }
+
+/* ======================================================================
+   Editorial detail layer
+   Shared finishing touches: a route stamp, a stat strip, a slow hero
+   zoom, page-change motion and a reading progress hairline.
+   ====================================================================== */
+
+@layer components {
+  /* Rotated ink stamp, used on page openers. Purely decorative. */
+  .trip-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 104px;
+    height: 104px;
+    border: 1px dashed rgba(23, 25, 19, 0.32);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    color: #171913;
+    text-align: center;
+    transform: rotate(-8deg);
+    backdrop-filter: blur(2px);
+  }
+  .trip-stamp::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(23, 25, 19, 0.14);
+    border-radius: 999px;
+  }
+  .trip-stamp {
+    position: absolute;
+  }
+
+  /* Editorial stat strip. Numbers speak; labels stay quiet. */
+  .stat-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 34px;
+    border-top: 1px solid var(--color-line);
+    padding-top: 14px;
+  }
+  .stat-strip dt {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted-soft);
+  }
+  .stat-strip dd {
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  /* The opener photograph eases in from a wide crop. */
+  .hero-photo {
+    animation: hero-zoom 1600ms var(--ease-out-soft) both;
+  }
+
+  /* Route change: a short rise and fade, not a jump cut. */
+  .page-enter {
+    animation: page-enter 380ms var(--ease-out-soft) both;
+  }
+
+  /* Faint dotted travel route, used behind stats and empty panels. */
+  .route-dots {
+    background-image: radial-gradient(currentColor 1px, transparent 1px);
+    background-size: 9px 9px;
+    opacity: 0.22;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pin-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.pin-bob {
+  animation: pin-bob 3.4s ease-in-out infinite;
+}
+
+/* Reading progress hairline under the header. */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-sage-strong), var(--color-terra));
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo,
+  .page-enter,
+  .pin-bob {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------- opener light scope */
+/*
+ * Page openers sit on a pale photograph in both themes, so the controls
+ * inside them must use the day palette even when the app is dark. The
+ * scope re-points the same tokens locally, plus the green-fill ink rule.
+ */
+.on-light {
+  --color-ground: #f7f5ef;
+  --color-shell: #eeeae0;
+  --color-surface: #fffefa;
+  --color-forest: #244c3b;
+  --color-forest-deep: #173629;
+  --color-sage: #a6b5a0;
+  --color-sage-strong: #4e6b54;
+  --color-sage-soft: #eaf0e6;
+  --color-terra: #c77959;
+  --color-terra-strong: #a85f43;
+  --color-terra-soft: #f7e7dc;
+  --color-ink: #22251f;
+  --color-muted: #5f6358;
+  --color-muted-soft: #7a7d72;
+  --color-line: #dcd7c9;
+  --color-line-strong: #c8c2b1;
+}
+
+.on-light .bg-forest,
+.on-light .chip-active,
+.on-light .nav-cta {
+  color: var(--color-cream);
+}
