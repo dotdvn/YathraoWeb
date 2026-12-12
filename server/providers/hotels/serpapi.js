@@ -89,7 +89,10 @@ function mapProperty(property) {
     : [];
   const amenities = amenityList.map(labelFor).filter(Boolean);
 
-  const link = property.link || property.serpapi_property_details_link || null;
+  const rawLink = property.link || property.serpapi_property_details_link || null;
+  // Google Hotels results point at SerpApi's own JSON endpoint, which is not a
+  // page for a traveller. Only keep links that leave this service.
+  const link = rawLink && !/^https?:\/\/(www\.)?serpapi\.com\//i.test(rawLink) ? rawLink : null;
 
   return {
     name: property.name || "Unknown property",

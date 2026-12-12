@@ -41,6 +41,10 @@ const parseJson = (value, fallback) => {
 
 const normalizeAmenity = (a) => String(a).toLowerCase().replace(/[^a-z0-9]+/g, "_");
 
+/** A provider URL a traveller can open. SerpApi's own endpoint is not one. */
+const publicUrl = (url) =>
+  url && !/^https?:\/\/(www\.)?serpapi\.com\//i.test(url) ? url : null;
+
 /**
  * Provider amenity names that mean the same thing to a traveller, so one
  * filter slug matches every source and every card shows one wording.
@@ -582,7 +586,7 @@ export async function searchAccommodations(query) {
         offerSpreadMinor: spread,
         costPerPerson:
           price.total != null ? Math.round(price.total / Math.max(1, adults + children)) : null,
-        bookingUrl: row.website || row.booking_url,
+        bookingUrl: publicUrl(row.website || row.booking_url),
         rooms: null,
       };
     })
@@ -865,7 +869,7 @@ export async function getAccommodation(id, query = {}) {
       nights,
     },
     guests,
-    bookingUrl: details?.bookingUrl || row.website || row.booking_url,
+    bookingUrl: publicUrl(details?.bookingUrl) || publicUrl(row.website) || publicUrl(row.booking_url),
   };
 }
 
