@@ -162,11 +162,14 @@ export default function Navbar({ onOpenSearch }) {
             type="button"
             onClick={onOpenSearch}
             className="nav-link gap-1.5"
-            aria-label="Search Yathrao (Ctrl K)"
+            title="Search Yathrao"
           >
             <Search size={13} />
             Search
-            <kbd className="ml-0.5 hidden rounded-full border border-line bg-shell px-1.5 py-0.5 text-[9px] font-bold text-muted-soft xl:inline">
+            <kbd
+              aria-hidden="true"
+              className="ml-0.5 hidden rounded-full border border-line bg-shell px-1.5 py-0.5 text-[9px] font-bold text-muted-soft xl:inline"
+            >
               Ctrl K
             </kbd>
           </button>

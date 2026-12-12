@@ -13,7 +13,6 @@ import {
   X,
 } from "lucide-react";
 import Button from "../components/ui/Button";
-import Badge from "../components/ui/Badge";
 import EmptyState from "../components/ui/EmptyState";
 import Skeleton from "../components/ui/Skeleton";
 import StayCard from "../components/stays/StayCard";
@@ -37,6 +36,11 @@ const FILTERS = [
 ];
 
 const MAX_SLIDER = 20000;
+
+const shortDate = (iso) =>
+  iso
+    ? new Date(`${iso}T12:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+    : "";
 
 const RATINGS = [
   { value: "", label: "Any rating" },
@@ -100,6 +104,9 @@ export default function Stays() {
   const [previewId, setPreviewId] = useState(null);
   const [mobileView, setMobileView] = useState("hotels");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // On a phone the search form is a full screen tall. After the first search it
+  // folds into one summary line so the first hotel is visible.
+  const [formOpen, setFormOpen] = useState(true);
   const [area, setArea] = useState(null);
   const [shortlist, setShortlist] = useState(() => readStore("savedStays", []));
 
@@ -240,6 +247,7 @@ export default function Stays() {
     setPreviewId(null);
     setFiltersOpen(false);
     setApplied(form);
+    setFormOpen(false);
     const next = new URLSearchParams({
       dest: form.location,
       checkIn: form.checkIn,
@@ -266,6 +274,7 @@ export default function Stays() {
     setPreviewId(null);
     setSelected(null);
     setArea(null);
+    setFormOpen(true);
   };
 
   const openStay = (stay) => {
@@ -463,24 +472,28 @@ export default function Stays() {
                     {applied.rooms} {plural(applied.rooms, "room")}
                   </p>
                 </div>
-                <div className="mt-0.5 flex shrink-0 flex-col items-end gap-1">
-                  <Badge tone={meta?.providersUsed?.length ? "forest" : "demo"}>
-                    {meta?.providersUsed?.length
-                      ? `${meta.providersUsed.length} live`
-                      : status === "loading"
-                        ? "Loading"
-                        : "Sample"}
-                  </Badge>
-                  <Badge
-                    tone="terra"
-                    title="The stay finder is under development. All stays and prices stay available while it changes."
-                  >
-                    Under development
-                  </Badge>
-                </div>
+
               </div>
 
-              <form onSubmit={apply} className="mt-2.5">
+              {!formOpen ? (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-line bg-ground/60 px-3 py-2 lg:hidden">
+                  <p className="min-w-0 truncate text-[11.5px] text-muted">
+                    <span className="font-semibold text-ink">{applied.location}</span>{" · "}
+                    {shortDate(applied.checkIn)} to {shortDate(applied.checkOut)}{" · "}
+                    {applied.adults + applied.children}{" "}
+                    {plural(applied.adults + applied.children, "guest")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setFormOpen(true)}
+                    className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold text-forest hover:border-sage hover:bg-sage-soft"
+                  >
+                    Edit
+                  </button>
+                </div>
+              ) : null}
+
+              <form onSubmit={apply} className={cx("mt-2.5", !formOpen && "hidden lg:block")}>
                 <div className="grid gap-2 sm:grid-cols-[1.5fr_1fr_1fr]">
                   <div>
                     <label className="label mb-1 flex items-center gap-1.5" htmlFor="stay-location">

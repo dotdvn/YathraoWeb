@@ -134,10 +134,17 @@ export default function StaysMap({
   // One map for the life of the component; React renders must not rebuild it.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined;
+    // Motion lives in the pins; with reduced motion the map itself stays still.
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const map = L.map(containerRef.current, {
       zoomControl: false,
       scrollWheelZoom: true,
       attributionControl: true,
+      zoomAnimation: !reduce,
+      fadeAnimation: !reduce,
+      markerZoomAnimation: !reduce,
     }).setView([INDIA_START.lat, INDIA_START.lng], 12);
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -154,10 +161,17 @@ export default function StaysMap({
       setZoomTick((value) => value + 1);
       if (!programmaticRef.current) setMoved(true);
     };
+    // Redraw after a pan so pins outside the old view come back.
+    let moveTimer = null;
+    const onMoveEnd = () => {
+      clearTimeout(moveTimer);
+      moveTimer = setTimeout(() => setZoomTick((value) => value + 1), 180);
+    };
     const onDragEnd = () => setMoved(true);
     const onMapClick = () => onPreviewRef.current?.(null);
 
     map.on("zoomend", onZoomEnd);
+    map.on("moveend", onMoveEnd);
     map.on("dragend", onDragEnd);
     map.on("click", onMapClick);
 
@@ -171,7 +185,9 @@ export default function StaysMap({
     return () => {
       observer.disconnect();
       clearTimeout(kick);
+      clearTimeout(moveTimer);
       map.off("zoomend", onZoomEnd);
+      map.off("moveend", onMoveEnd);
       map.off("dragend", onDragEnd);
       map.off("click", onMapClick);
       map.remove();
@@ -192,9 +208,16 @@ export default function StaysMap({
     layer.clearLayers();
     markersRef.current.clear();
 
-    const list = pointsRef.current;
     const zoom = map.getZoom();
-    const cell = zoom >= 16 ? 0 : zoom >= 14 ? 86 : zoom >= 11 ? 104 : 120;
+    // Draw only what the view can show. A city of 100 hotels used to build 100
+    // DOM markers, which cost the phone its frame rate.
+    const fitToken = fitKey || signature;
+    const needsFit = lastFitRef.current !== fitToken && pointsRef.current.length;
+    const pad = map.getBounds().pad(0.25);
+    const list = needsFit
+      ? pointsRef.current
+      : pointsRef.current.filter((p) => pad.contains([p.lat, p.lng]));
+    const cell = zoom >= 16 ? 0 : zoom >= 14 ? 74 : zoom >= 11 ? 96 : 120;
 
     const groups = new Map();
     list.forEach((point) => {
@@ -269,10 +292,9 @@ export default function StaysMap({
     });
 
     // Fit only for a new search, so filtering or "search this area" keeps the view.
-    const fitToken = fitKey || signature;
-    if (lastFitRef.current !== fitToken && list.length) {
+    if (needsFit) {
       lastFitRef.current = fitToken;
-      pendingFitRef.current = list;
+      pendingFitRef.current = pointsRef.current;
     }
     flushPendingFit();
 

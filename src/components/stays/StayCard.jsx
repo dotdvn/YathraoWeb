@@ -139,7 +139,9 @@ export default function StayCard({
               <MapPin size={10} className="shrink-0" />
               <span className="truncate">
                 {stay.location || "Address not published"}
-                {stay.distanceKm != null ? ` · ${stay.distanceKm} km` : ""}
+                {stay.distanceKm != null
+                  ? ` · ${Number(stay.distanceKm).toFixed(1)} km`
+                  : ""}
               </span>
               {onLocate && !dense && (
                 <button

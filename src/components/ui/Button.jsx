@@ -3,7 +3,7 @@ import cx from "../../lib/cx";
 
 const variants = {
   primary:
-    "bg-forest text-forest-deep hover:brightness-105 active:translate-y-px",
+    "bg-forest text-forest-deep hover:-translate-y-px hover:bg-forest/90 hover:shadow-soft active:translate-y-px",
   secondary:
     "border border-line-strong bg-transparent text-ink hover:border-forest hover:text-forest",
   soft: "bg-sage-soft text-sage-strong hover:bg-[#2b3423]",

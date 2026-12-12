@@ -24,7 +24,7 @@
   --color-terra-soft: #2b211a;
   --color-ink: #f4f0e3; /* body type */
   --color-muted: #a6a696; /* body copy on dark */
-  --color-muted-soft: #8c8c7d; /* captions and fine print */
+  --color-muted-soft: #a2a292; /* captions and fine print; passes AA at 80% too */
   --color-line: #2c2e22;
   --color-line-strong: #454734;
   --color-gold: #d5b478;
@@ -301,12 +301,14 @@ html:not(.light) .yatrao-price-pin.is-hovered {
     @apply border-t border-line;
   }
 
+  /* A chip answers with a small lift as well as a colour, so a pointer user
+     sees the target move rather than a bare colour swap. */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-semibold text-ink transition-colors hover:border-sage hover:bg-sage-soft;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-semibold text-ink transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-px hover:border-sage hover:bg-sage-soft;
   }
 
   .chip-active {
-    @apply border-forest bg-forest text-forest-deep hover:border-forest hover:bg-forest hover:text-forest-deep;
+    @apply border-forest bg-forest text-forest-deep hover:border-forest-deep hover:bg-forest-deep hover:text-cream;
   }
 }
 
@@ -1245,6 +1247,17 @@ html.light .theme-sun {
       opacity: 1;
       filter: none;
       transform: none;
+    }
+    /* Nothing may wait for a scroll or an observer when motion is reduced. */
+    .reveal,
+    .wipe-reveal {
+      opacity: 1;
+      transform: none;
+    }
+    /* A hover-revealed control must not stay invisible for a visitor who
+       asked the system to calm things down. */
+    .touch-always-visible {
+      opacity: 1 !important;
     }
   }
 }

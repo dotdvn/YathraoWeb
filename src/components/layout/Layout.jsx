@@ -69,7 +69,9 @@ export default function Layout() {
       <ScrollProgress />
       <Navbar onOpenSearch={() => setSearchOpen(true)} />
       <OfflineNotice />
-      <main id="main" className="flex-1">
+      {/* Reserve the first screen while a route mounts. Without this the footer
+          paints high up and jumps down when the page arrives (layout shift). */}
+      <main id="main" className="min-h-[calc(100svh-68px)] flex-1">
         <div key={pathname} className="page-enter">
           <Outlet />
         </div>

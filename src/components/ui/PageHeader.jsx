@@ -84,16 +84,22 @@ export default function PageHeader({
           <img
             src={photo.src}
             alt=""
+            width="1600"
+            height="1069"
+            decoding="async"
+            fetchPriority="high"
             onError={() => setFailed(true)}
-            className="hero-photo absolute inset-0 h-full w-full object-cover brightness-[1.08] saturate-[0.72]"
+            className="hero-photo absolute inset-0 h-full w-full object-cover brightness-[1.02] saturate-[0.86]"
           />
         ) : (
           <div aria-hidden="true" className="tile-fallback absolute inset-0" />
         )}
 
+        {/* The wash is strong enough for dark type on the left and gives the
+            photograph back its colour on the right. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(247,242,231,0.97)_0%,rgba(247,242,231,0.88)_32%,rgba(247,242,231,0.44)_64%,rgba(247,242,231,0.04)_92%)]"
+          className="absolute inset-0 bg-[linear-gradient(90deg,rgba(247,242,231,0.95)_0%,rgba(247,242,231,0.82)_34%,rgba(247,242,231,0.3)_66%,rgba(247,242,231,0)_92%)]"
         />
         <div
           aria-hidden="true"
@@ -103,7 +109,7 @@ export default function PageHeader({
             across the whole frame, so the band stays pale behind it. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.94)_0%,rgba(247,242,231,0.88)_58%,rgba(247,242,231,0.66)_100%)] sm:hidden"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.92)_0%,rgba(247,242,231,0.84)_58%,rgba(247,242,231,0.58)_100%)] sm:hidden"
         />
         <div aria-hidden="true" className="grain-overlay absolute inset-0 opacity-20" />
 

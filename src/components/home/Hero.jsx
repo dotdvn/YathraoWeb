@@ -43,7 +43,7 @@ export default function Hero() {
               wash has to cover the whole picture, not only the left edge. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.92)_0%,rgba(247,242,231,0.8)_44%,rgba(247,242,231,0.55)_76%,rgba(247,242,231,0.3)_100%)] sm:hidden"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,242,231,0.9)_0%,rgba(247,242,231,0.78)_44%,rgba(247,242,231,0.5)_76%,rgba(247,242,231,0.26)_100%)] sm:hidden"
           />
           <div aria-hidden="true" className="grain-overlay absolute inset-0 opacity-25" />
 
@@ -64,7 +64,7 @@ export default function Hero() {
               <p className="mt-5 max-w-[48ch] text-[14px] leading-[1.7] text-[#3e4036] sm:text-[15.5px]">
                 Look up the places worth your time. Compare rooms from real booking
                 providers. Keep your cafés, the distances between them and the day
-                plan in one place — and watch the total as you build it.
+                plan in one place, and watch the total as you build it.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-2.5">

@@ -283,7 +283,7 @@ export default function Explore() {
         eyebrow="Explore"
         title="Somewhere in India,"
         accent="worth the trip"
-        description="Six places we know well, plus live place search for anywhere else. Read the season, the going rate and the reason to bother — then save it or turn it into a trip."
+        description="Six places we know well, plus live place search for anywhere else. Read the season, the going rate and the reason to bother, then save it or turn it into a trip."
         breadcrumb={[{ label: "Home", to: "/" }, { label: "Explore" }]}
         action={<Badge tone="demo">Curated guides · honest estimates</Badge>}
         stats={[

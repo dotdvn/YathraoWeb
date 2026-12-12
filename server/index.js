@@ -18,11 +18,25 @@ app.use("/api", createApi());
 app.use("/api", apiErrorHandler);
 
 const dist = join(root, "dist");
+
+/** Every path the app renders. Anything else is a real 404 with the app's page. */
+const APP_ROUTES = [
+  /^\/$/,
+  /^\/explore(\/[\w-]+)?$/,
+  /^\/(stays|start|eat|budget|profile|plan|command|dashboard|variants|playback|alerts|calendar|checklist|nearby|share|cover|offline|trips|journal|login|signup|about|legal)$/,
+  /^\/plan\/print(\/[\w-]+)?$/,
+  /^\/s\/[\w-]+$/,
+];
+
 if (existsSync(dist)) {
   app.use(express.static(dist, { maxAge: "1h", index: false }));
   app.get(/.*/, (req, res, next) => {
     if (req.path.startsWith("/api/")) return next();
-    res.sendFile(join(dist, "index.html"));
+    // The page is served either way so the app can draw its own not-found
+    // screen, but a crawler needs the true status code.
+    const path = req.path.replace(/\/+$/, "") || "/";
+    const known = APP_ROUTES.some((rule) => rule.test(path));
+    res.status(known ? 200 : 404).sendFile(join(dist, "index.html"));
   });
 }
 
