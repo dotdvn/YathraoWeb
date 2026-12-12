@@ -130,6 +130,22 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
     [offers],
   );
 
+  // Extra places to check, so a property without a live offer still has links.
+  const placeQuery = [view?.name, view?.address || view?.location, view?.city]
+    .filter(Boolean)
+    .join(", ");
+  const mapsUrl = placeQuery
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery)}`
+    : null;
+  const hotelsUrl = placeQuery
+    ? `https://www.google.com/travel/search?q=${encodeURIComponent(placeQuery)}&curr=INR`
+    : null;
+  const moreLinks = [
+    view?.bookingUrl ? { url: view.bookingUrl, label: "Property site" } : null,
+    hotelsUrl ? { url: hotelsUrl, label: "Google Hotels" } : null,
+    mapsUrl ? { url: mapsUrl, label: "Google Maps" } : null,
+  ].filter(Boolean);
+
   if (!stay) return null;
 
   const loadAround = () => {
@@ -340,6 +356,25 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
             </div>
           )}
         </div>
+
+        {moreLinks.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-semibold tracking-[0.06em] text-muted uppercase">
+              More links
+            </span>
+            {moreLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-ground/60 px-2.5 py-1 text-[10.5px] font-semibold text-forest hover:border-sage hover:underline"
+              >
+                {link.label} <ExternalLink size={10} />
+              </a>
+            ))}
+          </div>
+        )}
 
         {state === "loading" && (
           <div className="mt-3 flex items-center gap-2 rounded-[8px] border border-line bg-ground/40 px-3 py-6 text-[12px] text-muted">

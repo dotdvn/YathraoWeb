@@ -354,7 +354,10 @@ export default function Stays() {
     children: applied.children,
     rooms: applied.rooms,
   };
-  const mapFitKey = `${applied.location}|${applied.checkIn}|${applied.checkOut}|${applied.adults}|${applied.children}|${applied.rooms}`;
+  // Key the map fit to the results, not the form. A new search keeps the old
+  // list on screen while it loads, so a form-based key would fit the map to the
+  // previous city and never move again.
+  const mapFitKey = `${applied.location}|${results.length}|${results[0]?.id || ""}|${results[results.length - 1]?.id || ""}`;
   const activeFilterCount =
     applied.amenities.length +
     (applied.propertyType !== "any" ? 1 : 0) +

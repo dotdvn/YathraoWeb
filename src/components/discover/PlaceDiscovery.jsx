@@ -336,8 +336,13 @@ export default function PlaceDiscovery() {
               emptyLabel={status === "loading" ? "Loading places…" : "No places in this view yet"}
               onSearch={(q) => {
                 const hit = places.find((p) => p.name.toLowerCase().includes(String(q).toLowerCase()));
-                if (hit) setSelectedId(hit.id);
+                if (hit) {
+                  setSelectedId(hit.id);
+                  return;
+                }
+                search(q);
               }}
+              searchLocally={false}
             />
             <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted">
               {meta?.attribution ? (

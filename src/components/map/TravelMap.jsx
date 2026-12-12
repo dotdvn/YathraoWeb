@@ -56,6 +56,9 @@ export default function TravelMap({
   className,
   emptyLabel = "Nothing to show here yet",
   fitKey,
+  // When false, the search box does not filter the pins. It hands the query to
+  // onSearch instead, so the caller can move the map to a new place.
+  searchLocally = true,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -81,10 +84,11 @@ export default function TravelMap({
   );
 
   const filtered = useMemo(() => {
+    if (!searchLocally) return valid;
     const q = query.trim().toLowerCase();
     if (!q) return valid;
     return valid.filter((p) => `${p.name} ${p.category || ""}`.toLowerCase().includes(q));
-  }, [valid, query]);
+  }, [valid, query, searchLocally]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined;
@@ -294,7 +298,7 @@ export default function TravelMap({
       {!filtered.length && (
         <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center">
           <p className="rounded-[8px] border border-line bg-surface/95 px-3 py-2 text-[11.5px] text-muted shadow-soft">
-            {query ? "No places on this map match that search." : emptyLabel}
+            {query && searchLocally ? "No places on this map match that search." : emptyLabel}
           </p>
         </div>
       )}

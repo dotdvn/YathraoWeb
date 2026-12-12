@@ -404,6 +404,13 @@ async function fetchDetails(params) {
   );
   const currency = data.search_parameters?.currency || params.currency || "INR";
 
+  // SerpApi's own JSON endpoint is not a page a traveller should open, so it
+  // never becomes a booking link.
+  const providerLink = (() => {
+    const url = bookingUrlFrom(data.link, null);
+    return url && !/^https?:\/\/(www\.)?serpapi\.com\//i.test(url) ? url : null;
+  })();
+
   const prices = Array.isArray(data.prices) ? data.prices : [];
   const seen = new Set();
   const offers = [];
@@ -444,7 +451,7 @@ async function fetchDetails(params) {
       breakfast: null,
       availability: "unknown",
       priceStatus: "live",
-      deepLink: bookingUrlFrom(price.link, data.link),
+      deepLink: bookingUrlFrom(price.link, providerLink),
       fetchedAt,
       nights,
     });
@@ -472,7 +479,7 @@ async function fetchDetails(params) {
     typicalPriceRange: Array.isArray(data.typical_price_range) ? data.typical_price_range : null,
     locationRating: data.location_rating != null ? Number(data.location_rating) : null,
     offers,
-    bookingUrl: bookingUrlFrom(data.link, null),
+    bookingUrl: providerLink,
     fetchedAt,
   };
 }

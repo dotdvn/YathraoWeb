@@ -15,6 +15,7 @@ import { inr } from "../lib/format";
 import { readRecentDestinations } from "../lib/recent";
 import { readStore, writeStore } from "../lib/storage";
 import { useToast } from "../context/ToastContext";
+import { apiGet } from "../lib/api";
 import cx from "../lib/cx";
 
 const BUDGETS = [
@@ -65,6 +66,7 @@ export default function Explore() {
   const [view, setView] = useState(params.get("view") === "map" ? "map" : "grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
+  const [mapCentre, setMapCentre] = useState(null);
   const [saved, setSaved] = useState(() => readStore("savedDestinations", []));
   const [recent, setRecent] = useState(() => readRecentDestinations());
 
@@ -139,6 +141,34 @@ export default function Explore() {
     setTerm("");
   };
 
+  // Move the map to a searched place. A curated destination is used first, so
+  // its exact pin is shown; anything else is looked up by name.
+  const focusMap = async (value) => {
+    const query = String(value ?? "").trim();
+    if (query.length < 2) return;
+    const local = destinations.find((destination) =>
+      destination.name.toLowerCase().includes(query.toLowerCase()),
+    );
+    if (local) {
+      setMapCentre({ lat: local.lat, lng: local.lng });
+      setSelectedId(local.slug);
+      toast(`Map moved to ${local.name}.`);
+      return;
+    }
+    try {
+      const found = await apiGet("/destinations/search", { q: query, limit: 1 });
+      const first = found.suggestions?.[0];
+      if (!first?.lat) {
+        toast(`No Indian place matched “${query}”.`);
+        return;
+      }
+      setMapCentre({ lat: first.lat, lng: first.lng });
+      toast(`Map moved to ${first.name}.`);
+    } catch {
+      toast("Place search is unavailable right now.");
+    }
+  };
+
   const selected = filtered.find((destination) => destination.slug === selectedId) || null;
   const active = [state !== "All", budget !== "all", interest !== "All", Boolean(term)].filter(Boolean).length;
 
@@ -155,6 +185,12 @@ export default function Explore() {
             list={`${prefix}-suggestions`}
             value={term}
             onChange={(event) => setTerm(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                focusMap(term);
+              }
+            }}
             placeholder="A place, a mood or a season"
             autoComplete="off"
           />
@@ -389,6 +425,9 @@ export default function Explore() {
               selectedId={selectedId}
               onSelect={(point) => setSelectedId(point.id)}
               fitKey={`${state}-${interest}-${budget}-${term}`}
+              centre={mapCentre}
+              searchLocally={false}
+              onSearch={focusMap}
               searchPlaceholder="Search a destination on the map"
               emptyLabel="No destination matches these filters."
             />

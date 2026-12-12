@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BedDouble, Bookmark, MapPin, Star } from "lucide-react";
+import { BedDouble, Bookmark, ExternalLink, MapPin, Star } from "lucide-react";
 import Button from "../ui/Button";
 import CompareButton from "../compare/CompareButton";
 import { Amenity } from "./amenities";
@@ -150,6 +150,17 @@ export default function StayCard({
                 >
                   Map
                 </button>
+              )}
+              {stay.bookingUrl && !dense && (
+                <a
+                  href={stay.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open the booking page for ${stay.name} in a new tab`}
+                  className="relative z-[2] ml-1 inline-flex shrink-0 items-center gap-0.5 rounded text-[10.5px] font-semibold text-forest underline-offset-2 hover:underline"
+                >
+                  Site <ExternalLink size={9} />
+                </a>
               )}
             </p>
           </div>

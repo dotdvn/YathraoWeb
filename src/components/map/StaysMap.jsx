@@ -61,6 +61,7 @@ export default function StaysMap({
   const layerRef = useRef(null);
   const markersRef = useRef(new Map());
   const lastFitRef = useRef("");
+  const pendingFitRef = useRef(null);
   const programmaticRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [zoomTick, setZoomTick] = useState(0);
@@ -103,6 +104,33 @@ export default function StaysMap({
     [points],
   );
 
+  // Fit only when the map has a real size. A hidden map (the mobile Hotels tab)
+  // has none, so the fit waits and runs when the map is first shown.
+  const fitTo = useCallback((list) => {
+    const map = mapRef.current;
+    if (!map || !list.length) return false;
+    const size = map.getSize();
+    if (!size.x || !size.y) return false;
+    programmaticRef.current = true;
+    if (list.length === 1) {
+      map.setView([list[0].lat, list[0].lng], 15);
+    } else {
+      map.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lng])), {
+        padding: [56, 56],
+        maxZoom: 15,
+      });
+    }
+    setTimeout(() => {
+      programmaticRef.current = false;
+    }, 420);
+    return true;
+  }, []);
+
+  const flushPendingFit = useCallback(() => {
+    if (!pendingFitRef.current) return;
+    if (fitTo(pendingFitRef.current)) pendingFitRef.current = null;
+  }, [fitTo]);
+
   // One map for the life of the component; React renders must not rebuild it.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined;
@@ -133,7 +161,10 @@ export default function StaysMap({
     map.on("dragend", onDragEnd);
     map.on("click", onMapClick);
 
-    const observer = new ResizeObserver(() => map.invalidateSize());
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+      flushPendingFit();
+    });
     observer.observe(containerRef.current);
     const kick = setTimeout(() => map.invalidateSize(), 220);
 
@@ -147,8 +178,10 @@ export default function StaysMap({
       mapRef.current = null;
       layerRef.current = null;
       markersRef.current.clear();
+      pendingFitRef.current = null;
       setReady(false);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const drawMarkers = useCallback(() => {
@@ -239,22 +272,12 @@ export default function StaysMap({
     const fitToken = fitKey || signature;
     if (lastFitRef.current !== fitToken && list.length) {
       lastFitRef.current = fitToken;
-      programmaticRef.current = true;
-      if (list.length === 1) {
-        map.setView([list[0].lat, list[0].lng], 15);
-      } else {
-        map.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lng])), {
-          padding: [56, 56],
-          maxZoom: 15,
-        });
-      }
-      setTimeout(() => {
-        programmaticRef.current = false;
-      }, 420);
+      pendingFitRef.current = list;
     }
+    flushPendingFit();
 
     map.invalidateSize();
-  }, [signature, fitKey]);
+  }, [signature, fitKey, flushPendingFit]);
 
   useEffect(() => {
     if (!ready) return;
@@ -289,19 +312,9 @@ export default function StaysMap({
     const map = mapRef.current;
     const list = pointsRef.current;
     if (!map || !list.length) return;
-    programmaticRef.current = true;
-    if (list.length === 1) {
-      map.setView([list[0].lat, list[0].lng], 15);
-    } else {
-      map.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lng])), {
-        padding: [56, 56],
-        maxZoom: 15,
-      });
-    }
+    pendingFitRef.current = null;
+    fitTo(list);
     setMoved(false);
-    setTimeout(() => {
-      programmaticRef.current = false;
-    }, 420);
   };
 
   const zoomBy = (delta) => {

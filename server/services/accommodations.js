@@ -26,6 +26,8 @@ import { destinations } from "../../src/data/destinations.js";
 import { stays } from "../../src/data/stays.js";
 
 const LIVE_WINDOW_MS = 15 * 60 * 1000;
+/** Rows sent to the stays list. Enough to fill a city, not an unbounded page. */
+const MAX_RETURNED = 200;
 const rupees = (minor) => (minor === null || minor === undefined ? null : Math.round(minor) / 100);
 const parseJson = (value, fallback) => {
   if (value === null || value === undefined || value === "") return fallback;
@@ -617,10 +619,12 @@ export async function searchAccommodations(query) {
     });
 
   return {
-    accommodations: accommodations.slice(0, 80),
+    // Show every property the sources returned inside the radius. A low cap
+    // made a city look empty when most rows had no published rate.
+    accommodations: accommodations.slice(0, MAX_RETURNED),
     meta: {
       total: accommodations.length,
-      returned: Math.min(accommodations.length, 80),
+      returned: Math.min(accommodations.length, MAX_RETURNED),
       centre,
       destination: destination
         ? {
