@@ -56,13 +56,13 @@ const matchesInterest = (destination, interest) => {
 
 export default function Explore() {
   const toast = useToast();
-  const [params] = useSearchParams();
+  const [params, setSearchParams] = useSearchParams();
   const initialMood = MOODS[params.get("mood")] || null;
   const [state, setState] = useState(params.get("state") || "All");
   const [budget, setBudget] = useState(params.get("budget") || "all");
   const [interest, setInterest] = useState(params.get("interest") || initialMood?.interest || "All");
   const [term, setTerm] = useState(params.get("q") || initialMood?.q || "");
-  const [sort, setSort] = useState("recommended");
+  const [sort, setSort] = useState(params.get("sort") || "recommended");
   const [view, setView] = useState(params.get("view") === "map" ? "map" : "grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
@@ -78,8 +78,27 @@ export default function Explore() {
       setInterest(params.get("interest") || nextMood?.interest || "All");
     }
     if (params.get("q") || nextMood?.q) setTerm(params.get("q") || nextMood?.q || "");
+    if (params.get("sort")) setSort(params.get("sort"));
     if (params.get("view") === "map") setView("map");
   }, [params]);
+
+  // Mirror the visible filters back into the URL, so a reload, a back step or
+  // a shared link opens the same shortlist. Defaults stay out of the URL.
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    const put = (key, value, fallback) => {
+      if (!value || value === fallback) next.delete(key);
+      else next.set(key, value);
+    };
+    put("state", state, "All");
+    put("budget", budget, "all");
+    put("interest", interest, "All");
+    put("q", term, "");
+    put("sort", sort, "recommended");
+    put("view", view, "grid");
+    if (next.toString() === params.toString()) return;
+    setSearchParams(next, { replace: true });
+  }, [state, budget, interest, term, sort, view, params, setSearchParams]);
 
   const states = useMemo(() => ["All", ...new Set(destinations.map((item) => item.state))], []);
   const budgetRule = BUDGETS.find((entry) => entry.id === budget) || BUDGETS[0];

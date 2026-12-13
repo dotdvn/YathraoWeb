@@ -574,7 +574,7 @@ export default function NewTrip() {
             </div>
 
             <div className="rounded-[10px] border border-line bg-sage-soft/40 p-4">
-              <p className="text-[11.5px] leading-relaxed text-[#3f5748]">
+              <p className="text-[11.5px] leading-relaxed text-forest">
                 <span className="font-bold">What this does not do:</span> it never books anything, never
                 claims a room is available, and never hides a place because of a preference. It simply
                 makes the first plan and shows the arithmetic.

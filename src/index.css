@@ -821,11 +821,11 @@ html.light {
   --color-sage-strong: #4e6b54;
   --color-sage-soft: #eaf0e6;
   --color-terra: #c77959;
-  --color-terra-strong: #a85f43;
+  --color-terra-strong: #8a4a28;
   --color-terra-soft: #f7e7dc;
   --color-ink: #22251f;
-  --color-muted: #6f7268;
-  --color-muted-soft: #85877f;
+  --color-muted: #62655b;
+  --color-muted-soft: #65685f;
   --color-line: #e2ded2;
   --color-line-strong: #cdc8b8;
   --color-gold: #b8862f;
@@ -839,6 +839,11 @@ html.light .bg-forest,
 html.light .chip-active,
 html.light .nav-cta {
   color: var(--color-cream);
+}
+
+/* In daylight the mark's tile is a deep green, so its line must be ivory. */
+html.light .logo-mark g {
+  stroke: var(--color-cream);
 }
 
 html.light ::selection {
@@ -1418,11 +1423,11 @@ html.light .theme-sun {
   --color-sage-strong: #4e6b54;
   --color-sage-soft: #eaf0e6;
   --color-terra: #c77959;
-  --color-terra-strong: #a85f43;
+  --color-terra-strong: #8a4a28;
   --color-terra-soft: #f7e7dc;
   --color-ink: #22251f;
   --color-muted: #5f6358;
-  --color-muted-soft: #7a7d72;
+  --color-muted-soft: #65685f;
   --color-line: #dcd7c9;
   --color-line-strong: #c8c2b1;
 }

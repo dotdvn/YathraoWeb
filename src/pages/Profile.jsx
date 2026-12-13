@@ -352,7 +352,7 @@ export default function Profile() {
             </section>
 
             <section className="rounded-[10px] border border-line bg-sage-soft/45 p-4">
-              <p className="text-[11.5px] leading-relaxed text-[#3f5748]">
+              <p className="text-[11.5px] leading-relaxed text-forest">
                 <span className="font-bold">Preferences advise; they never decide.</span> If you open
                 the food page and choose a place outside your diet, it can still be added. The engine
                 only uses these values to order suggestions and to fill defaults.

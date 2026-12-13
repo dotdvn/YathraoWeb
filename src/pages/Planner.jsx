@@ -1952,7 +1952,7 @@ export default function Planner() {
                               ) : null}
                             </div>
                             {isWetCode(row?.code) ? (
-                              <span className="shrink-0 rounded-full bg-terra-soft px-1.5 py-0.5 text-[8.5px] font-bold text-[#8a4a28] uppercase">
+                              <span className="shrink-0 rounded-full bg-terra-soft px-1.5 py-0.5 text-[8.5px] font-bold text-terra-strong uppercase">
                                 Rain
                               </span>
                             ) : null}

@@ -210,7 +210,7 @@ export default function StopRow({
                     </span>
                   ) : null}
                   {stop.pinned ? (
-                    <span className="shrink-0 rounded-full bg-terra-soft px-1.5 py-0.5 text-[8.5px] font-bold tracking-wide text-[#8a4a28] uppercase">
+                    <span className="shrink-0 rounded-full bg-terra-soft px-1.5 py-0.5 text-[8.5px] font-bold tracking-wide text-terra-strong uppercase">
                       Pinned
                     </span>
                   ) : null}
@@ -266,7 +266,7 @@ export default function StopRow({
                   className={cx(
                     "rounded p-1 transition-colors",
                     stop.pinned
-                      ? "bg-terra-soft text-[#8a4a28]"
+                      ? "bg-terra-soft text-terra-strong"
                       : "text-muted hover:bg-shell hover:text-ink",
                   )}
                   aria-label={stop.pinned ? `Unpin ${stop.name}` : `Pin ${stop.name}`}

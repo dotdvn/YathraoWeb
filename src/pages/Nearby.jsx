@@ -291,7 +291,7 @@ export default function Nearby() {
           </div>
 
           {geoError ? (
-            <p className="mt-2 flex items-start gap-1.5 rounded-[7px] border border-terra/25 bg-terra-soft/40 px-2.5 py-2 text-[10.5px] leading-relaxed text-[#8a4a28]">
+            <p className="mt-2 flex items-start gap-1.5 rounded-[7px] border border-terra/25 bg-terra-soft/40 px-2.5 py-2 text-[10.5px] leading-relaxed text-terra-strong">
               <AlertCircle size={12} className="mt-0.5 shrink-0" /> {geoError}
             </p>
           ) : null}

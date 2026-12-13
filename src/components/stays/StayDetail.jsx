@@ -384,13 +384,13 @@ export default function StayDetail({ stay, query = {}, open, onClose, onSelect }
 
         {state === "error" && (
           <div className="mt-3 rounded-[8px] border border-terra/30 bg-terra-soft/50 px-3 py-2.5" role="alert">
-            <p className="text-[12px] font-semibold text-[#8a4a28]">Live offers could not load</p>
+            <p className="text-[12px] font-semibold text-terra-strong">Live offers could not load</p>
             <p className="mt-0.5 text-[11.5px] text-muted">{error}</p>
           </div>
         )}
 
         {state === "ready" && view?.detailsError && offers.length > 0 && (
-          <p className="mt-2 rounded-[8px] border border-terra/25 bg-terra-soft/40 px-3 py-2 text-[11px] text-[#8a4a28]">
+          <p className="mt-2 rounded-[8px] border border-terra/25 bg-terra-soft/40 px-3 py-2 text-[11px] text-terra-strong">
             Live prices could not refresh ({view.detailsError.message}). The offers below were saved
             from an earlier search — confirm on the provider site.
           </p>

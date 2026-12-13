@@ -339,7 +339,7 @@ export default function DestinationPage() {
             </div>
 
             <div className="mt-4 rounded-[12px] border border-line bg-sage-soft/40 p-4">
-              <p className="text-[11.5px] leading-relaxed text-[#3f5748]">
+              <p className="text-[11.5px] leading-relaxed text-forest">
                 <span className="font-bold">Worth knowing:</span> {destination.name} works best as{" "}
                 {nights} nights. Book the first and last night with travel in mind — Indian hill roads are slower
                 than the map suggests.

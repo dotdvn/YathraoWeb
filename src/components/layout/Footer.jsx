@@ -115,7 +115,7 @@ export default function Footer() {
 
         {/* Oversized wordmark, clipped by the page edge. */}
         <div aria-hidden="true" className="mt-8 select-none overflow-hidden">
-          <p className="-mb-[0.18em] text-[19vw] leading-[0.8] font-extrabold tracking-[-0.055em] text-ink/40">
+          <p className="-mb-[0.18em] text-[19vw] leading-[0.8] font-extrabold tracking-[-0.055em] text-ink/60">
             Yathrao
           </p>
         </div>

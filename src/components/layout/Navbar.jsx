@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -17,6 +18,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../../context/AuthContext";
 import { useTrip } from "../../context/TripContext";
 import cx from "../../lib/cx";
+import useFocusTrap from "../../lib/useFocusTrap";
 
 const primary = [
   { to: "/explore", label: "Explore" },
@@ -51,6 +53,7 @@ export default function Navbar({ onOpenSearch }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const moreRef = useRef(null);
   const menuRef = useRef(null);
+  const mobilePanelRef = useRef(null);
   const { user, openAuth, signOut } = useAuth();
   const { localTrips, sync } = useTrip();
   const location = useLocation();
@@ -61,14 +64,24 @@ export default function Navbar({ onOpenSearch }) {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  // The mobile menu is portaled to <body> and paints above the page, so the
+  // page behind it is inert while the menu is open: no stray tab stops, and
+  // no clicks on covered content.
   useEffect(() => {
     if (!mobileOpen) return undefined;
-    const onKey = (event) => {
-      if (event.key === "Escape") setMobileOpen(false);
+    const root = document.getElementById("root");
+    const overflow = document.body.style.overflow;
+    root?.setAttribute("inert", "");
+    document.body.style.overflow = "hidden";
+    return () => {
+      root?.removeAttribute("inert");
+      document.body.style.overflow = overflow;
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
+
+  // Keep focus inside the panel, close on Escape and restore focus on close.
+  // Declared after the inert effect, so `inert` is gone before focus returns.
+  useFocusTrap(mobilePanelRef, mobileOpen, () => setMobileOpen(false));
 
   useEffect(() => {
     if (!moreOpen && !menuOpen) return undefined;
@@ -262,13 +275,33 @@ export default function Navbar({ onOpenSearch }) {
         </div>
       </div>
 
-      {mobileOpen ? (
-        <div
-          id="mobile-nav"
-          className="fixed inset-x-3 top-[64px] bottom-3 z-40 overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface px-4 pt-4 pb-6 shadow-lift lg:hidden animate-fade"
-          style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
-        >
-          <nav aria-label="Mobile" className="grid grid-cols-2 gap-1.5">
+      {mobileOpen
+        ? createPortal(
+            <div
+              id="mobile-nav"
+              ref={mobilePanelRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              tabIndex={-1}
+              className="fixed inset-x-3 top-[64px] bottom-3 z-[70] overflow-y-auto overscroll-contain rounded-[20px] border border-line bg-surface px-4 pt-3 pb-6 shadow-lift focus:outline-none lg:hidden animate-fade"
+              style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
+            >
+              <div className="flex items-center justify-between gap-3 pb-2.5">
+                <p className="text-[10px] font-bold tracking-[0.16em] text-muted-soft uppercase">
+                  Menu
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-shell hover:text-ink"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              <nav aria-label="Mobile" className="grid grid-cols-2 gap-1.5">
             {allLinks.map((link) => (
               <NavLink
                 key={link.to}
@@ -330,9 +363,11 @@ export default function Navbar({ onOpenSearch }) {
                 </Link>
               </>
             )}
-          </div>
-        </div>
-      ) : null}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </header>
   );
 }

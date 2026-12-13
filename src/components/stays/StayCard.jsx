@@ -158,7 +158,7 @@ export default function StayCard({
                   href={stay.bookingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open the booking page for ${stay.name} in a new tab`}
+                  aria-label={`Site: open the booking page for ${stay.name} in a new tab`}
                   className="relative z-[2] ml-1 inline-flex shrink-0 items-center gap-0.5 rounded text-[10.5px] font-semibold text-forest underline-offset-2 hover:underline"
                 >
                   Site <ExternalLink size={9} />
@@ -191,7 +191,7 @@ export default function StayCard({
         </p>
 
         {fit && !dense ? (
-          <p className="mt-2 flex flex-wrap items-center gap-1.5 rounded-[7px] border border-sage/25 bg-sage-soft/45 px-2 py-1 text-[10.5px] text-[#3f5748]">
+          <p className="mt-2 flex flex-wrap items-center gap-1.5 rounded-[7px] border border-sage/25 bg-sage-soft/45 px-2 py-1 text-[10.5px] text-forest">
             <span className="font-bold text-forest">Itinerary fit {fit.score}/100</span>
             <span>· {fit.reason}</span>
           </p>

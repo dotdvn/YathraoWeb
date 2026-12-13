@@ -72,6 +72,51 @@ const defaultForm = () => ({
   sort: "price",
 });
 
+const SORT_VALUES = ["price", "rating", "distance"];
+const TYPE_VALUES = ["hotel", "homestay", "guesthouse", "hostel", "resort"];
+const RATING_VALUES = ["3", "4", "4.5"];
+const DISTANCE_VALUES = ["1", "2", "5"];
+
+const pick = (value, allowed) => (allowed.includes(value) ? value : "");
+
+// The filters live in the URL, so a reload, a back step or a shared link opens
+// the same search. Only values that differ from the defaults get a key.
+const paramsFromForm = (next) => {
+  const search = new URLSearchParams({
+    dest: next.location,
+    checkIn: next.checkIn,
+    checkOut: next.checkOut,
+    guests: String(next.adults),
+  });
+  if (next.children > 0) search.set("children", String(next.children));
+  if (next.rooms > 1) search.set("rooms", String(next.rooms));
+  if (next.sort !== "price") search.set("sort", next.sort);
+  if (next.maxPrice < MAX_SLIDER) search.set("max", String(next.maxPrice));
+  if (next.amenities.length) search.set("amenities", next.amenities.join(","));
+  if (next.propertyType !== "any") search.set("type", next.propertyType);
+  if (next.minRating) search.set("rating", next.minRating);
+  if (next.maxDistanceKm) search.set("distance", next.maxDistanceKm);
+  if (next.freeCancellation) search.set("cancel", "1");
+  return search;
+};
+
+const formFromParams = (search) => {
+  const price = Number(search.get("max"));
+  const amenities = (search.get("amenities") || "")
+    .split(",")
+    .filter((slug) => FILTERS.some((filter) => filter.slug === slug));
+  return {
+    children: Number(search.get("children")) || 0,
+    sort: pick(search.get("sort") || "", SORT_VALUES) || "price",
+    maxPrice: price >= 1000 && price < MAX_SLIDER ? price : MAX_SLIDER,
+    amenities,
+    propertyType: pick(search.get("type") || "", TYPE_VALUES) || "any",
+    minRating: pick(search.get("rating") || "", RATING_VALUES),
+    maxDistanceKm: pick(search.get("distance") || "", DISTANCE_VALUES),
+    freeCancellation: search.get("cancel") === "1",
+  };
+};
+
 export default function Stays() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { trip, setStay } = useTrip();
@@ -82,6 +127,7 @@ export default function Stays() {
   const initial = useMemo(
     () => ({
       ...defaultForm(),
+      ...formFromParams(searchParams),
       location: searchParams.get("dest") || "Fort Kochi",
       checkIn: searchParams.get("checkIn") || todayISO(21),
       checkOut: searchParams.get("checkOut") || todayISO(24),
@@ -248,20 +294,18 @@ export default function Stays() {
     setFiltersOpen(false);
     setApplied(form);
     setFormOpen(false);
-    const next = new URLSearchParams({
-      dest: form.location,
-      checkIn: form.checkIn,
-      checkOut: form.checkOut,
-      guests: String(form.adults),
-    });
-    if (form.rooms > 1) next.set("rooms", String(form.rooms));
-    setSearchParams(next, { replace: true });
+    setSearchParams(paramsFromForm(form), { replace: true });
   };
 
   const changeSort = (event) => {
     const sort = event.target.value;
     setForm((prev) => ({ ...prev, sort }));
     setApplied((prev) => ({ ...prev, sort }));
+    // Sort alone changes the URL here: filter edits still wait for Search.
+    const next = paramsFromForm(applied);
+    if (sort === "price") next.delete("sort");
+    else next.set("sort", sort);
+    setSearchParams(next, { replace: true });
   };
 
   const reset = () => {
@@ -281,13 +325,7 @@ export default function Stays() {
     if (!stay) return;
     setSelected(stay);
     setPreviewId(stay.id);
-    const next = new URLSearchParams({
-      dest: applied.location,
-      checkIn: applied.checkIn,
-      checkOut: applied.checkOut,
-      guests: String(applied.adults),
-    });
-    if (applied.rooms > 1) next.set("rooms", String(applied.rooms));
+    const next = paramsFromForm(applied);
     next.set("stay", stay.id);
     setSearchParams(next, { replace: true });
   };
@@ -432,7 +470,7 @@ export default function Stays() {
                 Map
               </button>
             </div>
-            <p className="ml-auto truncate text-[11px] text-muted">
+                              <p className="ml-auto truncate text-[11px] text-muted" aria-live="polite">
               {status === "ready"
                 ? `${visibleResults.length} ${plural(visibleResults.length, "stay")} · ${place}`
                 : "Finding stays…"}
@@ -758,10 +796,20 @@ export default function Stays() {
                   </p>
                 )}
               </form>
+
+              {/* Screen readers hear the search status, which the visible
+                  heading and count change without announcing. */}
+              <p className="sr-only" role="status" aria-live="polite">
+                {status === "loading"
+                  ? "Finding stays…"
+                  : status === "error"
+                    ? "Stays could not be loaded."
+                    : `${visibleResults.length} ${plural(visibleResults.length, "stay")} found near ${place}.`}
+              </p>
             </div>
 
             <div className="flex shrink-0 items-center gap-2 border-b border-line bg-ground px-4 py-2 lg:px-5">
-              <p className="text-[11px] font-semibold text-ink">
+              <p className="text-[11px] font-semibold text-ink" aria-live="polite">
                 {status === "ready" ? `${visibleResults.length} shown` : "—"}
               </p>
               {area ? (
@@ -947,13 +995,13 @@ export default function Stays() {
                       </p>
                     )}
                     {meta?.providerErrors?.length ? (
-                      <p className="text-[10.5px] font-semibold text-[#8a4a28]">
+                      <p className="text-[10.5px] font-semibold text-terra-strong">
                         Hotel provider problem: {meta.providerErrors[0].message}
                         {meta.providerErrors[0].retryable ? " Try the search again." : ""}
                       </p>
                     ) : null}
                     {meta?.cache?.serpapi?.stale && (
-                      <p className="text-[10.5px] font-semibold text-[#8a4a28]">
+                      <p className="text-[10.5px] font-semibold text-terra-strong">
                         The provider did not answer just now, so this list is a saved copy from{" "}
                         {new Date(meta.cache.serpapi.fetchedAt).toLocaleString("en-IN", {
                           day: "numeric",

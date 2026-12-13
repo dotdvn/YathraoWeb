@@ -279,7 +279,7 @@ export default function Share() {
             )}
 
             {error ? (
-              <p className="mt-3 rounded-[8px] border border-terra/30 bg-terra-soft/40 px-3 py-2 text-[11px] text-[#8a4a28]">
+              <p className="mt-3 rounded-[8px] border border-terra/30 bg-terra-soft/40 px-3 py-2 text-[11px] text-terra-strong">
                 {error}
               </p>
             ) : null}
