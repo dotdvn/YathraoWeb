@@ -8,6 +8,7 @@
  */
 export const foodDetails = {
   "cafe-princess": {
+    images: ["/images/area-princess.jpg", "/images/food-kerala.jpg"],
     cuisine: ["Kerala", "Malabar"],
     diet: ["vegetarian"],
     priceRange: "moderate",
@@ -17,6 +18,7 @@ export const foodDetails = {
     note: "Cuisine and diet come from the curated summary: “Traditional Malabar food … veg-friendly”.",
   },
   "cafe-swagat": {
+    images: ["/images/area-mattancherry.jpg", "/images/food-kerala.jpg"],
     cuisine: ["South Indian", "Chinese"],
     diet: ["vegetarian"],
     priceRange: "moderate",
@@ -26,6 +28,7 @@ export const foodDetails = {
     note: "Cuisine and diet come from the curated summary: “Vegetarian restaurant with South Indian thalis and Chinese options”.",
   },
   "cafe-nath": {
+    images: ["/images/street-kochi.jpg", "/images/food-kerala.jpg"],
     cuisine: ["South Indian"],
     diet: ["vegetarian"],
     priceRange: "cheap",
@@ -35,6 +38,7 @@ export const foodDetails = {
     note: "Cuisine and diet come from the curated summary: “Budget vegetarian cafe”.",
   },
   "bakery-fort": {
+    images: ["/images/area-princess.jpg", "/images/food-kerala.jpg"],
     cuisine: ["Café"],
     diet: ["vegetarian"],
     priceRange: "cheap",
@@ -44,6 +48,7 @@ export const foodDetails = {
     note: "Food types come from the curated summary: “Fresh bakery items, sandwiches and cookies”.",
   },
   "street-food": {
+    images: ["/images/street-kochi.jpg", "/images/food-kerala.jpg"],
     cuisine: ["Kerala"],
     diet: [],
     priceRange: "cheap",
@@ -53,6 +58,7 @@ export const foodDetails = {
     note: "Cuisine and food type come from the curated summary: “Local street food stalls — snacks, bondas and fresh juice”.",
   },
   "blr-food": {
+    images: ["/images/food-kerala.jpg"],
     cuisine: ["South Indian"],
     diet: ["vegetarian"],
     priceRange: "cheap",

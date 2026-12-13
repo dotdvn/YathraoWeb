@@ -17,6 +17,8 @@ import Badge from "../components/ui/Badge";
 import EmptyState from "../components/ui/EmptyState";
 import Modal from "../components/ui/Modal";
 import SmartImage from "../components/ui/SmartImage";
+import ImageCarousel from "../components/ui/ImageCarousel";
+import { fetchLiveNearby, livePlaceToCard } from "../lib/nearby";
 import TravelMap from "../components/map/TravelMap";
 import CompareButton from "../components/compare/CompareButton";
 import { attractions } from "../data/attractions";
@@ -64,6 +66,7 @@ const foodPlaces = attractions
       detailsStatus: details?.status || null,
       detailsNote: details?.note || null,
       image: place.image || null,
+      images: details?.images || (place.image ? [place.image] : []),
     };
   });
 
@@ -90,6 +93,8 @@ export default function Eat() {
   const [mealSlot, setMealSlot] = useState("lunch");
   const [dayId, setDayId] = useState(trip.days[0]?.id || "");
   const [selectedId, setSelectedId] = useState(null);
+  const [livePlaces, setLivePlaces] = useState([]);
+  const [liveLoading, setLiveLoading] = useState(false);
 
   const anchor = destination === "All" ? null : destinationBySlug(
     destination.toLowerCase().replace(/\s+/g, "-"),
@@ -101,7 +106,13 @@ export default function Eat() {
   );
 
   const rows = useMemo(() => {
-    let list = foodPlaces.filter((place) => destination === "All" || place.destination === destination);
+    const combined = destination === "All"
+      ? foodPlaces
+      : [
+          ...foodPlaces.filter((place) => place.destination === destination),
+          ...livePlaces.filter((place) => !foodPlaces.some((f) => f.name === place.name)),
+        ];
+    let list = combined;
     const needle = term.trim().toLowerCase();
     if (needle) {
       list = list.filter((place) =>
@@ -137,7 +148,7 @@ export default function Eat() {
       return a.distanceM - b.distanceM;
     });
     return withDistance;
-  }, [destination, term, cuisines, diets, prices, types, sort, anchor]);
+  }, [destination, term, cuisines, diets, prices, types, sort, anchor, livePlaces]);
 
   const mapPoints = useMemo(
     () =>
@@ -230,6 +241,49 @@ export default function Eat() {
     doCommit,
   );
   };
+
+  useEffect(() => {
+    if (!anchor || destination === "All") {
+      setLivePlaces([]);
+      return;
+    }
+    let alive = true;
+    setLiveLoading(true);
+    fetchLiveNearby(
+      { lat: anchor.lat, lng: anchor.lng },
+      { radius: 5000, limit: 60 },
+    )
+      .then((result) => {
+        if (!alive) return;
+        const cards = (result.places || [])
+          .map((place) => livePlaceToCard(place, { lat: anchor.lat, lng: anchor.lng }))
+          .filter(Boolean)
+          .filter((card) => card.category === "cafe" || card.category === "restaurant")
+          .map((card) => ({
+            ...card,
+            cuisine: card.cuisine || [],
+            diet: card.diet || [],
+            priceRange: card.priceRange || null,
+            foodTypes: card.foodTypes || [],
+            detailsStatus: card.detailsStatus || "osm",
+            detailsNote: "Live place from OpenStreetMap. Cuisine and prices are not verified.",
+            image: (card.photos || [])[0] || null,
+            images: card.photos || [],
+            destination: destination,
+            fee: card.fee || 0,
+            summary: card.address || "Live place from OpenStreetMap.",
+            lat: card.lat,
+            lng: card.lng,
+          }));
+        setLivePlaces(cards);
+      })
+      .finally(() => {
+        if (alive) setLiveLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [destination, anchor?.lat, anchor?.lng]);
 
   const activeFilters = cuisines.length + diets.length + prices.length + types.length;
 
@@ -461,9 +515,9 @@ export default function Eat() {
                   )}
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-shell">
-                    <SmartImage
-                      src={place.image}
-                      alt=""
+                    <ImageCarousel
+                      images={place.images}
+                      alt={place.name}
                       icon={UtensilsCrossed}
                       label="No photo published for this business"
                     />
