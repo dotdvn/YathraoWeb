@@ -470,6 +470,7 @@ export default function Planner() {
     budget,
     stopCount,
     tripEnd,
+    user,
   } = useTrip();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -787,6 +788,12 @@ export default function Planner() {
     } catch (err) {
       toast(err.message || "Could not save this trip just now.", "error");
     }
+  };
+
+  const handleSaveDraft = () => {
+    const key = user ? "draft" : "guestDraft";
+    writeStore(key, { ...trip, updatedAt: new Date().toISOString() });
+    toast("Draft saved.");
   };
 
   const handleGenerateItinerary = async () => {
@@ -1516,6 +1523,9 @@ export default function Planner() {
               </Button>
               <Button variant="secondary" size="sm" to="/plan/print">
                 <FileText size={13} /> PDF
+              </Button>
+              <Button size="sm" variant="secondary" onClick={handleSaveDraft}>
+                <Save size={14} /> Save draft
               </Button>
               <Button size="sm" onClick={handleSave}>
                 <Save size={14} /> Save trip
