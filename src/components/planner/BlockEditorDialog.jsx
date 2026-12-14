@@ -194,8 +194,8 @@ export default function BlockEditorDialog({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[10.5px] leading-relaxed text-muted">
             {end != null
-              ? `Ends at ${toClock(end)}${draft.durationSource === "auto" ? " · duration is an automatic estimate" : " · duration entered by you"}`
-              : "Add a start time to see the end time."}
+              ? `Estimated end ${toClock(end)}${draft.durationSource === "auto" ? " · duration is an automatic estimate" : " · duration entered by you"}`
+              : "Add an estimated start time to see the end time."}
           </p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>
@@ -316,7 +316,7 @@ export default function BlockEditorDialog({
 
           <div>
             <label className="label" htmlFor="block-start">
-              Start time
+              Estimated start time
             </label>
             <input
               id="block-start"
@@ -329,7 +329,7 @@ export default function BlockEditorDialog({
 
           <div>
             <label className="label" htmlFor="block-end">
-              End time
+              Estimated end time
             </label>
             <input
               id="block-end"
@@ -340,8 +340,8 @@ export default function BlockEditorDialog({
             />
             <p className="mt-1 text-[9.5px] leading-snug text-muted">
               {draft.start
-                ? "Type an end time and the duration follows it."
-                : "Add a start time first, then type the end time here."}
+                ? "Type an estimated end time and the duration follows it."
+                : "Add an estimated start time first, then type the end time here."}
             </p>
           </div>
         </div>
