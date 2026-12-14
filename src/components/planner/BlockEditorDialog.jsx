@@ -28,8 +28,9 @@ const GROUPS = [
 
 /**
  * Create or edit one itinerary block. Everything except the type is optional,
- * so a traveller can save a half-filled block and finish it later. The end time
- * is always derived, never typed.
+ * so a traveller can save a half-filled block and finish it later. Start and end
+ * time can both be typed; typing an end time sets the duration from it. From and
+ * To are free text, with the day's stops offered as suggestions.
  */
 export default function BlockEditorDialog({
   open,
@@ -134,6 +135,22 @@ export default function BlockEditorDialog({
 
   const startOwner = stops.find((stop) => stop.id === draft.fromStopId);
   const endOwner = stops.find((stop) => stop.id === draft.toStopId);
+
+  /** Type an end time and we keep the start, then set the duration from it. */
+  const setEndTime = (value) => {
+    const startMins = toMinutes(draft.start);
+    const endMins = toMinutes(value);
+    if (endMins == null || startMins == null) {
+      // No start time yet, or the field was cleared: drop the duration.
+      setDraft((prev) => ({ ...prev, duration: 0, durationSource: "manual" }));
+      setHours("0");
+      setMinutes("0");
+      return;
+    }
+    let diff = endMins - startMins;
+    if (diff < 0) diff += 1440; // a finish after midnight
+    setManualDuration(diff);
+  };
 
   const switchMode = (mode) => setDraft((prev) => ({ ...prev, mode }));
 
@@ -278,7 +295,7 @@ export default function BlockEditorDialog({
             />
           </div>
 
-          <div>
+          <div className="sm:col-span-2">
             <label className="label" htmlFor="block-location">
               Location
             </label>
@@ -309,6 +326,24 @@ export default function BlockEditorDialog({
               onChange={(event) => setField("start", event.target.value)}
             />
           </div>
+
+          <div>
+            <label className="label" htmlFor="block-end">
+              End time
+            </label>
+            <input
+              id="block-end"
+              type="time"
+              className="input"
+              value={end != null ? toClock(end) : ""}
+              onChange={(event) => setEndTime(event.target.value)}
+            />
+            <p className="mt-1 text-[9.5px] leading-snug text-muted">
+              {draft.start
+                ? "Type an end time and the duration follows it."
+                : "Add a start time first, then type the end time here."}
+            </p>
+          </div>
         </div>
 
         {travel ? (
@@ -318,53 +353,65 @@ export default function BlockEditorDialog({
                 <label className="label" htmlFor="block-from">
                   From
                 </label>
-                <select
+                <input
                   id="block-from"
                   className="input"
-                  value={draft.fromStopId || ""}
+                  list="block-from-stops"
+                  value={draft.from || ""}
+                  placeholder="Type a place, or pick a stop"
                   onChange={(event) => {
-                    const stop = stops.find((row) => row.id === event.target.value);
+                    const value = event.target.value;
+                    const stop = matchStop(value, stops);
                     setDraft((prev) => ({
                       ...prev,
-                      fromStopId: event.target.value,
-                      from: stop?.name || prev.from || "",
+                      from: value,
+                      fromStopId: stop?.id || "",
                     }));
                     setEstimate(null);
                   }}
-                >
-                  <option value="">Not linked to a stop</option>
+                />
+                <datalist id="block-from-stops">
                   {stops.map((stop) => (
-                    <option key={stop.id} value={stop.id}>
-                      {stop.name}
-                    </option>
+                    <option key={stop.id} value={stop.name} />
                   ))}
-                </select>
+                </datalist>
+                <p className="mt-1 text-[9.5px] leading-snug text-muted">
+                  {startOwner
+                    ? `Linked to your stop “${startOwner.name}”.`
+                    : "Free text. Pick a stop to get a distance estimate."}
+                </p>
               </div>
               <div>
                 <label className="label" htmlFor="block-to">
                   To
                 </label>
-                <select
+                <input
                   id="block-to"
                   className="input"
-                  value={draft.toStopId || ""}
+                  list="block-to-stops"
+                  value={draft.to || ""}
+                  placeholder="Type a place, or pick a stop"
                   onChange={(event) => {
-                    const stop = stops.find((row) => row.id === event.target.value);
+                    const value = event.target.value;
+                    const stop = matchStop(value, stops);
                     setDraft((prev) => ({
                       ...prev,
-                      toStopId: event.target.value,
-                      to: stop?.name || prev.to || "",
+                      to: value,
+                      toStopId: stop?.id || "",
                     }));
                     setEstimate(null);
                   }}
-                >
-                  <option value="">Not linked to a stop</option>
+                />
+                <datalist id="block-to-stops">
                   {stops.map((stop) => (
-                    <option key={stop.id} value={stop.id}>
-                      {stop.name}
-                    </option>
+                    <option key={stop.id} value={stop.name} />
                   ))}
-                </select>
+                </datalist>
+                <p className="mt-1 text-[9.5px] leading-snug text-muted">
+                  {endOwner
+                    ? `Linked to your stop “${endOwner.name}”.`
+                    : "Free text. Pick a stop to get a distance estimate."}
+                </p>
               </div>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -607,4 +654,11 @@ export default function BlockEditorDialog({
 
 function travelTypeLabel(key) {
   return blockType(key).short;
+}
+
+/** Match typed place text to one of the day's stops, ignoring case. */
+function matchStop(value, stops) {
+  const text = String(value || "").trim().toLowerCase();
+  if (!text) return null;
+  return (stops || []).find((stop) => String(stop.name || "").trim().toLowerCase() === text) || null;
 }
