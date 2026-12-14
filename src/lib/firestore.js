@@ -376,14 +376,44 @@ function shapeTransport(option) {
   };
 }
 
+/**
+ * Timeline blocks live on the day document. They are optional, so a trip saved
+ * before the timeline existed simply has no `blocks` field.
+ */
+function shapeBlocks(blocks) {
+  if (!Array.isArray(blocks)) return null;
+  return blocks.slice(0, 80).map((block) => ({
+    id: String(block.id || "").slice(0, 80) || null,
+    type: String(block.type || "visit").slice(0, 24),
+    title: block.title ? String(block.title).slice(0, 160) : "",
+    location: block.location ? String(block.location).slice(0, 200) : "",
+    notes: block.notes ? String(block.notes).slice(0, 600) : "",
+    start: block.start ? String(block.start).slice(0, 5) : "",
+    duration: Math.max(0, Math.min(1440, Math.round(Number(block.duration) || 0))),
+    durationSource: block.durationSource === "auto" ? "auto" : "manual",
+    cost: numberOrNull(block.cost),
+    link: block.link ? String(block.link).slice(0, 400) : "",
+    done: Boolean(block.done),
+    stopId: block.stopId ? String(block.stopId).slice(0, 80) : null,
+    mode: block.mode ? String(block.mode).slice(0, 16) : null,
+    fromStopId: block.fromStopId ? String(block.fromStopId).slice(0, 80) : null,
+    toStopId: block.toStopId ? String(block.toStopId).slice(0, 80) : null,
+    from: block.from ? String(block.from).slice(0, 120) : "",
+    to: block.to ? String(block.to).slice(0, 120) : "",
+    distanceKm: numberOrNull(block.distanceKm),
+  }));
+}
+
 function dayOperations(batch, uid, tripId, days) {
   days.forEach((day, index) => {
     const dayId = `d${index}`;
+    const blocks = shapeBlocks(day.blocks);
     batch.set(doc(requireDb(), "trips", tripId, "itineraryDays", dayId), {
       ownerId: uid,
       index,
       date: day.date || null,
       title: (day.title || `Day ${index + 1}`).slice(0, 80),
+      ...(blocks ? { blocks } : {}),
       updatedAt: serverTimestamp(),
     });
     (day.stops || []).forEach((stop, position) => {
@@ -515,6 +545,7 @@ function shapeDays(daySnaps, itemSnaps) {
       id: day.id,
       date: day.date || null,
       title: day.title || null,
+      ...(Array.isArray(day.blocks) ? { blocks: day.blocks } : {}),
       stops: items
         .filter((item) => item.dayId === day.id)
         .map((item) => ({

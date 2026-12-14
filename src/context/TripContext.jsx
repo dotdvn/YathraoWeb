@@ -5,6 +5,13 @@ import { addDays, nightsBetween, todayISO, uid } from "../lib/format";
 import { readStore, removeStore, writeStore } from "../lib/storage";
 import { saveOfflineSnapshot } from "../lib/offline";
 import {
+  cleanBlocks,
+  duplicateBlock as copyBlock,
+  makeBlock,
+  resolveDayBlocks,
+  toMinutes,
+} from "../lib/itineraryBlocks";
+import {
   createTripDoc,
   deleteTripDoc,
   listTrips,
@@ -146,6 +153,7 @@ function fromServer(serverTrip) {
     days: (serverTrip.days?.length ? serverTrip.days : [{ stops: [] }]).map((day, index) => ({
       id: day.id || uid("day"),
       date: day.date || null,
+      ...(Array.isArray(day.blocks) ? { blocks: day.blocks } : {}),
       stops: (day.stops || []).map((stop) => ({
         id: stop.id,
         attractionId: stop.placeId || null,
@@ -376,6 +384,51 @@ export function TripProvider({ children }) {
 
   const setField = useCallback((key, value) => setTrip((prev) => ({ ...prev, [key]: value })), []);
 
+  /** A timeline card for a stop, so the schedule never hides a place. */
+  const stopBlockFor = (stop, index = 0) => ({
+    id: uid("blk"),
+    type: stop.isRest ? "rest" : stop.isMeal ? "food" : "visit",
+    title: stop.name,
+    location: stop.address || stop.zoneName || "",
+    notes: stop.notes || "",
+    start: stop.time || "",
+    duration: Number(stop.duration) > 0 ? Math.round(Number(stop.duration)) : 45,
+    durationSource: "manual",
+    cost: stop.fee ?? null,
+    done: Boolean(stop.visited),
+    stopId: stop.id,
+    order: index,
+  });
+
+  /**
+   * Add a block for a stop that was just added, but only on days that already
+   * have a saved timeline. Untouched days keep the automatic view.
+   */
+  const syncStopBlock = useCallback((dayId, stopId) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((day) => {
+        if (day.id !== dayId || !Array.isArray(day.blocks)) return day;
+        if (day.blocks.some((block) => block.stopId === stopId)) return day;
+        const stop = day.stops.find((row) => row.id === stopId);
+        if (!stop) return day;
+        const start = toMinutes(stop.time);
+        const next = [...day.blocks, stopBlockFor(stop)];
+        if (start != null) {
+          next.sort((a, b) => {
+            const aStart = toMinutes(a.start);
+            const bStart = toMinutes(b.start);
+            if (aStart == null) return 1;
+            if (bStart == null) return -1;
+            return aStart - bStart;
+          });
+        }
+        return { ...day, blocks: cleanBlocks(next) };
+      }),
+      updatedAt: new Date().toISOString(),
+    }));
+  }, []);
+
   const addStop = useCallback((dayId, place) => {
     setTrip((prev) => {
       const day = prev.days.find((d) => d.id === dayId);
@@ -393,7 +446,17 @@ export function TripProvider({ children }) {
       if (!stop) return prev;
       return {
         ...prev,
-        days: prev.days.map((d) => (d.id === dayId ? { ...d, stops: [...d.stops, stop] } : d)),
+        days: prev.days.map((d) =>
+          d.id === dayId
+            ? {
+                ...d,
+                stops: [...d.stops, stop],
+                ...(Array.isArray(d.blocks)
+                  ? { blocks: cleanBlocks([...d.blocks, stopBlockFor(stop, d.stops.length)]) }
+                  : {}),
+              }
+            : d,
+        ),
       };
     });
   }, []);
@@ -402,9 +465,156 @@ export function TripProvider({ children }) {
     setTrip((prev) => ({
       ...prev,
       days: prev.days.map((d) =>
-        d.id === dayId ? { ...d, stops: d.stops.filter((s) => s.id !== stopId) } : d,
+        d.id === dayId
+          ? {
+              ...d,
+              stops: d.stops.filter((s) => s.id !== stopId),
+              ...(Array.isArray(d.blocks)
+                ? { blocks: d.blocks.filter((block) => block.stopId !== stopId) }
+                : {}),
+            }
+          : d,
       ),
     }));
+  }, []);
+
+  /* ------------------------------------------------------- timeline blocks */
+
+  /**
+   * Write one day's detailed timeline. The first edit materialises the view
+   * built from the existing stops, so older trips get blocks without any
+   * migration step and without changing the stops themselves.
+   */
+  const setDayBlocks = useCallback((dayId, updater) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((day) => {
+        if (day.id !== dayId) return day;
+        const current = resolveDayBlocks(day);
+        const next = typeof updater === "function" ? updater(current) : updater;
+        return { ...day, blocks: cleanBlocks(Array.isArray(next) ? next : []) };
+      }),
+      updatedAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const addBlock = useCallback(
+    (dayId, block) => {
+      const row = { ...makeBlock(block), ...block, id: block?.id || uid("blk") };
+      setDayBlocks(dayId, (blocks) => {
+        // A block with a start time drops into time order; one without a time
+        // is added at the end, where it can be filled in later.
+        const start = toMinutes(row.start);
+        if (start == null) return [...blocks, row];
+        const index = blocks.findIndex((item) => {
+          const itemStart = toMinutes(item.start);
+          return itemStart != null && itemStart > start;
+        });
+        const next = [...blocks];
+        next.splice(index < 0 ? next.length : index, 0, row);
+        return next;
+      });
+      return row;
+    },
+    [setDayBlocks],
+  );
+
+  const updateBlock = useCallback((dayId, blockId, changes) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((day) => {
+        if (day.id !== dayId) return day;
+        const current = resolveDayBlocks(day);
+        const target = current.find((block) => block.id === blockId);
+        const blocks = current.map((block) => {
+          if (block.id !== blockId) return block;
+          const next = { ...block, ...changes };
+          delete next.derived;
+          return next;
+        });
+        // A finished visit also marks its linked stop as visited, so the map
+        // and the stop card stay in step with the timeline.
+        const stops =
+          changes.done !== undefined && target?.stopId
+            ? day.stops.map((stop) =>
+                stop.id === target.stopId
+                  ? { ...stop, visited: Boolean(changes.done) }
+                  : stop,
+              )
+            : day.stops;
+        return { ...day, blocks: cleanBlocks(blocks), stops };
+      }),
+      updatedAt: new Date().toISOString(),
+    }));
+  }, []);
+
+  const removeBlock = useCallback(
+    (dayId, blockId) => {
+      setDayBlocks(dayId, (blocks) => blocks.filter((block) => block.id !== blockId));
+    },
+    [setDayBlocks],
+  );
+
+  const duplicateBlock = useCallback(
+    (dayId, blockId) => {
+      setDayBlocks(dayId, (blocks) => {
+        const index = blocks.findIndex((block) => block.id === blockId);
+        if (index < 0) return blocks;
+        const copy = copyBlock(blocks[index]);
+        const next = [...blocks];
+        next.splice(index + 1, 0, copy);
+        return next;
+      });
+    },
+    [setDayBlocks],
+  );
+
+  const moveBlock = useCallback(
+    (dayId, from, to) => {
+      setDayBlocks(dayId, (blocks) => {
+        if (to < 0 || to >= blocks.length || from === to) return blocks;
+        const next = [...blocks];
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return next;
+      });
+    },
+    [setDayBlocks],
+  );
+
+  /** Move one block (not a whole stop) to another day of the same trip. */
+  const moveBlockToDay = useCallback((fromDayId, blockId, toDayId) => {
+    if (!fromDayId || !toDayId || fromDayId === toDayId) return null;
+    setTrip((prev) => {
+      const fromDay = prev.days.find((day) => day.id === fromDayId);
+      const toDay = prev.days.find((day) => day.id === toDayId);
+      const block = resolveDayBlocks(fromDay).find((row) => row.id === blockId);
+      if (!fromDay || !toDay || !block) return prev;
+      const moved = { ...block };
+      delete moved.derived;
+      return {
+        ...prev,
+        days: prev.days.map((day) => {
+          if (day.id === fromDayId) {
+            return {
+              ...day,
+              blocks: cleanBlocks(
+                resolveDayBlocks(day).filter((row) => row.id !== blockId),
+              ),
+            };
+          }
+          if (day.id === toDayId) {
+            return {
+              ...day,
+              blocks: cleanBlocks([...resolveDayBlocks(day), moved]),
+            };
+          }
+          return day;
+        }),
+        updatedAt: new Date().toISOString(),
+      };
+    });
+    return true;
   }, []);
 
   const updateStop = useCallback((dayId, stopId, changes) => {
@@ -453,12 +663,22 @@ export function TripProvider({ children }) {
         ...prev,
         days: prev.days.map((day) => {
           if (day.id === fromDayId) {
-            return { ...day, stops: day.stops.filter((row) => row.id !== stopId) };
-          }
-          if (day.id === toDayId) {
             return {
               ...day,
-              stops: [...day.stops, { ...stop, time, selectedByUser: true }],
+              stops: day.stops.filter((row) => row.id !== stopId),
+              ...(Array.isArray(day.blocks)
+                ? { blocks: day.blocks.filter((block) => block.stopId !== stopId) }
+                : {}),
+            };
+          }
+          if (day.id === toDayId) {
+            const moved = { ...stop, time, selectedByUser: true };
+            return {
+              ...day,
+              stops: [...day.stops, moved],
+              ...(Array.isArray(day.blocks)
+                ? { blocks: cleanBlocks([...day.blocks, stopBlockFor(moved)]) }
+                : {}),
             };
           }
           return day;
@@ -1024,6 +1244,14 @@ export function TripProvider({ children }) {
       updateStop,
       moveStop,
       moveStopToDay,
+      setDayBlocks,
+      syncStopBlock,
+      addBlock,
+      updateBlock,
+      removeBlock,
+      duplicateBlock,
+      moveBlock,
+      moveBlockToDay,
       addDay,
       removeDay,
       setDateRange,
@@ -1081,6 +1309,14 @@ export function TripProvider({ children }) {
       updateStop,
       moveStop,
       moveStopToDay,
+      setDayBlocks,
+      syncStopBlock,
+      addBlock,
+      updateBlock,
+      removeBlock,
+      duplicateBlock,
+      moveBlock,
+      moveBlockToDay,
       addDay,
       removeDay,
       setDateRange,

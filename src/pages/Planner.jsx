@@ -29,6 +29,9 @@ import StopRow from "../components/planner/StopRow";
 import DayNavigator from "../components/planner/DayNavigator";
 import MapFocus from "../components/planner/MapFocus";
 import AddStopDialog from "../components/planner/AddStopDialog";
+import ItineraryTimeline from "../components/planner/ItineraryTimeline";
+import BlockEditorDialog from "../components/planner/BlockEditorDialog";
+import { fitSequenceTimes, resolveDayBlocks } from "../lib/itineraryBlocks";
 import BudgetCalculator from "../components/budget/BudgetCalculator";
 import cx from "../lib/cx";
 import { useTrip } from "../context/TripContext";
@@ -118,7 +121,17 @@ function DayBlock({
   onRemoveFood,
   onSelectStay,
   onCompareStay,
+  dayOptions = [],
+  onFitDayTimes,
+  onAddBlock,
+  onEditBlock,
+  onUpdateBlock,
+  onRemoveBlock,
+  onDuplicateBlock,
+  onMoveBlock,
+  onMoveBlockToDay,
 }) {
+  const blocks = resolveDayBlocks(day);
   const totalMins = day.stops.reduce(
     (sum, stop) => sum + (stop.duration || 0),
     0,
@@ -252,6 +265,27 @@ function DayBlock({
         hidden={collapsed}
         className="px-3 pt-3 pb-3 sm:px-4 sm:pb-4"
       >
+        <ItineraryTimeline
+          day={day}
+          index={index}
+          blocks={blocks}
+          stops={day.stops}
+          days={dayOptions}
+          onAdd={(preset) => onAddBlock(day.id, preset)}
+          onEdit={(block) => onEditBlock(day.id, block)}
+          onUpdate={(blockId, changes) => onUpdateBlock(day.id, blockId, changes)}
+          onRemove={(blockId) => onRemoveBlock(day.id, blockId)}
+          onDuplicate={(blockId) => onDuplicateBlock(day.id, blockId)}
+          onMove={(from, to) => onMoveBlock(day.id, from, to)}
+          onMoveToDay={(blockId, toDayId) => onMoveBlockToDay(day.id, blockId, toDayId)}
+          onFitTimes={() => onFitDayTimes(day.id)}
+        />
+
+        <p className="mt-4 mb-1.5 flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
+          Stops, food & stays
+          <span className="h-px flex-1 bg-line" aria-hidden="true" />
+        </p>
+
         {day.stops.length ? (
           <ol className="space-y-0">
             {day.stops.map((stop, stopIndex) => {
@@ -414,6 +448,14 @@ export default function Planner() {
     updateStop,
     moveStop,
     moveStopToDay,
+    addBlock,
+    updateBlock,
+    removeBlock,
+    duplicateBlock,
+    moveBlock,
+    moveBlockToDay,
+    setDayBlocks,
+    syncStopBlock,
     addDay,
     removeDay,
     setDateRange,
@@ -441,6 +483,7 @@ export default function Planner() {
   const appliedDayParam = useRef(params.get("day"));
   const [selectedStopId, setSelectedStopId] = useState(null);
   const [addTarget, setAddTarget] = useState(null);
+  const [blockEditor, setBlockEditor] = useState(null);
   const [dragSource, setDragSource] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const storedPrefs = useMemo(() => loadPreferences(), []);
@@ -669,6 +712,51 @@ export default function Planner() {
   const handleAddStop = (dayId, index) => {
     setAddTarget(dayId);
     setActiveDayId(dayId);
+  };
+
+  /* --------------------------------------------------- itinerary timeline */
+
+  const dayOptions = useMemo(
+    () => trip.days.map((day, index) => ({ id: day.id, label: `Day ${index + 1}` })),
+    [trip.days],
+  );
+
+  const editorDay = blockEditor
+    ? trip.days.find((day) => day.id === blockEditor.dayId) || null
+    : null;
+
+  const openBlockEditor = (dayId, block = null, preset = "visit") => {
+    setActiveDayId(dayId);
+    // The "add" buttons pass a type key, the edit buttons pass a block.
+    const existing = block && typeof block === "object" ? block : null;
+    setBlockEditor({
+      dayId,
+      block: existing,
+      preset: existing?.type || (typeof block === "string" ? block : preset),
+    });
+  };
+
+  const handleSaveBlock = (block) => {
+    if (!blockEditor?.dayId) return;
+    const { dayId, block: existing } = blockEditor;
+    if (existing) {
+      updateBlock(dayId, existing.id, block);
+      toast("Block updated.");
+    } else {
+      addBlock(dayId, block);
+      toast(`${block.title} added to the timeline.`);
+    }
+  };
+
+  const handleFitDayTimes = (dayId) => {
+    setDayBlocks(dayId, (blocks) => fitSequenceTimes(blocks));
+    toast("Overlapping blocks moved to the end of the block above them.", "info");
+  };
+
+  const handleMoveBlockToDay = (fromDayId, blockId, toDayId) => {
+    const target = trip.days.findIndex((day) => day.id === toDayId);
+    moveBlockToDay(fromDayId, blockId, toDayId);
+    if (target >= 0) toast(`Block moved to day ${target + 1}.`);
   };
 
   const handleDrop = (dayId, toIndex) => {
@@ -1022,6 +1110,7 @@ export default function Planner() {
       ),
     );
     setNearbyHidden((prev) => prev.filter((id) => id !== item.id));
+    if (stop.id) syncStopBlock(dayId, stop.id);
     toast(
       `Added ${item.name} to ${dayLabelFor(dayId)} and rescheduled the day.`,
     );
@@ -1168,6 +1257,7 @@ export default function Planner() {
       updatedAt: new Date().toISOString(),
     }));
     setNearbyHidden((prev) => prev.filter((id) => id !== item.id));
+    if (result.stop?.id) syncStopBlock(dayId, result.stop.id);
     if (!result.fits) {
       toast(
         `${item.name} added but the day is tight: ${result.reason}`,
@@ -2027,6 +2117,15 @@ export default function Planner() {
                   onRemoveFood={handleRemoveFood}
                   onSelectStay={handleSelectStay}
                   onCompareStay={handleCompareStay}
+                  dayOptions={dayOptions}
+                  onFitDayTimes={handleFitDayTimes}
+                  onAddBlock={(dayId, preset) => openBlockEditor(dayId, null, preset)}
+                  onEditBlock={(dayId, block) => openBlockEditor(dayId, block)}
+                  onUpdateBlock={updateBlock}
+                  onRemoveBlock={removeBlock}
+                  onDuplicateBlock={duplicateBlock}
+                  onMoveBlock={moveBlock}
+                  onMoveBlockToDay={handleMoveBlockToDay}
                 />
               ))}
 
@@ -2254,6 +2353,20 @@ export default function Planner() {
           }}
           dayLabel={addTargetIndex >= 0 ? `day ${addTargetIndex + 1}` : null}
           initialDestination={addDestination}
+        />
+
+        <BlockEditorDialog
+          open={Boolean(blockEditor)}
+          onClose={() => setBlockEditor(null)}
+          onSave={handleSaveBlock}
+          block={blockEditor?.block || null}
+          presetType={blockEditor?.preset || "visit"}
+          stops={editorDay?.stops || []}
+          dayLabel={
+            blockEditor
+              ? `Day ${trip.days.findIndex((day) => day.id === blockEditor.dayId) + 1}`
+              : ""
+          }
         />
 
         <Modal
