@@ -27,7 +27,7 @@ import { interestTags, openingHours, foodMeta } from "../data/placeInfo.js";
 import { foodDetails, foodPreferenceMatch } from "../data/foodDetails.js";
 
 const DEFAULT_DAY_START = "09:00";
-const DEFAULT_DAY_END = "19:00";
+const DEFAULT_DAY_END = "22:30";
 
 /** Discovery radii in metres. These are search radii, not walkability promises. */
 export const DISCOVERY_RADII = {
@@ -699,7 +699,7 @@ function totalsFor(stops) {
 export function summarizeDayCapacity(stops, { pace = "balanced", dayStart = DEFAULT_DAY_START, endLimit = DEFAULT_DAY_END } = {}) {
   const profile = paceProfile(pace);
   const startM = toMins(dayStart) ?? 540;
-  const endM = toMins(endLimit) ?? 1140;
+  const endM = toMins(endLimit) ?? 1350;
   const visits = (stops || []).filter((s) => !s.isMeal && !s.isRest);
   const majors = visits.filter((s) => (s.tier || classifyStop(s)) === "major").length;
   const shorts = visits.filter((s) => (s.tier || classifyStop(s)) === "short").length;
@@ -1170,7 +1170,7 @@ export function applyFoodSelection({ day, place, mealSlot = "lunch", zone = null
     hours.status === "closed"
       ? `Closed on this date${hours.note ? ` — ${hours.note}` : ""}.`
       : null;
-  const endMins = toMins(opts.endLimit || day.endLimit || DEFAULT_DAY_END) ?? 1140;
+  const endMins = toMins(opts.endLimit || day.endLimit || DEFAULT_DAY_END) ?? 1350;
   const fits = result.overflowMins === 0 && !hoursIssue;
   const capacity = {
     ...day.capacity,
@@ -1231,7 +1231,7 @@ export function rescheduleStops(
   { dayStart = DEFAULT_DAY_START, endLimit = DEFAULT_DAY_END, pace = "balanced", startPoint = null } = {},
 ) {
   const startM = toMins(dayStart) ?? 540;
-  const endM = toMins(endLimit) ?? 1140;
+  const endM = toMins(endLimit) ?? 1350;
   let clock = startM;
   let prev = startPoint || null;
   const out = [];

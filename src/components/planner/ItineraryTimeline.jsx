@@ -110,6 +110,7 @@ export default function ItineraryTimeline({
   onMove,
   onMoveToDay,
   onFitTimes,
+  onUpdateDay,
 }) {
   const [dragIndex, setDragIndex] = useState(null);
   const [dragOver, setDragOver] = useState(null);
@@ -120,7 +121,7 @@ export default function ItineraryTimeline({
     () =>
       summarizeBlocks(blocks, {
         dayStart: day?.dayStart || "09:00",
-        endLimit: day?.endLimit || "19:00",
+        endLimit: day?.endLimit || "22:30",
         stops,
       }),
     [day, blocks, stops],
@@ -147,7 +148,7 @@ export default function ItineraryTimeline({
         <div className="flex items-center gap-2">
           <CalendarClock size={14} className="text-forest" />
           <p className="text-[10px] font-bold tracking-[0.14em] text-sage-strong uppercase">
-            Hour by hour
+            Schedule
           </p>
           <span className="text-[10px] text-muted">
             {summary.total ? `${summary.total} blocks` : "empty"}
@@ -552,12 +553,25 @@ export default function ItineraryTimeline({
         </div>
       )}
 
-      <p className="border-t border-line px-3 py-2 text-[9.5px] leading-relaxed text-muted">
-        {day?.endLimit ? `Day cutoff ${day.endLimit}. ` : ""}
-        Automatic durations are planning estimates from straight-line distance and
-        average speeds. They are not a timetable. Overlaps and short travel gaps
-        are flagged, never changed for you.
-      </p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3 py-2 text-[9.5px] leading-relaxed text-muted">
+        <label className="flex items-center gap-1.5">
+          <span className="font-semibold text-ink">Day cutoff</span>
+          <input
+            type="time"
+            value={day?.endLimit || "22:30"}
+            onChange={(event) => {
+              if (event.target.value) onUpdateDay?.({ endLimit: event.target.value });
+            }}
+            className="rounded-[6px] border border-line bg-surface px-1.5 py-0.5 text-[9.5px] font-semibold text-ink focus:outline-none focus:ring-1 focus:ring-sage"
+            aria-label="Day cutoff time"
+          />
+        </label>
+        <span>
+          Automatic durations are planning estimates from straight-line distance and
+          average speeds. They are not a timetable. Overlaps and short travel gaps
+          are flagged, never changed for you.
+        </span>
+      </div>
     </div>
   );
 }

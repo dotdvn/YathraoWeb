@@ -210,7 +210,7 @@ export default function Eat() {
       opts: {
         pace: day.pace || trip.pace || "balanced",
         dayStart: "09:00",
-        endLimit: day.endLimit || "19:00",
+        endLimit: day.endLimit || "22:30",
       },
     });
     if (!result.ok) {

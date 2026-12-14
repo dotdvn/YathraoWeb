@@ -71,7 +71,7 @@ function mergePinned(trip, generatedDays, pace) {
     const rescheduled = pinned.length
       ? rescheduleStops(merged, {
           dayStart: "09:00",
-          endLimit: day.endLimit || "19:00",
+          endLimit: day.endLimit || "22:30",
           pace,
           startPoint: null,
         })

@@ -69,14 +69,14 @@ export function buildTripAlerts(trip, { now = new Date(), forecast = null } = {}
     if (timed.length) {
       const last = timed[timed.length - 1];
       const lastEnd = last.start + (last.stop.duration || 45);
-      const limit = toMinutes(day.endLimit || "19:00");
+      const limit = toMinutes(day.endLimit || "22:30");
       if (limit != null && lastEnd > limit) {
         alerts.push({
           id: `overrun-${day.id}`,
           kind: "schedule",
           severity: "warning",
           title: `Day ${index + 1} runs late`,
-          detail: `The last stop ends around ${minutesLabel(lastEnd)}, past the day limit of ${day.endLimit || "19:00"}.`,
+          detail: `The last stop ends around ${minutesLabel(lastEnd)}, past the day limit of ${day.endLimit || "22:30"}.`,
           source: { label: "Your itinerary", detail: "Calculated from stop times and durations", updatedAt: tripUpdated },
           actionTo: `/plan?day=${index}`,
           actionLabel: "Review the day",

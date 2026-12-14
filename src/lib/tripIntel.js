@@ -180,7 +180,7 @@ export function summarizePlan(days = [], { travellers = 2, expenses = {}, daySta
   let estimatedLegs = 0;
 
   const startM = toMinutes(dayStart) ?? 540;
-  const endM = toMinutes(dayEnd) ?? 1140;
+  const endM = toMinutes(dayEnd) ?? 1350;
 
   for (const day of days) {
     const stops = (day?.stops || []).filter(isScheduled);

@@ -296,7 +296,7 @@ export function estimateBlockDuration(block, { stops = [] } = {}) {
  */
 export function summarizeBlocks(
   blocks = [],
-  { dayStart = "09:00", endLimit = "19:00", stops = [] } = {},
+  { dayStart = "09:00", endLimit = "22:30", stops = [] } = {},
 ) {
   // The array order is the traveller's own sequence. It is never re-sorted, so
   // drag and drop always does what it says; times only label that sequence.

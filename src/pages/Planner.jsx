@@ -130,6 +130,7 @@ function DayBlock({
   onDuplicateBlock,
   onMoveBlock,
   onMoveBlockToDay,
+  onUpdateDay,
 }) {
   const blocks = resolveDayBlocks(day);
   const totalMins = day.stops.reduce(
@@ -143,7 +144,7 @@ function DayBlock({
     summarizeDayCapacity(day.stops, {
       pace,
       dayStart: "09:00",
-      endLimit: day.endLimit || "19:00",
+      endLimit: day.endLimit || "22:30",
     });
   const selectedFood = day.stops.filter(
     (entry) => entry.selectedByUser && entry.placeType === "food",
@@ -279,6 +280,7 @@ function DayBlock({
           onMove={(from, to) => onMoveBlock(day.id, from, to)}
           onMoveToDay={(blockId, toDayId) => onMoveBlockToDay(day.id, blockId, toDayId)}
           onFitTimes={() => onFitDayTimes(day.id)}
+          onUpdateDay={onUpdateDay ? (changes) => onUpdateDay(day.id, changes) : undefined}
         />
 
         <p className="mt-4 mb-1.5 flex items-center gap-2 text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
@@ -753,6 +755,16 @@ export default function Planner() {
     toast("Overlapping blocks moved to the end of the block above them.", "info");
   };
 
+  const handleUpdateDay = (dayId, changes) => {
+    setTrip((prev) => ({
+      ...prev,
+      days: prev.days.map((day) =>
+        day.id === dayId ? { ...day, ...changes } : day,
+      ),
+      updatedAt: new Date().toISOString(),
+    }));
+  };
+
   const handleMoveBlockToDay = (fromDayId, blockId, toDayId) => {
     const target = trip.days.findIndex((day) => day.id === toDayId);
     moveBlockToDay(fromDayId, blockId, toDayId);
@@ -835,7 +847,7 @@ export default function Planner() {
       const res = pinned.length
         ? rescheduleStops(merged, {
             dayStart: "09:00",
-            endLimit: day.endLimit || "19:00",
+            endLimit: day.endLimit || "22:30",
             pace,
             startPoint: null,
           })
@@ -1046,7 +1058,7 @@ export default function Planner() {
     const opts = {
       pace,
       dayStart: "09:00",
-      endLimit: day.endLimit || "19:00",
+      endLimit: day.endLimit || "22:30",
       interests,
     };
     const assessment = assessAddition({ day, place: item, opts });
@@ -1085,7 +1097,7 @@ export default function Planner() {
       };
       const res = rescheduleStops([...target.stops, stop], {
         dayStart: "09:00",
-        endLimit: target.endLimit || "19:00",
+        endLimit: target.endLimit || "22:30",
         pace,
         startPoint: null,
       });
@@ -1238,7 +1250,7 @@ export default function Planner() {
       opts: {
         pace,
         dayStart: "09:00",
-        endLimit: day.endLimit || "19:00",
+        endLimit: day.endLimit || "22:30",
         interests,
         date: day.date || null,
       },
@@ -1276,7 +1288,7 @@ export default function Planner() {
     const remaining = day.stops.filter((stop) => stop.id !== selectedStop.id);
     const res = rescheduleStops(remaining, {
       dayStart: "09:00",
-      endLimit: day.endLimit || "19:00",
+      endLimit: day.endLimit || "22:30",
       pace,
     });
     setTrip((prev) => ({
@@ -1382,7 +1394,7 @@ export default function Planner() {
       opts: {
         pace,
         dayStart: "09:00",
-        endLimit: day.endLimit || "19:00",
+        endLimit: day.endLimit || "22:30",
         interests,
         zoneId: day.zoneId,
       },
@@ -2126,6 +2138,7 @@ export default function Planner() {
                   onDuplicateBlock={duplicateBlock}
                   onMoveBlock={moveBlock}
                   onMoveBlockToDay={handleMoveBlockToDay}
+                  onUpdateDay={handleUpdateDay}
                 />
               ))}
 
