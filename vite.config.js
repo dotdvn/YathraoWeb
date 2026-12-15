@@ -42,7 +42,7 @@ function sitemapPlugin() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), verificationPlugin(), sitemapPlugin()],
   server: {
     host: DEV_HOST,
     port: 5173,
@@ -50,7 +50,6 @@ export default defineConfig({
       "/api": { target: API_TARGET, changeOrigin: false },
     },
   },
-  plugins: [verificationPlugin(), sitemapPlugin()],
   build: {
     // Leaflet is ~150 kB and only needed on map screens; keep the warning honest.
     chunkSizeWarningLimit: 700,
