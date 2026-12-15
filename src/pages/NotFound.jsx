@@ -1,7 +1,14 @@
 import { Compass } from "lucide-react";
 import Button from "../components/ui/Button";
+import { useSeo } from "../lib/seo";
 
 export default function NotFound() {
+  useSeo({
+    title: "Page not found",
+    description: "That page does not exist. Head back to the Yathrao home page or browse the places we document.",
+    private: true,
+  });
+
   return (
     <section className="relative overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">

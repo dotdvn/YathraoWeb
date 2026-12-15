@@ -13,6 +13,7 @@ import Button from "../components/ui/Button";
 import Badge from "../components/ui/Badge";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { useSeo } from "../lib/seo";
 import {
   ACCESSIBILITY_CHOICES,
   BUDGET_CHOICES,
@@ -63,6 +64,13 @@ function Group({ title, hint, options, values, onToggle, className = "" }) {
 }
 
 export default function Profile() {
+  useSeo({
+    title: "Your Yathrao Profile and Preferences",
+    description: "Your display name, currency, travel interests, diet and budget style.",
+    path: "/profile",
+    private: true,
+  });
+
   const { user, saveProfile, signOut } = useAuth();
   const toast = useToast();
   const [preferences, setPreferences] = useState(() => loadPreferences());

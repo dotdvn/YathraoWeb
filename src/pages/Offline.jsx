@@ -26,6 +26,7 @@ import {
 } from "../lib/offline";
 import { addDays, dateLabel } from "../lib/format";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const stopCount = (snapshot) =>
   (snapshot?.trip?.days || []).reduce(
@@ -34,6 +35,12 @@ const stopCount = (snapshot) =>
   );
 
 export default function Offline() {
+  useSeo({
+    title: "Offline Snapshot: Keep the Trip on This Device",
+    description: "Download an offline copy of your itinerary, stay, bookings and checklist before you travel.",
+    path: "/offline",
+    private: true,
+  });
   const { trip } = useTrip();
   const toast = useToast();
   const [snapshot, setSnapshot] = useState(() => readOfflineSnapshot());

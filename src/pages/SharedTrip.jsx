@@ -18,10 +18,18 @@ import Skeleton from "../components/ui/Skeleton";
 import SmartImage from "../components/ui/SmartImage";
 import { loadSharedTrip } from "../lib/share";
 import { dateLabel, longDate } from "../lib/format";
+import { useSeo } from "../lib/seo";
 
 const stopsFor = (day) => (day.stops || []).filter((stop) => stop.name);
 
 export default function SharedTrip() {
+  useSeo({
+    title: "Shared itinerary",
+    description: "An itinerary someone shared with you. Check the link owner if the page does not open.",
+    private: true,
+    path: "/s/share",
+  });
+
   const { token } = useParams();
   const [state, setState] = useState({ status: "loading", data: null, error: "" });
 

@@ -38,6 +38,7 @@ import { useTrip } from "../context/TripContext";
 import { useProtectedAction } from "../lib/useProtectedAction";
 import { useToast } from "../context/ToastContext";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const MEALS = [
   { id: "breakfast", label: "Breakfast" },
@@ -75,6 +76,14 @@ function toggle(list, value) {
 }
 
 export default function Eat() {
+  // Food browsing is public. Adding a meal needs an account, and that action
+  // never changes this page's metadata.
+  useSeo({
+    title: "Eat Where You Actually Want to Eat",
+    description:
+      "Curated restaurants, cafés and bakeries across the Yathrao destinations. Add a meal slot to your own plan.",
+    path: "/eat",
+  });
   const [params] = useSearchParams();
   const { trip, setTrip, budget } = useTrip();
   const toast = useToast();

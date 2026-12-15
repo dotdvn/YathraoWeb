@@ -7,11 +7,29 @@
   "display": "standalone",
   "background_color": "#f7f5ef",
   "theme_color": "#244c3b",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": [
+    "travel",
+    "productivity"
+  ],
   "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon",
+      "purpose": "any"
+    },
     {
       "src": "/mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

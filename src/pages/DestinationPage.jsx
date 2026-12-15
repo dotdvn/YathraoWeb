@@ -28,18 +28,63 @@ import { rememberDestination } from "../lib/recent";
 import { duration, inr, todayISO } from "../lib/format";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
+import { useSeo, breadcrumbJsonLd, absoluteUrl } from "../lib/seo";
 
 export default function DestinationPage() {
   const { slug } = useParams();
+  const destination = destinationBySlug(slug);
+
+  useSeo({
+    title: destination
+      ? `${destination.name}: Field Guide and Stays`
+      : "Destination not in our guides",
+    description: destination
+      ? `${destination.name}, ${destination.state}. ${destination.blurb} ${destination.season} season, about ${destination.idealNights} nights, from ${inr(destination.fromPrice)} a night. Ask for live rooms and plan the day with Yathrao.`
+      : "That destination is not in our guides yet. Browse the places we do document.",
+    path: `/explore/${slug || ""}`,
+    image: destination ? absoluteUrl(destination.image) : undefined,
+    type: "article",
+    private: !destination,
+    jsonLd: destination
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "TouristDestination",
+            "@id": `https://yathrao.com/explore/${destination.slug}#destination`,
+            name: destination.name,
+            description: destination.blurb,
+            url: `https://yathrao.com/explore/${destination.slug}`,
+            image: absoluteUrl(destination.image),
+            inLanguage: "en-IN",
+            containedInPlace: { "@type": "Country", name: "India" },
+            geographicArea: { "@type": "AdministrativeArea", name: destination.state },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": `https://yathrao.com/explore/${destination.slug}#webpage`,
+            url: `https://yathrao.com/explore/${destination.slug}`,
+            name: `${destination.name}: Field Guide and Stays`,
+            description: destination.blurb,
+            inLanguage: "en-IN",
+            isPartOf: { "@id": "https://yathrao.com/#website" },
+            about: { "@id": `https://yathrao.com/explore/${destination.slug}#destination` },
+            breadcrumb: { "@id": `https://yathrao.com/explore/${destination.slug}#breadcrumb` },
+          },
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Explore", path: "/explore" },
+            { name: destination.name, path: `/explore/${destination.slug}` },
+          ]),
+        ]
+      : undefined,
+  });
+
   const navigate = useNavigate();
   const { setStay } = useTrip();
-  const toast = useToast();
   const [selectedStay, setSelectedStay] = useState(null);
   const [liveStays, setLiveStays] = useState({ status: "loading", items: [] });
   const [lightbox, setLightbox] = useState(null);
-
-  const destination = destinationBySlug(slug);
-  const nights = destination?.idealNights || 3;
 
   useEffect(() => {
     if (slug) rememberDestination(slug);

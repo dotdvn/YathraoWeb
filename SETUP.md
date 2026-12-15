@@ -364,3 +364,59 @@ without an account; signing in imports that draft into Firestore on first load.
 | Hotel search shows only curated stays | `SERPAPI_API_KEY` empty or quota exhausted (`meta.providerErrors`). |
 | Overpass "unavailable" | Mirrors busy; the API falls back to curated stays and says so. |
 | `The query requires an index` | Deploy `firestore.indexes.json` or use the console link in the error. |
+
+---
+
+See also `SEO-SETUP.md` for the short step-by-step Google Search Console
+guide (verify, submit, inspect, request indexing, monitor).
+
+## 11. SEO and Search Console
+
+The public pages now carry per-page titles, descriptions, canonical URLs,
+Open Graph and Twitter metadata, and JSON-LD. A reusable hook applies it on
+navigation. The sitemap is generated from the public route list.
+
+| Script | What it does |
+| --- | --- |
+| `npm run build` | Writes `dist/sitemap.xml` and injects the Search Console verification tag when `VITE_GOOGLE_SITE_VERIFICATION` is set. |
+| `npm run test:api` | Includes SEO checks: the sitemap lists only public pages, the committed copy matches the generated one, robots.txt allows assets and names the sitemap, unknown paths are 404. |
+
+### Search Console setup
+
+1. Add `yathrao.com` in Google Search Console (https://search.google.com/search-console).
+2. Choose **DNS verification** and add the TXT record Cloudflare gives you.
+   - Cloudflare: select the domain → **DNS** → **Records** → **Add record** → type
+     `TXT`, name `@`, value the token Cloudflare shows. Save. Wait for the
+     verification to finish (usually minutes, up to 48 hours).
+3. After verification, open **Sitemaps** → add `sitemap.xml` → submit.
+4. Open **URL Inspection** for `/`, `/explore`, `/stays`, `/about`, `/legal` and
+   each `/explore/<slug>`. Use **Test live URL** first: it shows the rendered
+   HTML, the canonical and the robots meta. Then **Request indexing** for the
+   pages you want found. You can ask for a page; Google decides when and whether
+   to index it.
+5. Watch **Indexing → Pages** for errors, and **Page indexing** reports over the
+   following weeks. A page in the sitemap is not indexed just because it is there.
+
+Notes for this deployment:
+
+- The server generates `/sitemap.xml` from `server/seo/sitemap.js`. `public/sitemap.xml`
+  is the same list, shipped with the static files. If you add a public page, add
+  it to both or to the generator.
+- `/robots.txt` is served from `public/robots.txt` and also by the API. Private
+  app screens (`/plan`, `/trips`, `/profile`, `/command`, …) and sign-in are
+  disallowed. `/explore`, `/stays`, `/about`, `/legal` and the six guides are
+  allowed.
+- Unknown paths return HTTP 404 with a JSON `not_found` body and the missing
+  path, so a crawler sees a real 404 and not a soft one. `/plan/print/<page>`
+  was removed from the app path list because `/plan/print` takes no page
+  parameter; it now gets the same 404. The in-app "This road does not go
+  anywhere" screen is reached after a client-side navigation.
+- Private app screens send `noindex,follow` from the client. A crawler that does
+  not run JavaScript will still see the static page, which has no page-specific
+  metadata; that is why the server keeps them out of the sitemap and robots.txt.
+- There is no server-side rendering today. Google can render JavaScript, but
+  prerendering public pages would make the guides and `/explore` visible to
+  crawlers that do not. That is a separate change; this work does not add one.
+- Keep Firebase service account keys out of the repository and out of the
+  built assets. The web config values in `.env` are public by design; the
+  Firestore rules are the protection.

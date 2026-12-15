@@ -27,6 +27,7 @@ import { destinations } from "../data/destinations";
 import { fetchLiveNearby, livePlaceToCard } from "../lib/nearby";
 import { inr } from "../lib/format";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const FILTERS = [
   { id: "all", label: "Everything", slugs: null },
@@ -55,6 +56,14 @@ const RADII = [
 ];
 
 export default function Nearby() {
+  // Browsing around a map is public. It holds no personal trip data, so it is
+  // indexable with its own canonical path.
+  useSeo({
+    title: "Nearby Places, Cafés and Services",
+    description:
+      "Find cafés, restaurants, attractions, pharmacies, ATMs and stays near a point on the map. Live OpenStreetMap results with honest distance and walk estimates.",
+    path: "/nearby",
+  });
   const { trip, addStop } = useTrip();
   const toast = useToast();
   const [filter, setFilter] = useState("all");

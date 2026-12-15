@@ -58,6 +58,35 @@ import SmartImage from "../components/ui/SmartImage";
 import { destinationBySlug } from "../data/destinations";
 import Reveal from "../components/ui/Reveal";
 import { readRecentDestinations, clearRecentDestinations } from "../lib/recent";
+import { useSeo } from "../lib/seo";
+
+export default function Home() {
+  useHomeTheme();
+  useSeo({
+    title: "Every Journey, Made Easier",
+    description:
+      "Discover destinations, explore stays and plan your next journey with Yathrao. Six honest field guides, real stay rates and one running total.",
+  });
+  return <HomePage />;
+}
+
+function HomePage() {
+  return (
+    <>
+      <Hero />
+      <Reveal><HomeSearch /></Reveal>
+      <Reveal><Why /></Reveal>
+      <Reveal><DestinationRail /></Reveal>
+      <Reveal><PlannerSection /></Reveal>
+      <Reveal><HowItWorks /></Reveal>
+      <Reveal><RecentlyExplored /></Reveal>
+      <Reveal><Features /></Reveal>
+      <Reveal><Journal /></Reveal>
+      <Reveal><Faq /></Reveal>
+      <Reveal><ClosingCta /></Reveal>
+    </>
+  );
+}
 
 function RecentlyExplored() {
   const [recent, setRecent] = useState(() => readRecentDestinations());
@@ -146,21 +175,3 @@ function HomeSearch() {
   );
 }
 
-export default function Home() {
-  useHomeTheme();
-  return (
-    <>
-      <Hero />
-      <Reveal><HomeSearch /></Reveal>
-      <Reveal><Why /></Reveal>
-      <Reveal><DestinationRail /></Reveal>
-      <Reveal><PlannerSection /></Reveal>
-      <Reveal><HowItWorks /></Reveal>
-      <Reveal><RecentlyExplored /></Reveal>
-      <Reveal><Features /></Reveal>
-      <Reveal><Journal /></Reveal>
-      <Reveal><Faq /></Reveal>
-      <Reveal><ClosingCta /></Reveal>
-    </>
-  );
-}

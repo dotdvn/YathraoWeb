@@ -18,6 +18,7 @@ import { useToast } from "../context/ToastContext";
 import { addDays, dateLabel, todayISO } from "../lib/format";
 import { prepareJournalPhoto } from "../lib/journalPhoto";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const MOODS = ["Quiet", "Bright", "Rainy", "Long day", "Worth repeating"];
 
@@ -39,6 +40,13 @@ function emptyDraft() {
  * the itinerary's own stops, marked here and in the planner alike.
  */
 export default function Journal() {
+  useSeo({
+    title: "Trip Journal: What the Journey Felt Like",
+    description: "Write a page for each day of your trip, with the places, times and notes that mattered.",
+    path: "/journal",
+    private: true,
+  });
+
   const { trip, addJournalEntry, updateJournalEntry, removeJournalEntry, updateStop } = useTrip();
   const toast = useToast();
   const [draft, setDraft] = useState(emptyDraft);

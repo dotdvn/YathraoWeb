@@ -25,6 +25,7 @@ import { useToast } from "../context/ToastContext";
 import { dateLabel, inr, plural, todayISO } from "../lib/format";
 import { destinations } from "../data/destinations";
 import { readStore, writeStore } from "../lib/storage";
+import { useSeo } from "../lib/seo";
 
 const imageFor = (name = "") =>
   destinations.find((destination) => name.toLowerCase().includes(destination.name.toLowerCase()))?.image ||
@@ -58,6 +59,13 @@ const GROUPS = [
 ];
 
 export default function Trips() {
+  useSeo({
+    title: "My Trips: Saved Plans",
+    description: "Every saved plan, its destination, dates and estimated total. Open a trip to pick up where you left off.",
+    path: "/trips",
+    private: true,
+  });
+
   const {
     savedTrips,
     localTrips,

@@ -20,6 +20,7 @@ import { useToast } from "../context/ToastContext";
 import { addDays, dateLabel, longDate, todayISO } from "../lib/format";
 import { dayDate } from "../lib/tripIntel";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -35,6 +36,13 @@ const monthMeta = (iso) => {
 };
 
 export default function Calendar() {
+  useSeo({
+    title: "Trip Calendar: Every Day on One Screen",
+    description: "See every day of your trip laid out together, with stops and times.",
+    path: "/calendar",
+    private: true,
+  });
+
   const { trip, addPersonalEvent, removePersonalEvent } = useTrip();
   const toast = useToast();
   const initial = monthMeta(trip.startDate || todayISO());

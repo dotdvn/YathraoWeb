@@ -17,6 +17,7 @@ import EmptyState from "../components/ui/EmptyState";
 import { useTrip } from "../context/TripContext";
 import { dateLabel, duration, haversineKm, legEstimate } from "../lib/format";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const STEPS_PER_LEG = 36;
 
@@ -34,6 +35,13 @@ function legPoints(from, to, index) {
 }
 
 export default function Playback() {
+  useSeo({
+    title: "Watch the Day: Playback",
+    description: "Play your day back as a timeline to see the order of stops and how much time each one takes.",
+    path: "/playback",
+    private: true,
+  });
+
   const { trip } = useTrip();
   const [params] = useSearchParams();
   const requested = Number(params.get("day"));

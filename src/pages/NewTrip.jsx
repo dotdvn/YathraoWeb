@@ -34,6 +34,7 @@ import {
   savePreferencesLocal,
 } from "../lib/preferences";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const STEPS = [
   { id: 0, label: "Where & when" },
@@ -62,6 +63,13 @@ function Chip({ active, onClick, children }) {
 }
 
 export default function NewTrip() {
+  useSeo({
+    title: "Start a New Trip: Three Questions",
+    description: "Start a trip in three questions: destination, dates and travellers. Then build the day by day schedule in the planner.",
+    path: "/start",
+    private: true,
+  });
+
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();

@@ -2,6 +2,7 @@ import { ArrowRight, Calculator, Database, MapPinned, ShieldCheck } from "lucide
 import Button from "../components/ui/Button";
 import PageHeader from "../components/ui/PageHeader";
 import DemoNote from "../components/ui/DemoNote";
+import { useSeo, breadcrumbJsonLd } from "../lib/seo";
 
 const principles = [
   {
@@ -22,6 +23,16 @@ const principles = [
 ];
 
 export default function About() {
+  useSeo({
+    title: "About Yathrao: How the Planner Works",
+    description:
+      "What Yathrao does, what is real and what is not, and how the trip plan, budget and map work. Built to be honest about demo data.",
+    path: "/about",
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "About", path: "/about" },
+    ]),
+  });
   return (
     <>
       <PageHeader

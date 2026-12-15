@@ -43,6 +43,7 @@ import {
 } from "../lib/tripIntel";
 import { dateLabel, inr, longDate, todayISO } from "../lib/format";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const SEVERITY_STYLE = {
   critical: { badge: "terra", icon: AlertTriangle, label: "Act now" },
@@ -71,6 +72,13 @@ function StatCard({ icon: Icon, label, value, note, tone = "forest" }) {
 }
 
 export default function CommandCentre() {
+  useSeo({
+    title: "Command Centre: Everything About This Trip",
+    description: "One view of the trip: schedule, budget, checklist, documents and alerts.",
+    path: "/command",
+    private: true,
+  });
+
   const {
     trip,
     budget,

@@ -1,5 +1,28 @@
 User-agent: *
 Allow: /
+# App screens that keep private or account data. Browsing and guides stay open.
+Disallow: /plan
+Disallow: /plan/print
+Disallow: /start
+Disallow: /eat
+Disallow: /budget
+Disallow: /trips
+Disallow: /journal
+Disallow: /profile
+Disallow: /command
+Disallow: /dashboard
+Disallow: /variants
+Disallow: /playback
+Disallow: /alerts
+Disallow: /calendar
+Disallow: /checklist
+Disallow: /nearby
+Disallow: /share
+Disallow: /cover
+Disallow: /offline
+Disallow: /s/
+Disallow: /login
+Disallow: /signup
 Disallow: /api/
 
 Sitemap: https://yathrao.com/sitemap.xml

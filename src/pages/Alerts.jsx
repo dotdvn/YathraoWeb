@@ -23,6 +23,7 @@ import { buildTripAlerts, fetchTripForecast } from "../lib/alerts";
 import { readStore, writeStore } from "../lib/storage";
 import { dateLabel } from "../lib/format";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const READ_KEY = "alertsRead";
 const DISMISSED_KEY = "alertsDismissed";
@@ -72,6 +73,13 @@ const FILTERS = [
 ];
 
 export default function Alerts() {
+  useSeo({
+    title: "Trip Alerts and Notices",
+    description: "Notices about your trip: opening hours, closures and things that changed while you planned.",
+    path: "/alerts",
+    private: true,
+  });
+
   const { trip } = useTrip();
   const [forecast, setForecast] = useState(null);
   const [loadingForecast, setLoadingForecast] = useState(true);

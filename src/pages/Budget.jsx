@@ -20,6 +20,7 @@ import { budgetCategories, calculateBudget } from "../data/budget";
 import { inr, nightsBetween, todayISO } from "../lib/format";
 import { useTrip } from "../context/TripContext";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const ACTUAL_ROWS = [
   { key: "accommodation", label: "Accommodation", icon: BedDouble, plannedKey: "accommodation" },
@@ -72,6 +73,13 @@ function MoneyInput({ id, label, value, onChange, step = 100 }) {
 }
 
 export default function Budget() {
+  useSeo({
+    title: "Trip Budget: What the Journey Costs",
+    description: "See what a trip costs line by line — stay, transport, food, entry and the running total — with per traveller and per day figures.",
+    path: "/budget",
+    private: true,
+  });
+
   const {
     trip,
     setField,

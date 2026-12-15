@@ -15,6 +15,7 @@ import Badge from "../components/ui/Badge";
 import { useAuth } from "../context/AuthContext";
 import cx from "../lib/cx";
 import { currentIdToken } from "../lib/firebase";
+import { useSeo } from "../lib/seo";
 
 function formatBytes(bytes) {
   if (!bytes && bytes !== 0) return "—";
@@ -66,6 +67,13 @@ function StatCard({ icon: Icon, label, value, note, tone = "forest" }) {
 }
 
 export default function VpsDashboard() {
+  useSeo({
+    title: "Trip Dashboard and Planner Status",
+    description: "The trip dashboard: schedule, budget, checklist and alerts in one place.",
+    path: "/dashboard",
+    private: true,
+  });
+
   const { user } = useAuth();
   const ownerEmails = String(import.meta.env.VITE_OWNER_EMAILS || "")
     .split(",")

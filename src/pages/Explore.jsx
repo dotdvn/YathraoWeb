@@ -17,6 +17,7 @@ import { readStore, writeStore } from "../lib/storage";
 import { useToast } from "../context/ToastContext";
 import { apiGet } from "../lib/api";
 import cx from "../lib/cx";
+import { useSeo, breadcrumbJsonLd } from "../lib/seo";
 
 const BUDGETS = [
   { id: "all", label: "Any budget", test: () => true },
@@ -55,6 +56,16 @@ const matchesInterest = (destination, interest) => {
 };
 
 export default function Explore() {
+  useSeo({
+    title: "Explore: Six Places Worth the Trip",
+    description:
+      "Six curated field guides for India — Fort Kochi, Munnar, Wayanad, Varkala, Bengaluru and Goa — with seasons, going rates and honest planning notes.",
+    path: "/explore",
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Explore", path: "/explore" },
+    ]),
+  });
   const toast = useToast();
   const [params, setSearchParams] = useSearchParams();
   const initialMood = MOODS[params.get("mood")] || null;

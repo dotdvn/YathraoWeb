@@ -1,48 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Icons and the web app manifest. logo-512.png is the raster mark for the JSON-LD logo. -->
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/logo-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!--
+      Google Search Console verification: set VITE_GOOGLE_SITE_VERIFICATION in
+      the build environment (or paste the tag into index.html). It is left out
+      here on purpose so no token is committed or invented.
+
+      Replace the comment with the tag when you set VITE_GOOGLE_SITE_VERIFICATION.
+    -->
     <meta name="application-name" content="Yathrao" />
     <meta name="apple-mobile-web-app-title" content="Yathrao" />
+    <meta name="theme-color" content="#131309" />
+
     <link rel="stylesheet" href="/fonts/fonts.css" />
+
+    <!-- Static fallback for crawlers that do not run JavaScript. Every page that
+         renders client-side replaces these values in the document head. -->
+    <title>Yathrao – Every Journey, Made Easier</title>
     <meta
       name="description"
-      content="Yathrao is an Indian travel planner. Discover places worth visiting, compare stays, choose where to eat and bring the whole journey into one plan."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Yathrao" />
-    <meta property="og:title" content="Yathrao · Every journey, made easier" />
-    <meta
-      property="og:description"
-      content="Discover places worth visiting, compare stays, choose where to eat and bring your entire journey together in one thoughtful plan."
+      content="Discover destinations, explore stays and plan your next journey with Yathrao."
     />
     <link rel="canonical" href="https://yathrao.com/" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Yathrao" />
+    <meta property="og:title" content="Yathrao – Every Journey, Made Easier" />
+    <meta
+      property="og:description"
+      content="Discover destinations, explore stays and plan your next journey with Yathrao."
+    />
     <meta property="og:url" content="https://yathrao.com/" />
     <meta property="og:image" content="https://yathrao.com/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Yathrao – Every Journey, Made Easier" />
+    <meta property="og:locale" content="en_IN" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://yathrao.com/og.jpg" />
-    <meta name="twitter:title" content="Yathrao · Every journey, made easier" />
+    <meta name="twitter:title" content="Yathrao – Every Journey, Made Easier" />
     <meta
       name="twitter:description"
-      content="Discover places worth visiting, compare stays, choose where to eat and bring your entire journey together in one thoughtful plan."
+      content="Discover destinations, explore stays and plan your next journey with Yathrao."
     />
-    <meta name="theme-color" content="#131309" />
-    <title>Yathrao · Every journey, made easier</title>
+    <meta name="twitter:image" content="https://yathrao.com/og.jpg" />
+    <meta name="twitter:image:alt" content="Yathrao – Every Journey, Made Easier" />
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "Yathrao",
-        "url": "https://yathrao.com/",
-        "description": "An Indian travel planner. Compare real stay prices, keep places and distances in one day plan, and watch the total as you build it.",
-        "inLanguage": "en-IN"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://yathrao.com/#organization",
+            "name": "Yathrao",
+            "url": "https://yathrao.com/",
+            "logo": "https://yathrao.com/logo-512.png",
+            "description": "Discover destinations, explore stays and plan your next journey with Yathrao.",
+            "inLanguage": "en-IN"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://yathrao.com/#website",
+            "url": "https://yathrao.com/",
+            "name": "Yathrao",
+            "inLanguage": "en-IN",
+            "description": "Discover destinations, explore stays and plan your next journey with Yathrao.",
+            "publisher": { "@id": "https://yathrao.com/#organization" }
+          }
+        ]
       }
     </script>
+
     <script>
       // Apply the saved appearance before first paint so the ground never flashes.
       (function () {

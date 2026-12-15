@@ -76,6 +76,7 @@ import { attractions } from "../data/attractions";
 import { destinations } from "../data/destinations";
 import { useToast } from "../context/ToastContext";
 import PageHeaderMarks from "../components/ui/PageHeaderMarks";
+import { useSeo } from "../lib/seo";
 import {
   addDays,
   dateLabel,
@@ -441,6 +442,15 @@ function DayBlock({
 }
 
 export default function Planner() {
+  // The planner holds a signed-in traveller's own itinerary. It is private and
+  // must not be indexed or shared as a public page.
+  useSeo({
+    title: "Planner",
+    description:
+      "Build a day by day schedule with From, To and end times, a schedule view, and an editable day cut-off.",
+    path: "/plan",
+    private: true,
+  });
   const {
     trip,
     setTrip,

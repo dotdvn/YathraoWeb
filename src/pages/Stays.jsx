@@ -26,6 +26,7 @@ import { apiGet } from "../lib/api";
 import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
 import cx from "../lib/cx";
+import { useSeo, breadcrumbJsonLd } from "../lib/seo";
 
 const FILTERS = [
   { slug: "ac", label: "AC" },
@@ -118,6 +119,19 @@ const formFromParams = (search) => {
 };
 
 export default function Stays() {
+  useSeo({
+    title: "Find Stays with Real Rates",
+    description:
+      "Compare rooms, homestays and guesthouses across India. Rates show live, cached or estimated status, with cancellation terms and a total for your dates.",
+    path: "/stays",
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Stays", path: "/stays" },
+    ]),
+    // The search params (dates, guests, filters) do not change the page's
+    // subject, so the canonical stays on /stays and the page stays one URL.
+  });
+
   const [searchParams, setSearchParams] = useSearchParams();
   const { trip, setStay } = useTrip();
   const toast = useToast();

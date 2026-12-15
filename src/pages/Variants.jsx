@@ -22,6 +22,7 @@ import { useToast } from "../context/ToastContext";
 import { buildVariants } from "../lib/variants";
 import { dateLabel, duration, inr } from "../lib/format";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const TONE = {
   relaxed: { ring: "border-sage/70", chip: "sage", bar: "bg-sage-strong" },
@@ -43,6 +44,13 @@ const rows = (variant) => {
 };
 
 export default function Variants() {
+  useSeo({
+    title: "Trip Variants: Compare Ways to Plan",
+    description: "Compare different ways to plan the same trip — pace, stops and alternatives side by side.",
+    path: "/variants",
+    private: true,
+  });
+
   const { trip, setTrip } = useTrip();
   const toast = useToast();
   const navigate = useNavigate();

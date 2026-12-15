@@ -9,6 +9,7 @@ import { useToast } from "../context/ToastContext";
 import { destinations } from "../data/destinations";
 import { resolveCover } from "../lib/tripIntel";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const THEMES = [
   { id: "forest", label: "Forest", overlay: "linear-gradient(90deg, rgba(19,45,35,0.94) 0%, rgba(19,45,35,0.62) 58%, rgba(19,45,35,0.24) 100%)", light: false },
@@ -32,6 +33,13 @@ const IMAGE_OPTIONS = [
 ];
 
 export default function Cover() {
+  useSeo({
+    title: "Trip Cover: A Page for Your Journey",
+    description: "Design the cover page for your trip before you print or share the itinerary.",
+    path: "/cover",
+    private: true,
+  });
+
   const { trip, setCover } = useTrip();
   const toast = useToast();
 

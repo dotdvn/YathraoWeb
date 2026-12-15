@@ -26,11 +26,19 @@ import {
   sanitizeSharedTrip,
 } from "../lib/share";
 import { dateLabel, inr } from "../lib/format";
+import { useSeo } from "../lib/seo";
 
 const rowCount = (trip) =>
   (trip.days || []).reduce((sum, day) => sum + (day.stops || []).length, 0);
 
 export default function Share() {
+  useSeo({
+    title: "Share a Trip: Send the Plan to Someone",
+    description: "Share your itinerary, checklist and bookings with someone travelling with you.",
+    path: "/share",
+    private: true,
+  });
+
   const { user, mode } = useAuth();
   const { trip, budget, setShare } = useTrip();
   const toast = useToast();

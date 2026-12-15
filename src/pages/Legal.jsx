@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader";
+import { useSeo, breadcrumbJsonLd } from "../lib/seo";
 
 const sections = [
   {
@@ -63,6 +64,16 @@ const short = [
 ];
 
 export default function Legal() {
+  useSeo({
+    title: "Privacy and Terms",
+    description:
+      "How Yathrao handles your trip data, account sign-in and the terms of use. Read before you plan.",
+    path: "/legal",
+    jsonLd: breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Privacy and Terms", path: "/legal" },
+    ]),
+  });
   return (
     <>
       <PageHeader

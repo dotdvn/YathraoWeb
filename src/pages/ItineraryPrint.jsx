@@ -5,6 +5,7 @@ import { useTrip } from "../context/TripContext";
 import { destinations } from "../data/destinations";
 import { addDays, dateLabel, duration, inr, longDate, plural } from "../lib/format";
 import { budgetCategories } from "../data/budget";
+import { useSeo } from "../lib/seo";
 
 /**
  * A designed, print-first itinerary. The browser's own "Save as PDF" produces
@@ -67,6 +68,15 @@ function RouteSketch({ stops, height = 132 }) {
 }
 
 export default function ItineraryPrint() {
+  // A print view of the traveller's own trip. Private, never indexed.
+  useSeo({
+    title: "Itinerary",
+    description:
+      "A print-friendly itinerary of the trip, day by day, with times, stops, stay and expenses.",
+    path: "/plan/print",
+    private: true,
+  });
+
   const { trip, budget, tripEnd, savedTrips, loadTrip } = useTrip();
   const { tripId } = useParams();
 

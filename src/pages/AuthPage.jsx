@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { friendlyError, needsGoogleSetup } from "../lib/authErrors";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -62,6 +63,13 @@ function Field({ id, label, icon: Icon, error, children }) {
  * prompts; these routes are for direct links, emails and the account menu.
  */
 export default function AuthPage() {
+  useSeo({
+    title: "Sign in or create a Yathrao account",
+    description: "Create a Yathrao account or sign in to save trips. Signing in imports the draft on this device.",
+    private: true,
+    path: "/login",
+  });
+
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();

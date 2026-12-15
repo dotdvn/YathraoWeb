@@ -16,6 +16,7 @@ import { useTrip } from "../context/TripContext";
 import { useToast } from "../context/ToastContext";
 import { checklistTemplates } from "../data/checklistTemplates";
 import cx from "../lib/cx";
+import { useSeo } from "../lib/seo";
 
 const CATEGORY_TONE = {
   Documents: "forest",
@@ -30,6 +31,13 @@ const CATEGORY_TONE = {
 };
 
 export default function Checklist() {
+  useSeo({
+    title: "Packing and Trip Checklist",
+    description: "A practical checklist for documents, medicines, money and the day before you travel.",
+    path: "/checklist",
+    private: true,
+  });
+
   const {
     trip,
     addChecklistItem,
