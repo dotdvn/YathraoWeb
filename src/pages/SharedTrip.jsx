@@ -17,10 +17,17 @@ import Button from "../components/ui/Button";
 import Skeleton from "../components/ui/Skeleton";
 import SmartImage from "../components/ui/SmartImage";
 import { loadSharedTrip } from "../lib/share";
-import { dateLabel, longDate } from "../lib/format";
+import { dateLabel, duration, longDate, plural } from "../lib/format";
 import { useSeo } from "../lib/seo";
+import { blockDuration, blockEndLabel, blockType, isTravelType } from "../lib/itineraryBlocks";
 
 const stopsFor = (day) => (day.stops || []).filter((stop) => stop.name);
+const blocksFor = (day) => (day.blocks || []).filter(Boolean);
+const plannedCount = (day) => {
+  const blocks = blocksFor(day);
+  if (blocks.length) return blocks.filter((block) => !isTravelType(block.type)).length;
+  return stopsFor(day).length;
+};
 
 export default function SharedTrip() {
   useSeo({
@@ -51,7 +58,7 @@ export default function SharedTrip() {
 
   const snapshot = state.data?.snapshot;
   const totalStops = useMemo(
-    () => (snapshot?.days || []).reduce((sum, day) => sum + stopsFor(day).length, 0),
+    () => (snapshot?.days || []).reduce((sum, day) => sum + plannedCount(day), 0),
     [snapshot],
   );
 
@@ -121,6 +128,8 @@ export default function SharedTrip() {
             <div className="space-y-3">
               {snapshot.days.map((day, index) => {
                 const stops = stopsFor(day);
+                const blocks = blocksFor(day);
+                const count = plannedCount(day);
                 return (
                   <section key={`${day.date}-${index}`} className="overflow-hidden rounded-[12px] border border-line bg-surface">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ground/50 px-4 py-2.5">
@@ -131,10 +140,47 @@ export default function SharedTrip() {
                         </h2>
                       </div>
                       <span className="text-[10.5px] text-muted">
-                        {day.date ? dateLabel(day.date) : "Date not set"} · {stops.length} stop{stops.length === 1 ? "" : "s"}
+                        {day.date ? dateLabel(day.date) : "Date not set"} · {count} {plural(count, "stop")}
                       </span>
                     </div>
-                    {stops.length ? (
+                    {blocks.length ? (
+                      <ol className="divide-y divide-line">
+                        {blocks.map((block, blockIndex) => {
+                          const type = blockType(block.type);
+                          const travel = isTravelType(block.type);
+                          const mins = blockDuration(block);
+                          const end = blockEndLabel(block);
+                          const route = block.from || block.to ? `${block.from || "Start"} → ${block.to || "Destination"}` : "";
+                          return (
+                            <li key={`${block.title || type.label}-${blockIndex}`} className="flex items-start gap-3 px-4 py-2.5">
+                              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-ground text-[9.5px] font-bold text-muted">
+                                {blockIndex + 1}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                                  <span className={`text-[12.5px] font-semibold ${travel ? "text-muted" : "text-ink"}`}>
+                                    {block.title || type.label}
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted">
+                                    <Clock size={10} />
+                                    {block.start ? `${block.start}${end ? `–${end}` : ""}` : "Time open"}
+                                    {mins ? ` · ${duration(mins)}` : ""}
+                                  </span>
+                                </span>
+                                {travel ? (
+                                  <span className="mt-0.5 block text-[10px] leading-snug text-muted">
+                                    {type.label}
+                                    {route ? ` · ${route}` : ""}
+                                  </span>
+                                ) : block.location ? (
+                                  <span className="mt-0.5 block text-[10px] leading-snug text-muted">{block.location}</span>
+                                ) : null}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    ) : stops.length ? (
                       <ol className="divide-y divide-line">
                         {stops.map((stop, stopIndex) => (
                           <li key={`${stop.name}-${stopIndex}`} className="flex items-start gap-3 px-4 py-2.5">

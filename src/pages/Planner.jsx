@@ -12,6 +12,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   Ticket,
@@ -1538,6 +1539,9 @@ export default function Planner() {
               </Button>
               <Button variant="secondary" size="sm" to="/plan/print">
                 <FileText size={13} /> PDF
+              </Button>
+              <Button variant="secondary" size="sm" to="/share">
+                <Share2 size={13} /> Share
               </Button>
               <Button size="sm" variant="secondary" onClick={handleSaveDraft}>
                 <Save size={14} /> Save draft

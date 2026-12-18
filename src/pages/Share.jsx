@@ -27,9 +27,11 @@ import {
 } from "../lib/share";
 import { dateLabel, inr } from "../lib/format";
 import { useSeo } from "../lib/seo";
+import { trackEvent } from "../lib/analytics";
+import { blockDuration, blockEndLabel, blockType, dayPlanSummary, isTravelType } from "../lib/itineraryBlocks";
 
 const rowCount = (trip) =>
-  (trip.days || []).reduce((sum, day) => sum + (day.stops || []).length, 0);
+  (trip.days || []).reduce((sum, day) => sum + dayPlanSummary(day).stops, 0);
 
 export default function Share() {
   useSeo({
@@ -65,12 +67,26 @@ export default function Share() {
       "",
     ];
     (trip.days || []).forEach((day, index) => {
+      const blocks = (day.blocks || []).filter(Boolean);
       const stops = (day.stops || []).filter((stop) => !stop.skipped);
       lines.push(`Day ${index + 1}`);
-      stops.forEach((stop) =>
-        lines.push(`  ${stop.time || "--:--"}  ${stop.name}${stop.notes ? ` — ${stop.notes}` : ""}`),
-      );
-      if (!stops.length) lines.push("  Nothing planned yet.");
+      if (blocks.length) {
+        blocks.forEach((block) => {
+          const type = blockType(block.type);
+          const mins = blockDuration(block);
+          const end = blockEndLabel(block);
+          const time = block.start ? `${block.start}${end ? `–${end}` : ""}` : "--:--";
+          const title = block.title || type.label;
+          const route = block.from || block.to ? ` (${block.from || "Start"} → ${block.to || "Destination"})` : "";
+          const detail = isTravelType(block.type) ? route : block.location ? ` — ${block.location}` : "";
+          lines.push(`  ${time}  ${title}${detail}${mins ? ` · ${mins} min` : ""}`);
+        });
+      } else {
+        stops.forEach((stop) =>
+          lines.push(`  ${stop.time || "--:--"}  ${stop.name}${stop.notes ? ` — ${stop.notes}` : ""}`),
+        );
+      }
+      if (!blocks.length && !stops.length) lines.push("  Nothing planned yet.");
       lines.push("");
     });
     if (trip.stay?.name) lines.push(`Stay: ${trip.stay.name}`);
@@ -104,6 +120,7 @@ export default function Share() {
       const nextToken = token || makeShareToken();
       await publishShare(user.id, trip, nextToken);
       setShare({ mode: "read-only", token: nextToken });
+      trackEvent("share_link_published");
       toast("Read-only link published. Only the sanitised snapshot is public.");
     } catch (err) {
       setError(err.message || "Could not publish the link.");
@@ -299,7 +316,7 @@ export default function Share() {
               </p>
               <ul className="mt-2 grid gap-1 text-[10.5px] text-muted sm:grid-cols-2">
                 <li>· Trip name, destination and dates</li>
-                <li>· {rowCount(trip)} stops with times and durations</li>
+                <li>· {rowCount(trip)} stops and timeline items with times and durations</li>
                 <li>· Stay name and area (no rate shown publicly)</li>
                 <li>· Transport operator and service (no references)</li>
                 <li>· Cover title and subtitle</li>

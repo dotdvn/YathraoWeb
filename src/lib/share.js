@@ -44,24 +44,44 @@ export function sanitizeSharedTrip(trip) {
           subtitle: safe(trip.cover.subtitle, 120),
         }
       : null,
-    days: (trip.days || []).map((day, index) => ({
-      index,
-      date: day.date || null,
-      zoneName: safe(day.zoneName, 80),
-      endLimit: safe(day.endLimit, 10),
-      stops: (day.stops || []).map((stop) => ({
-        name: safe(stop.name, 160),
-        category: safe(stop.category, 40),
-        address: safe(stop.address, 240),
-        time: safe(stop.time, 10),
-        duration: Number(stop.duration) || null,
-        lat: stop.lat != null && Number.isFinite(Number(stop.lat)) ? Number(stop.lat) : null,
-        lng: stop.lng != null && Number.isFinite(Number(stop.lng)) ? Number(stop.lng) : null,
-        isMeal: Boolean(stop.isMeal),
-        mealType: safe(stop.mealType, 20),
-        zoneName: safe(stop.zoneName, 80),
-      })),
-    })),
+    days: (trip.days || []).map((day, index) => {
+      const blocks = (Array.isArray(day.blocks) ? day.blocks : [])
+        .filter(Boolean)
+        .slice(0, 80)
+        .map((block) => ({
+          type: safe(block.type, 20) || "visit",
+          title: safe(block.title, 160),
+          location: safe(block.location, 240),
+          start: safe(block.start, 10),
+          duration:
+            Number.isFinite(Number(block.duration)) && Number(block.duration) > 0
+              ? Math.round(Number(block.duration))
+              : null,
+          mode: safe(block.mode, 20),
+          from: safe(block.from, 160),
+          to: safe(block.to, 160),
+        }))
+        .filter((block) => block.title || block.location || block.from || block.to);
+      return {
+        index,
+        date: day.date || null,
+        zoneName: safe(day.zoneName, 80),
+        endLimit: safe(day.endLimit, 10),
+        stops: (day.stops || []).map((stop) => ({
+          name: safe(stop.name, 160),
+          category: safe(stop.category, 40),
+          address: safe(stop.address, 240),
+          time: safe(stop.time, 10),
+          duration: Number(stop.duration) || null,
+          lat: stop.lat != null && Number.isFinite(Number(stop.lat)) ? Number(stop.lat) : null,
+          lng: stop.lng != null && Number.isFinite(Number(stop.lng)) ? Number(stop.lng) : null,
+          isMeal: Boolean(stop.isMeal),
+          mealType: safe(stop.mealType, 20),
+          zoneName: safe(stop.zoneName, 80),
+        })),
+        ...(blocks.length ? { blocks } : {}),
+      };
+    }),
     stay: trip.stay
       ? {
           name: safe(trip.stay.name, 160),
