@@ -42,7 +42,7 @@ export default function Share() {
   });
 
   const { user, mode } = useAuth();
-  const { trip, budget, setShare } = useTrip();
+  const { trip, budget, setShare, saveCurrentTrip } = useTrip();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -118,10 +118,17 @@ export default function Share() {
     setError("");
     try {
       const nextToken = token || makeShareToken();
+      const nextShare = {
+        ...(trip.share || {}),
+        mode: "read-only",
+        token: nextToken,
+        updatedAt: new Date().toISOString(),
+      };
       await publishShare(user.id, trip, nextToken);
-      setShare({ mode: "read-only", token: nextToken });
+      setShare(nextShare);
+      await saveCurrentTrip({ share: nextShare }).catch(() => {});
       trackEvent("share_link_published");
-      toast("Read-only link published. Only the sanitised snapshot is public.");
+      toast("Read-only link published. Anyone with the link can open it without signing in.");
     } catch (err) {
       setError(err.message || "Could not publish the link.");
     } finally {
@@ -135,7 +142,14 @@ export default function Share() {
     setError("");
     try {
       await revokeShare(token);
-      setShare({ mode: "private", token: null });
+      const nextShare = {
+        ...(trip.share || {}),
+        mode: "private",
+        token: null,
+        updatedAt: new Date().toISOString(),
+      };
+      setShare(nextShare);
+      await saveCurrentTrip({ share: nextShare }).catch(() => {});
       toast("Link revoked. The public snapshot was deleted.");
     } catch (err) {
       setError(err.message || "Could not revoke the link.");
@@ -208,7 +222,7 @@ export default function Share() {
 
             <p className="mt-2 max-w-lg text-[12px] leading-relaxed text-muted">
               {isPublic
-                ? "Anyone with the link can read this snapshot. It does not update until you publish changes, and you can revoke it at any time."
+                ? "Anyone with the link can read this snapshot, even without signing in. It does not update until you publish changes, and you can revoke it at any time."
                 : "Nothing is public. Creating a link stores a sanitised snapshot in a separate collection that only this trip's owner can write to or delete."}
             </p>
 

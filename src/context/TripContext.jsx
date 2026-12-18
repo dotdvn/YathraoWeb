@@ -1044,23 +1044,25 @@ export function TripProvider({ children }) {
     return list;
   }, [user, cloud]);
 
-  const saveCurrentTrip = useCallback(async () => {
-    const endDate = addDays(trip.startDate, Math.max(0, trip.days.length - 1));
+  const saveCurrentTrip = useCallback(async (overrides = {}) => {
+    const tripToSave =
+      overrides && typeof overrides === "object" ? { ...trip, ...overrides } : trip;
+    const endDate = addDays(tripToSave.startDate, Math.max(0, tripToSave.days.length - 1));
     if (user && cloud) {
       let id = serverId;
       if (!id) {
         // The first explicit save of a guest draft becomes a new cloud trip.
         // sourceLocalId lets the import flow recognise and not duplicate it.
         const created = await createTripDoc(user.id, {
-          ...trip,
-          sourceLocalId: trip.id && trip.id !== "draft" ? trip.id : null,
+          ...tripToSave,
+          sourceLocalId: tripToSave.id && tripToSave.id !== "draft" ? tripToSave.id : null,
         });
         id = created.id;
         setServerId(id);
       } else {
-        await saveTripDoc(user.id, id, trip, { replaceItineraryDocs: true });
+        await saveTripDoc(user.id, id, tripToSave, { replaceItineraryDocs: true });
       }
-      lastItinerary.current = itinerarySignature(trip);
+      lastItinerary.current = itinerarySignature(tripToSave);
       const updated = await loadTripDoc(user.id, id);
       setSyncState("saved");
       setLastSyncedAt(new Date().toISOString());
@@ -1070,9 +1072,9 @@ export function TripProvider({ children }) {
     }
     // A guest save keeps one stable record per itinerary, so pressing Save
     // twice updates the trip instead of creating duplicates.
-    const id = trip.id && trip.id !== "draft" ? trip.id : uid("trip");
+    const id = tripToSave.id && tripToSave.id !== "draft" ? tripToSave.id : uid("trip");
     const record = {
-      ...trip,
+      ...tripToSave,
       id,
       savedAt: new Date().toISOString(),
       endDate,
