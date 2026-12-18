@@ -3,6 +3,7 @@ import { Cloud, CloudRain, CloudSun, Plus, Sun } from "lucide-react";
 import cx from "../../lib/cx";
 import { addDays, dateLabel, duration, plural } from "../../lib/format";
 import { forecastFor } from "../../lib/weather";
+import { dayPlanSummary } from "../../lib/itineraryBlocks";
 
 function WeatherChip({ day, weather }) {
   if (!weather || weather.status !== "ready") return null;
@@ -70,11 +71,12 @@ export default function DayNavigator({
         {days.map((day, index) => {
           const date = day.date || addDays(startDate, index);
           const isActive = day.id === activeDayId;
-          const mins = day.stops.reduce((sum, stop) => sum + (stop.duration || 0), 0);
+          const plan = dayPlanSummary(day);
+          const mins = plan.mins;
           const capacity = day.capacity;
           const fill = capacity?.utilization != null
             ? Math.min(1, capacity.utilization)
-            : Math.min(1, day.stops.length / 4);
+            : Math.min(1, plan.stops / 4);
           return (
             <button
               key={day.id}
@@ -138,9 +140,11 @@ export default function DayNavigator({
               </p>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <span className={cx("truncate text-[9.5px] font-semibold", isActive ? "text-cream/80" : "text-muted")}>
-                  {day.stops.length
-                    ? `${day.stops.length} ${plural(day.stops.length, "stop")}${mins ? ` · ${duration(mins)}` : ""}`
-                    : "Nothing planned"}
+                  {plan.stops
+                    ? `${plan.stops} ${plural(plan.stops, "stop")}${mins ? ` · ${duration(mins)}` : ""}`
+                    : plan.planned
+                      ? `${plan.blocks} ${plural(plan.blocks, "block")}`
+                      : "Nothing planned"}
                 </span>
               </div>
               <span

@@ -506,6 +506,34 @@ export function dayHasSavedBlocks(day) {
   return Array.isArray(day?.blocks);
 }
 
+/**
+ * What a day has planned, for counters and summaries.
+ *
+ * Saved timeline blocks are the plan when present; otherwise the day's stops
+ * are. Travel blocks are journeys, not stops, so they do not count as stops.
+ */
+export function dayPlanSummary(day) {
+  const blocks = Array.isArray(day?.blocks) ? day.blocks.filter(Boolean) : [];
+  if (blocks.length) {
+    const stops = blocks.filter((block) => !isTravelType(block.type));
+    return {
+      stops: stops.length,
+      blocks: blocks.length,
+      mins: stops.reduce((sum, block) => sum + blockDuration(block), 0),
+      fees: stops.reduce((sum, block) => sum + (Number(block.cost) || 0), 0),
+      planned: true,
+    };
+  }
+  const stops = Array.isArray(day?.stops) ? day.stops : [];
+  return {
+    stops: stops.length,
+    blocks: 0,
+    mins: stops.reduce((sum, stop) => sum + (Number(stop.duration) || 0), 0),
+    fees: stops.reduce((sum, stop) => sum + (Number(stop.fee) || 0), 0),
+    planned: stops.length > 0,
+  };
+}
+
 /* -------------------------------------------------------------------------
  * Creating and cleaning blocks
  * ---------------------------------------------------------------------- */

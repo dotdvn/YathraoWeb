@@ -6,6 +6,7 @@ import { readStore, removeStore, writeStore } from "../lib/storage";
 import { saveOfflineSnapshot } from "../lib/offline";
 import {
   cleanBlocks,
+  dayPlanSummary,
   duplicateBlock as copyBlock,
   makeBlock,
   resolveDayBlocks,
@@ -1229,7 +1230,7 @@ export function TripProvider({ children }) {
 
 
   const stopCount = useMemo(
-    () => trip.days.reduce((sum, day) => sum + day.stops.length, 0),
+    () => trip.days.reduce((sum, day) => sum + dayPlanSummary(day).stops, 0),
     [trip.days],
   );
 

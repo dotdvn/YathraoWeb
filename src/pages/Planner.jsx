@@ -31,7 +31,7 @@ import MapFocus from "../components/planner/MapFocus";
 import AddStopDialog from "../components/planner/AddStopDialog";
 import ItineraryTimeline from "../components/planner/ItineraryTimeline";
 import BlockEditorDialog from "../components/planner/BlockEditorDialog";
-import { fitSequenceTimes, resolveDayBlocks } from "../lib/itineraryBlocks";
+import { dayPlanSummary, fitSequenceTimes, resolveDayBlocks } from "../lib/itineraryBlocks";
 import BudgetCalculator from "../components/budget/BudgetCalculator";
 import cx from "../lib/cx";
 import { useTrip } from "../context/TripContext";
@@ -77,6 +77,7 @@ import { destinations } from "../data/destinations";
 import { useToast } from "../context/ToastContext";
 import PageHeaderMarks from "../components/ui/PageHeaderMarks";
 import { useSeo } from "../lib/seo";
+import { trackEvent } from "../lib/analytics";
 import {
   addDays,
   dateLabel,
@@ -134,11 +135,7 @@ function DayBlock({
   onUpdateDay,
 }) {
   const blocks = resolveDayBlocks(day);
-  const totalMins = day.stops.reduce(
-    (sum, stop) => sum + (stop.duration || 0),
-    0,
-  );
-  const entryFees = day.stops.reduce((sum, stop) => sum + (stop.fee || 0), 0);
+  const plan = dayPlanSummary(day);
   const date = addDays(startDate, index);
   const cap =
     day.capacity ||
@@ -172,13 +169,15 @@ function DayBlock({
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="text-right">
             <p className="text-[11px] font-semibold text-ink">
-              {day.stops.length} {plural(day.stops.length, "stop")}
+              {plan.stops} {plural(plan.stops, "stop")}
             </p>
             <p className="text-[10px] text-muted">
-              {totalMins > 0
-                ? `${duration(totalMins)} of visits`
-                : "Nothing planned yet"}
-              {entryFees > 0 ? ` · ${inr(entryFees)} entry` : ""}
+              {plan.mins > 0
+                ? `${duration(plan.mins)} of visits`
+                : plan.planned
+                  ? `${plan.blocks} ${plural(plan.blocks, "block")}`
+                  : "Nothing planned yet"}
+              {plan.fees > 0 ? ` · ${inr(plan.fees)} entry` : ""}
             </p>
           </div>
           <button
@@ -333,6 +332,10 @@ function DayBlock({
               );
             })}
           </ol>
+        ) : plan.planned ? (
+          <p className="rounded-[10px] border border-dashed border-line bg-ground/30 px-3 py-2.5 text-[11px] text-muted">
+            No extra stops added. Your timeline above is the plan.
+          </p>
         ) : (
           <EmptyState
             compact
@@ -757,6 +760,7 @@ export default function Planner() {
       toast("Block updated.");
     } else {
       addBlock(dayId, block);
+      trackEvent("planner_block_added", { block_type: block.type || "custom" });
       toast(`${block.title} added to the timeline.`);
     }
   };
@@ -794,6 +798,7 @@ export default function Planner() {
   const handleSave = async () => {
     try {
       const record = await saveCurrentTrip();
+      trackEvent("planner_trip_saved");
       toast(`"${record?.name || trip.name}" saved to My Trips.`);
     } catch (err) {
       toast(err.message || "Could not save this trip just now.", "error");
@@ -1446,7 +1451,7 @@ export default function Planner() {
   };
 
   const metrics = useMemo(() => {
-    const stops = trip.days.flatMap((day) => day.stops);
+    const summaries = trip.days.map(dayPlanSummary);
     let km = 0;
     trip.days.forEach((day) => {
       day.stops.forEach((stop, i) => {
@@ -1455,11 +1460,11 @@ export default function Planner() {
       });
     });
     return {
-      stops: stops.length,
-      mins: stops.reduce((sum, stop) => sum + (stop.duration || 0), 0),
+      stops: summaries.reduce((sum, day) => sum + day.stops, 0),
+      mins: summaries.reduce((sum, day) => sum + day.mins, 0),
       km,
-      fees: stops.reduce((sum, stop) => sum + (stop.fee || 0), 0),
-      emptyDays: trip.days.filter((day) => day.stops.length === 0).length,
+      fees: summaries.reduce((sum, day) => sum + day.fees, 0),
+      emptyDays: summaries.filter((day) => !day.planned).length,
     };
   }, [trip.days]);
 
@@ -1935,10 +1940,7 @@ export default function Planner() {
                 </div>
                 <ol className="mt-2.5 space-y-0.5">
                   {trip.days.map((day, index) => {
-                    const mins = day.stops.reduce(
-                      (sum, stop) => sum + (stop.duration || 0),
-                      0,
-                    );
+                    const plan = dayPlanSummary(day);
                     const isActive = day.id === selectedDay?.id;
                     return (
                       <li key={day.id}>
@@ -1953,7 +1955,7 @@ export default function Planner() {
                           <span
                             className={cx(
                               "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold",
-                              day.stops.length
+                              plan.planned
                                 ? "bg-forest text-cream"
                                 : "border border-dashed border-line-strong text-muted",
                             )}
@@ -1969,9 +1971,11 @@ export default function Planner() {
                               })}
                             </span>
                             <span className="block truncate text-[10px] text-muted">
-                              {day.stops.length
-                                ? `${day.stops.length} ${plural(day.stops.length, "stop")} · ${duration(mins)}`
-                                : "Nothing planned"}
+                              {plan.stops
+                                ? `${plan.stops} ${plural(plan.stops, "stop")}${plan.mins ? ` · ${duration(plan.mins)}` : ""}`
+                                : plan.planned
+                                  ? `${plan.blocks} ${plural(plan.blocks, "block")}`
+                                  : "Nothing planned"}
                             </span>
                           </span>
                         </button>

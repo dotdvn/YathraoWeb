@@ -29,6 +29,7 @@ import {
 import { db } from "./firebase";
 import { calculateBudget } from "../data/budget";
 import { addDays } from "./format";
+import { dayPlanSummary } from "./itineraryBlocks";
 
 const TRIP_LIMIT = 100;
 const BATCH_LIMIT = 400;
@@ -292,7 +293,7 @@ function tripHeader(uid, trip) {
     nights,
     travellers,
   });
-  const stopCount = (trip.days || []).reduce((sum, day) => sum + (day.stops?.length || 0), 0);
+  const stopCount = (trip.days || []).reduce((sum, day) => sum + dayPlanSummary(day).stops, 0);
   return {
     ownerId: uid,
     sourceLocalId: trip.sourceLocalId ? String(trip.sourceLocalId).slice(0, 120) : null,
