@@ -59,7 +59,7 @@ app.get("/robots.txt", (req, res) => {
 const APP_ROUTES = [
   /^\/$/,
   /^\/explore(\/[\w-]+)?$/,
-  /^\/(stays|start|eat|budget|profile|plan|command|dashboard|variants|playback|alerts|calendar|checklist|nearby|share|cover|offline|trips|journal|login|signup|about|legal)$/,
+  /^\/(stays|start|eat|budget|profile|plan|command|dashboard|variants|playback|alerts|calendar|checklist|nearby|share|cover|offline|trips|journal|login|signup|about|legal|travel-planner|travel-itinerary-planner|kerala-trip-planner|india-trip-planner|travel-planning-guide)$/,
   /^\/plan\/print$/,
   /^\/s\/[\w-]+$/,
 ];

@@ -34,6 +34,11 @@ const PHOTOS = {
   "/profile": { src: "/images/stay-treehouse.jpg", alt: "A treehouse among tall trees" },
   "/journal": { src: "/images/story-palace.jpg", alt: "A dimly lit heritage hall" },
   "/legal": { src: "/images/street-kochi.jpg", alt: "A quiet colonial street in Fort Kochi" },
+  "/travel-planner": { src: "/images/dest-wayanad.jpg", alt: "Forested hills in Wayanad" },
+  "/travel-itinerary-planner": { src: "/images/dest-munnar.jpg", alt: "Tea terraces disappearing into mist near Munnar" },
+  "/kerala-trip-planner": { src: "/images/dest-kochi.jpg", alt: "The Kochi shoreline" },
+  "/india-trip-planner": { src: "/images/dest-varkala.jpg", alt: "The red cliff and beach at Varkala" },
+  "/travel-planning-guide": { src: "/images/nets-sunset.jpg", alt: "Chinese fishing nets at sunset in Kochi" },
 };
 
 const STAMPS = {
@@ -55,6 +60,11 @@ const STAMPS = {
   "/offline": "On paper",
   "/profile": "Yours",
   "/journal": "The record",
+  "/travel-planner": "Plan",
+  "/travel-itinerary-planner": "Itinerary",
+  "/kerala-trip-planner": "Kerala",
+  "/india-trip-planner": "India",
+  "/travel-planning-guide": "Field notes",
 };
 
 export default function PageHeader({

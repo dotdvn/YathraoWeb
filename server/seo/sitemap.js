@@ -5,6 +5,11 @@ export const STATIC_PAGES = [
   { path: "/", priority: 1.0, changeFrequency: "weekly" },
   { path: "/explore", priority: 0.9, changeFrequency: "weekly" },
   { path: "/stays", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/travel-planner", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/travel-itinerary-planner", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/kerala-trip-planner", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/india-trip-planner", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/travel-planning-guide", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", priority: 0.5, changeFrequency: "yearly" },
   { path: "/legal", priority: 0.3, changeFrequency: "yearly" },
 ];

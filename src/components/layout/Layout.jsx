@@ -8,6 +8,7 @@ import MobileTabBar from "./MobileTabBar";
 import OfflineNotice from "./OfflineNotice";
 import ScrollProgress from "./ScrollProgress";
 import CompareDrawer from "../compare/CompareDrawer";
+import { trackPageView } from "../../lib/analytics";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -29,6 +30,10 @@ function ScrollManager() {
 export default function Layout() {
   const { pathname } = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     const onKey = (event) => {

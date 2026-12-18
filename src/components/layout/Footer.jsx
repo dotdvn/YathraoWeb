@@ -12,6 +12,14 @@ const planLinks = [
   { label: "Budget manager", to: "/budget" },
 ];
 
+const guideLinks = [
+  { label: "Online travel planner", to: "/travel-planner" },
+  { label: "Itinerary planner", to: "/travel-itinerary-planner" },
+  { label: "Kerala trip planner", to: "/kerala-trip-planner" },
+  { label: "India trip planner", to: "/india-trip-planner" },
+  { label: "Travel planning guide", to: "/travel-planning-guide" },
+];
+
 const companyLinks = [
   { label: "About", to: "/about" },
   { label: "Privacy policy", to: "/legal#privacy" },
@@ -24,7 +32,7 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-shell">
       <div className="mx-auto max-w-[1460px] px-5 pt-14 pb-6 lg:px-10 lg:pt-20">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-14">
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] lg:gap-10">
           <div>
             <Logo />
             <p className="mt-4 max-w-[26ch] text-[13px] leading-relaxed text-muted">
@@ -63,6 +71,23 @@ export default function Footer() {
             <h3 className="text-[10px] font-bold tracking-[0.2em] text-muted-soft uppercase">Planning</h3>
             <ul className="mt-4 space-y-2.5">
               {planLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.to}
+                    className="group flex items-center justify-between text-[13px] text-muted transition-colors hover:text-ink"
+                  >
+                    {link.label}
+                    <ArrowUpRight size={11} className="opacity-0 transition-opacity group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Travel planning guides">
+            <h3 className="text-[10px] font-bold tracking-[0.2em] text-muted-soft uppercase">Guides</h3>
+            <ul className="mt-4 space-y-2.5">
+              {guideLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     to={link.to}

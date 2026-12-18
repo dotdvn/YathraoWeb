@@ -119,6 +119,37 @@ export function breadcrumbJsonLd(items) {
   };
 }
 
+/** A WebPage node tied to the site, its breadcrumb and an optional main entity. */
+export function webPageJsonLd({ path, name, description, type = "WebPage", about, mainEntity }) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: SITE.language,
+    isPartOf: { "@id": `${SITE.url}/#website` },
+    breadcrumb: { "@id": `${url}#breadcrumb` },
+    ...(about ? { about: { "@id": about } } : {}),
+    ...(mainEntity ? { mainEntity: { "@id": mainEntity } } : {}),
+  };
+}
+
+/** FAQPage built from the same questions that are visible on the page. */
+export function faqJsonLd(items) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
 /**
  * Accept one node, a list of nodes, or nothing. A list becomes a single @graph
  * script, so a page never ends up with two JSON-LD blocks that contradict each

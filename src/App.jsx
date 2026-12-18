@@ -15,6 +15,11 @@ const Planner = lazy(() => import("./pages/Planner"));
 const Trips = lazy(() => import("./pages/Trips"));
 const About = lazy(() => import("./pages/About"));
 const Legal = lazy(() => import("./pages/Legal"));
+const TravelPlanner = lazy(() => import("./pages/TravelPlanner"));
+const TravelItineraryPlanner = lazy(() => import("./pages/TravelItineraryPlanner"));
+const KeralaTripPlanner = lazy(() => import("./pages/KeralaTripPlanner"));
+const IndiaTripPlanner = lazy(() => import("./pages/IndiaTripPlanner"));
+const TravelPlanningGuide = lazy(() => import("./pages/TravelPlanningGuide"));
 const NewTrip = lazy(() => import("./pages/NewTrip"));
 const Eat = lazy(() => import("./pages/Eat"));
 const Budget = lazy(() => import("./pages/Budget"));
@@ -90,6 +95,11 @@ export default function App() {
         {/* Browsing is free */}
         <Route path="about" element={page(About)} />
         <Route path="legal" element={page(Legal)} />
+        <Route path="travel-planner" element={page(TravelPlanner)} />
+        <Route path="travel-itinerary-planner" element={page(TravelItineraryPlanner)} />
+        <Route path="kerala-trip-planner" element={page(KeralaTripPlanner)} />
+        <Route path="india-trip-planner" element={page(IndiaTripPlanner)} />
+        <Route path="travel-planning-guide" element={page(TravelPlanningGuide)} />
         <Route path="*" element={page(NotFound)} />
       </Route>
       <Route path="s/:token" element={page(SharedTrip)} />

@@ -130,7 +130,19 @@ test("private app routes are served to browsers but not in the sitemap", async (
 });
 
 test("public pages are reachable and return the app shell", async () => {
-  for (const path of ["/", "/explore", "/stays", "/about", "/legal"]) {
+  const paths = [
+    "/",
+    "/explore",
+    "/stays",
+    "/about",
+    "/legal",
+    "/travel-planner",
+    "/travel-itinerary-planner",
+    "/kerala-trip-planner",
+    "/india-trip-planner",
+    "/travel-planning-guide",
+  ];
+  for (const path of paths) {
     const res = await fetch(`${BASE}${path}`);
     assert.equal(res.status, 200, `${path} should load`);
     const html = await res.text();
@@ -144,6 +156,19 @@ test("a destination guide is served with its route in the shell", async () => {
   const html = await res.text();
   assert.match(html, /<div id="root">/);
   assert.ok(buildSitemap().includes("/explore/munnar"));
+});
+
+test("sitemap includes every public travel-planning page", () => {
+  const xml = buildSitemap();
+  for (const path of [
+    "/travel-planner",
+    "/travel-itinerary-planner",
+    "/kerala-trip-planner",
+    "/india-trip-planner",
+    "/travel-planning-guide",
+  ]) {
+    assert.ok(xml.includes(`<loc>https://yathrao.com${path}</loc>`), `missing ${path}`);
+  }
 });
 
 test("the sitemap has no lastmod invented from file mtimes", () => {

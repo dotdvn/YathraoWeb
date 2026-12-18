@@ -7,7 +7,7 @@ const sections = [
   {
     id: "privacy",
     title: "Privacy policy",
-    updated: "Last updated 5 December 2026",
+    updated: "Last updated 16 December 2026",
     body: [
       {
         h: "What this prototype stores",
@@ -19,7 +19,7 @@ const sections = [
       },
       {
         h: "Analytics and cookies",
-        p: "This prototype sets no analytics cookies and loads no third-party trackers. Fonts are served from the site itself rather than a font CDN, so viewing a page does not tell anyone else about it.",
+        p: "Yathrao loads no advertising trackers. When the site owner enables Google Analytics 4, it measures page views and planner actions such as creating a draft, adding a block or saving a trip so the planner can be improved. It does not receive your itinerary text, notes or account details, and shared-trip tokens are not sent. Fonts are served from the site itself rather than a font CDN.",
       },
       {
         h: "External links",
@@ -57,7 +57,7 @@ const sections = [
 ];
 
 const short = [
-  "No analytics cookies, no third-party trackers.",
+  "No advertising trackers. Analytics is optional and off unless configured.",
   "Nothing is sold, booked or charged here.",
   "Signed in, your trips live in your own account.",
   "Signed out, everything stays in this browser.",

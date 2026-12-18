@@ -35,6 +35,7 @@ import {
 } from "../lib/preferences";
 import cx from "../lib/cx";
 import { useSeo } from "../lib/seo";
+import { trackEvent } from "../lib/analytics";
 
 const STEPS = [
   { id: 0, label: "Where & when" },
@@ -195,6 +196,11 @@ export default function NewTrip() {
         expenses: {
           accommodationPerNight: Math.min(Number(form.maxNightly) || 3000, 3000),
         },
+      });
+      trackEvent("planner_draft_created", {
+        destination: form.destination,
+        days: nights + 1,
+        travellers: form.travellers,
       });
       toast(`A ${nights + 1}-day draft for ${form.destination} is ready. Everything stays editable.`);
       navigate("/plan");
