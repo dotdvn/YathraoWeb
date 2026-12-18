@@ -6,6 +6,13 @@ import { destinations } from "../data/destinations";
 import { addDays, dateLabel, duration, inr, longDate, plural } from "../lib/format";
 import { budgetCategories } from "../data/budget";
 import { useSeo } from "../lib/seo";
+import {
+  blockDuration,
+  blockEndLabel,
+  blockType,
+  dayPlanSummary,
+  isTravelType,
+} from "../lib/itineraryBlocks";
 
 /**
  * A designed, print-first itinerary. The browser's own "Save as PDF" produces
@@ -94,11 +101,11 @@ export default function ItineraryPrint() {
   const coverImage = trip.cover?.image || destination?.image || "/images/hero.jpg";
 
   const totals = useMemo(() => {
-    const stops = trip.days.flatMap((day) => day.stops || []);
+    const summaries = trip.days.map(dayPlanSummary);
     return {
-      stops: stops.length,
-      fees: stops.reduce((sum, stop) => sum + (Number(stop.fee) || 0), 0),
-      mins: stops.reduce((sum, stop) => sum + (Number(stop.duration) || 0), 0),
+      stops: summaries.reduce((sum, day) => sum + day.stops, 0),
+      fees: summaries.reduce((sum, day) => sum + day.fees, 0),
+      mins: summaries.reduce((sum, day) => sum + day.mins, 0),
     };
   }, [trip.days]);
 
@@ -183,8 +190,46 @@ export default function ItineraryPrint() {
             {trip.days.map((day, index) => {
               const date = day.date || addDays(trip.startDate, index);
               const dayStops = (day.stops || []).filter((stop) => !stop.skipped);
-              const dayMins = dayStops.reduce((sum, stop) => sum + (Number(stop.duration) || 0), 0);
-              const dayFees = dayStops.reduce((sum, stop) => sum + (Number(stop.fee) || 0), 0);
+              const savedBlocks = Array.isArray(day.blocks)
+                ? day.blocks.filter(Boolean)
+                : [];
+              const rows = savedBlocks.length
+                ? savedBlocks.map((block) => {
+                    const type = blockType(block.type);
+                    const travel = isTravelType(type.key);
+                    const route =
+                      block.from || block.to
+                        ? `${block.from || "Start"} → ${block.to || "Destination"}`
+                        : "";
+                    const start = block.start || "";
+                    const end = blockEndLabel(block);
+                    return {
+                      id: block.id,
+                      time: start ? (end ? `${start}–${end}` : start) : "—",
+                      name: block.title || type.label,
+                      detail: travel ? `Travel · ${route}`.replace(/ · $/, "") : block.location || "",
+                      notes: block.notes || "",
+                      mins: blockDuration(block),
+                      cost: Number(block.cost) || 0,
+                      travel,
+                    };
+                  })
+                : dayStops.map((stop) => ({
+                    id: stop.id,
+                    time: stop.time || "—",
+                    name: stop.name,
+                    detail: "",
+                    notes: stop.notes || "",
+                    mins: Number(stop.duration) || 0,
+                    cost: Number(stop.fee) || 0,
+                    travel: false,
+                  }));
+              const plan = dayPlanSummary(day);
+              const sketchStops = savedBlocks.length
+                ? dayStops.filter((stop) =>
+                    savedBlocks.some((block) => block.stopId === stop.id),
+                  )
+                : dayStops;
               return (
                 <div key={day.id} className="break-inside-avoid rounded-[10px] border border-line print:rounded-none">
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line bg-ground/60 px-3 py-2 print:bg-white">
@@ -193,13 +238,13 @@ export default function ItineraryPrint() {
                     </p>
                     <p className="text-[9px] text-muted">
                       {day.zoneName || trip.destination || ""}
-                      {dayStops.length ? ` · ${dayStops.length} ${plural(dayStops.length, "stop")}` : ""}
-                      {dayMins ? ` · ${duration(dayMins)}` : ""}
-                      {dayFees ? ` · ${inr(dayFees)} entry` : ""}
+                      {plan.stops ? ` · ${plan.stops} ${plural(plan.stops, "stop")}` : ""}
+                      {plan.mins ? ` · ${duration(plan.mins)}` : ""}
+                      {plan.fees ? ` · ${inr(plan.fees)} entry` : ""}
                     </p>
                   </div>
 
-                  {dayStops.length ? (
+                  {rows.length ? (
                     <table className="w-full text-[10px]">
                       <thead>
                         <tr className="text-left text-[8px] font-bold tracking-[0.1em] text-muted uppercase">
@@ -210,22 +255,25 @@ export default function ItineraryPrint() {
                         </tr>
                       </thead>
                       <tbody>
-                        {dayStops.map((stop) => (
-                          <tr key={stop.id} className="border-t border-line/70">
-                            <td className="w-14 px-3 py-1.5 align-top font-semibold whitespace-nowrap text-ink">
-                              {stop.time || "—"}
+                        {rows.map((row) => (
+                          <tr key={row.id} className="border-t border-line/70">
+                            <td className="w-20 px-3 py-1.5 align-top font-semibold whitespace-nowrap text-ink">
+                              {row.time}
                             </td>
                             <td className="px-2 py-1.5 align-top">
-                              <span className="font-semibold text-ink">{stop.name}</span>
-                              {stop.notes ? (
-                                <span className="mt-0.5 block text-[9px] leading-snug text-muted">{stop.notes}</span>
+                              <span className="font-semibold text-ink">{row.name}</span>
+                              {row.detail ? (
+                                <span className="mt-0.5 block text-[9px] leading-snug text-muted">{row.detail}</span>
+                              ) : null}
+                              {row.notes ? (
+                                <span className="mt-0.5 block text-[9px] leading-snug text-muted">{row.notes}</span>
                               ) : null}
                             </td>
                             <td className="px-2 py-1.5 align-top whitespace-nowrap text-muted">
-                              {stop.duration ? duration(stop.duration) : "—"}
+                              {row.mins ? duration(row.mins) : "—"}
                             </td>
                             <td className="px-3 py-1.5 text-right align-top whitespace-nowrap text-muted">
-                              {Number(stop.fee) > 0 ? inr(stop.fee) : "free"}
+                              {row.cost > 0 ? inr(row.cost) : row.travel ? "—" : "free"}
                             </td>
                           </tr>
                         ))}
@@ -235,7 +283,7 @@ export default function ItineraryPrint() {
                     <p className="px-3 py-2.5 text-[10px] text-muted">Nothing planned for this day yet.</p>
                   )}
 
-                  <RouteSketch stops={dayStops} height={96} />
+                  <RouteSketch stops={sketchStops} height={96} />
                 </div>
               );
             })}
