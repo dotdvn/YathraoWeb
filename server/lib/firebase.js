@@ -15,13 +15,34 @@
  * Blaze upgrade, no automatic billing.
  */
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { env } from "../env.js";
+
+const require = createRequire(import.meta.url);
 // firebase-admin 14 has no `admin.credential` or `admin.apps` shim. Use the
 // modular entry points so a service-account file actually initialises.
-import { initializeApp, getApps, getApp, cert } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
-import { getAuth } from "firebase-admin/auth";
-import { getStorage } from "firebase-admin/storage";
-import { env } from "../env.js";
+// Load it only when a service account is configured: some hosts (Vercel's
+// Node runtime) cannot load firebase-admin's ESM-only jose dependency, and
+// the admin SDK is optional when no service account is present.
+let adminModules;
+let adminModulesLoaded = false;
+
+function loadAdminSdk() {
+  if (adminModulesLoaded) return adminModules;
+  adminModulesLoaded = true;
+  try {
+    adminModules = {
+      ...require("firebase-admin/app"),
+      ...require("firebase-admin/firestore"),
+      ...require("firebase-admin/auth"),
+      ...require("firebase-admin/storage"),
+    };
+  } catch (err) {
+    console.error(`[firebase] admin SDK unavailable: ${err.message}`);
+    adminModules = null;
+  }
+  return adminModules;
+}
 
 let state;
 
@@ -52,7 +73,13 @@ export function firebaseAdmin() {
     state = null;
     return state;
   }
+  const sdk = loadAdminSdk();
+  if (!sdk) {
+    state = null;
+    return state;
+  }
   try {
+    const { initializeApp, getApps, getApp, cert, getFirestore, getAuth, getStorage } = sdk;
     const app = getApps().length
       ? getApp()
       : initializeApp({
