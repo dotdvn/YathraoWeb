@@ -1,0 +1,43 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "functions": {
+    "api/[[...path]].js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    { "source": "/explore", "destination": "/index.html" },
+    { "source": "/explore/:slug", "destination": "/index.html" },
+    { "source": "/stays", "destination": "/index.html" },
+    { "source": "/start", "destination": "/index.html" },
+    { "source": "/eat", "destination": "/index.html" },
+    { "source": "/budget", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" },
+    { "source": "/plan", "destination": "/index.html" },
+    { "source": "/plan/print", "destination": "/index.html" },
+    { "source": "/command", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/variants", "destination": "/index.html" },
+    { "source": "/playback", "destination": "/index.html" },
+    { "source": "/alerts", "destination": "/index.html" },
+    { "source": "/calendar", "destination": "/index.html" },
+    { "source": "/checklist", "destination": "/index.html" },
+    { "source": "/nearby", "destination": "/index.html" },
+    { "source": "/share", "destination": "/index.html" },
+    { "source": "/cover", "destination": "/index.html" },
+    { "source": "/offline", "destination": "/index.html" },
+    { "source": "/trips", "destination": "/index.html" },
+    { "source": "/journal", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/legal", "destination": "/index.html" },
+    { "source": "/travel-planner", "destination": "/index.html" },
+    { "source": "/travel-itinerary-planner", "destination": "/index.html" },
+    { "source": "/kerala-trip-planner", "destination": "/index.html" },
+    { "source": "/india-trip-planner", "destination": "/index.html" },
+    { "source": "/travel-planning-guide", "destination": "/index.html" },
+    { "source": "/s/:id", "destination": "/index.html" }
+  ]
+}
