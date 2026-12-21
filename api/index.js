@@ -1,21 +1,10 @@
-export default async function handler(req, res) {
-  try {
-    const { createApp } = await import("../server/app.js");
-    const app = createApp();
-    return app(req, res);
-  } catch (err) {
-    res.statusCode = 500;
-    res.setHeader("content-type", "application/json");
-    res.end(
-      JSON.stringify({
-        error: "boot_failed",
-        message: String((err && err.message) || err),
-        code: err && err.code,
-        node: process.version,
-        stack: String((err && err.stack) || "")
-          .split("\n")
-          .slice(0, 4),
-      }),
-    );
-  }
-}
+/**
+ * Vercel serverless entry. Every /api/* request is rewritten to this function;
+ * the Express app (shared with the Node server) handles routing, validation
+ * and provider calls. Static files and SPA routes are served by Vercel itself.
+ */
+import { createApp } from "../server/app.js";
+
+const app = createApp();
+
+export default app;
